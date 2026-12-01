@@ -1,3 +1,5 @@
+import useExamDraft from '../../hooks/useExamDraft';
+import ExamDraftNotice from './ExamDraftNotice';
 import ExamProgress from './ExamProgress';
 import useExamTimer from '../../hooks/useExamTimer';
 import React, { useState, useEffect, useCallback, useRef } from 'react';
@@ -10,16 +12,15 @@ import './TakeExamPart6.scss';
 const TakeExamPart6 = () => {
     const { id } = useParams();
     const navigate = useNavigate();
-    
+
     const [quizData, setQuizData] = useState(null);
     const [questions, setQuestions] = useState([]);
     const [groupedQuestions, setGroupedQuestions] = useState([]); // Gom nhóm 4 câu
-    const [userAnswers, setUserAnswers] = useState({});
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState("");
-    const [timeLeft, setTimeLeft] = useState(0);
     const [submitting, setSubmitting] = useState(false);
     const submitLock = useRef(false);
+    const { userAnswers, setUserAnswers, timeLeft, setTimeLeft, ready: draftReady, deadline, attemptKey, clearDraft, status: draftStatus } = useExamDraft(quizData, id, 45);
 
     // Hàm chia nhóm (Part 6 luôn có 4 câu hỏi cho 1 đoạn văn)
     const chunkArray = (array, size) => {
@@ -38,7 +39,6 @@ const TakeExamPart6 = () => {
                 if (data?.DT) data = data.DT;
                 setQuizData(data);
                 // Part 6 thường khoảng 10-15 phút nếu làm riêng, hoặc nằm trong tổng thời gian
-                setTimeLeft((data.timeLimit || 45) * 60);
 
                 const rawQuestions = data.questions || [];
                 const processedQuestions = rawQuestions.map((q, idx) => ({
@@ -46,6 +46,8 @@ const TakeExamPart6 = () => {
                     questionNum: idx + 1,
                     // Xử lý text: Nếu là mảng thì join, nếu null thì rỗng
                     questionText: Array.isArray(q.questionText) ? q.questionText.join("\n") : (q.questionText || ""),
+                    passageText: Array.isArray(q.questionText) && q.questionText.length > 1 ? q.questionText.slice(0, -1).join('\n\n') : null,
+                    prompt: Array.isArray(q.questionText) && q.questionText.length > 1 ? q.questionText.at(-1) : '',
                     options: q.options || [],
                     questionImage: q.questionImage || "" // Ảnh đoạn văn (nếu có)
                 }));
@@ -77,34 +79,35 @@ const TakeExamPart6 = () => {
             const totalTime = (quizData?.timeLimit || 45) * 60;
             const timeSpent = totalTime - (automatic ? 0 : timeLeft);
 
-            const res = await postSubmitQuiz({ 
-                quizId: id, 
-                answers, 
+            const res = await postSubmitQuiz({ attemptKey,
+                quizId: id,
+                answers,
                 timeSpent: Math.max(0, timeSpent)
             });
 
             if (res && (res.EC === 0 || res.status === 200 || res.data)) {
                 const resultId = res.DT?._id || res.data?._id || res.data?.id;
+                clearDraft();
                 navigate(`/quiz-result/${resultId}`);
             } else {
                 alert("Nộp thất bại: " + (res.EM || "Lỗi server"));
             }
-        } catch (err) { 
-            alert("Lỗi: " + err.message); 
-        } finally { 
+        } catch (err) {
+            alert("Lỗi: " + err.message);
+        } finally {
             submitLock.current = false;
-            setSubmitting(false); 
+            setSubmitting(false);
         }
-    }, [questions, userAnswers, id, quizData, timeLeft, navigate]);
+    }, [questions, userAnswers, id, quizData, timeLeft, navigate, attemptKey, clearDraft]);
 
 
 
     const handleSelectAnswer = (qId, opt) => { if (!submitting) setUserAnswers(p => ({ ...p, [qId]: opt })); };
-    useExamTimer((quizData?.timeLimit || 45) * 60, !!quizData, id, handleSubmit, setTimeLeft);
+    useExamTimer((quizData?.timeLimit || 45) * 60, !!quizData && draftReady, id, handleSubmit, setTimeLeft, deadline);
 
     const formatTime = (s) => `${Math.floor(s / 60).toString().padStart(2,'0')}:${(s % 60).toString().padStart(2,'0')}`;
 
-    if (loading) return <div className="text-center pt-5"><Spinner animation="border" variant="primary"/></div>;
+    if (loading || (!!quizData && !draftReady)) return <div className="text-center pt-5"><Spinner animation="border" variant="primary"/></div>;
     if (error) return <Container className="pt-5"><Alert variant="danger">{error}</Alert></Container>;
 
     return (
@@ -134,14 +137,15 @@ const TakeExamPart6 = () => {
             </div>
 
             <ExamProgress questions={questions} answers={userAnswers} />
+            <ExamDraftNotice status={draftStatus} />
             <Container className="py-4 main-container">
                 {groupedQuestions.map((group, groupIndex) => {
-                    // Logic hiển thị Passage: 
+                    // Logic hiển thị Passage:
                     // 1. Nếu có ảnh (questionImage) ở câu đầu tiên, ưu tiên hiển thị ảnh.
                     // 2. Nếu không, lấy text câu hỏi làm đoạn văn (tùy cấu trúc DB của bạn).
                     const passageImage = group.find(q => q.questionImage)?.questionImage;
                     // Lấy text của câu đầu tiên làm đoạn văn mẫu (nếu DB lưu đoạn văn trong questionText)
-                    const passageText = group[0]?.questionText; 
+                    const passageText = group[0]?.passageText || group[0]?.questionText;
 
                     return (
                         <Card key={groupIndex} className="passage-group mb-5 shadow-sm border-0">
@@ -188,7 +192,7 @@ const TakeExamPart6 = () => {
                                                             <div className="fw-bold text-dark d-flex gap-2 align-items-center">
                                                                 <span className="question-number-badge">{q.questionNum}.</span>
                                                                 {/* Part 6 câu hỏi thường nằm trong bài đọc, nên ở đây có thể chỉ hiện text ngắn hoặc để trống */}
-                                                                <span className="small text-muted fst-italic">Select the best answer to complete the text.</span>
+                                                                <span className="small text-muted fst-italic">{q.prompt || 'Select the best answer to complete the text.'}</span>
                                                             </div>
                                                             {isAnswered && <FaCheckCircle className="text-success flex-shrink-0 ms-2" />}
                                                         </div>
@@ -198,8 +202,8 @@ const TakeExamPart6 = () => {
                                                                 const label = ['A', 'B', 'C', 'D'][idx];
                                                                 const isSelected = userAnswers[q._id] === label;
                                                                 return (
-                                                                    <div 
-                                                                        key={idx} 
+                                                                    <div
+                                                                        key={idx}
                                                                         className={`option-item d-flex align-items-center py-2 px-3 rounded mb-2 ${isSelected ? 'selected' : ''}`}
                                                                         role="radio" aria-checked={isSelected} tabIndex={submitting ? -1 : 0}
                                                         onKeyDown={event => { if (event.key === " " || event.key === "Enter") { event.preventDefault(); if (!submitting) handleSelectAnswer(q._id, label); } }}

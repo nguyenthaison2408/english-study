@@ -1,3 +1,4 @@
+import ContactForm from './ContactForm';
 import { ArrowUpRight, BookOpen, CheckCircle, Headphones, Sparkles } from "lucide-react";
 import { useAuth } from "../../hooks/useAuth";
 import React, { useEffect } from 'react';
@@ -133,7 +134,7 @@ const Home = () => {
               <div className="about-card__icon"><span className="about-card__icon-symbol">👥</span></div>
               <h3 className="about-card__title">Hỗ trợ nhanh chóng</h3>
               <p className="about-card__description">
-                Chúng tôi cung cấp đội ngũ chuyên gia hỗ trợ bạn trong suốt quá trình học tập của mình.
+                Gửi góp ý hoặc báo lỗi ngay trên trang. Quản trị viên có thể theo dõi và xử lý phản hồi trong hệ thống.
               </p>
             </div>
           </div>
@@ -148,37 +149,10 @@ const Home = () => {
             <p className="contact__description">
               Hãy liên hệ để được tư vấn và hỗ trợ tốt nhất
             </p>
-            <div className="contact__info">
-              <div className="contact__info-item" data-aos="fade-up" data-aos-duration="500" data-aos-delay="300">
-                <span className="contact__info-icon">📞</span>
-                <span className="contact__info-text">+84 123 456 789</span>
-              </div>
-              <div className="contact__info-item" data-aos="fade-up" data-aos-duration="500" data-aos-delay="600">
-                <span className="contact__info-icon">📧</span>
-                <span className="contact__info-text">info@example.com</span>
-              </div>
-              <div className="contact__info-item" data-aos="fade-up" data-aos-duration="500" data-aos-delay="900">
-                <span className="contact__info-icon">📍</span>
-                <span className="contact__info-text">123 Đường ABC, TP.HCM</span>
-              </div>
-            </div>
+            <div className="contact__info"><p className="contact__info-text">Góp ý nội dung, báo lỗi hoặc đề xuất cải thiện trải nghiệm học. Phản hồi được lưu để quản trị viên xem và xử lý trong hệ thống.</p></div>
           </div>
           <div className="contact__form" data-aos="fade-left" data-aos-duration="500" data-aos-delay="500">
-            <form className="contact-form">
-              <div className="contact-form__group">
-                <label className="contact-form__label" htmlFor="name">Họ tên</label>
-                <input type="text" id="name" name="name" className="contact-form__input" required />
-              </div>
-              <div className="contact-form__group">
-                <label className="contact-form__label" htmlFor="email">Email</label>
-                <input type="email" id="email" name="email" className="contact-form__input" required />
-              </div>
-              <div className="contact-form__group">
-                <label className="contact-form__label" htmlFor="message">Tin nhắn</label>
-                <textarea id="message" name="message" rows="5" className="contact-form__textarea" required></textarea>
-              </div>
-              <button type="submit" className="contact-form__submit-btn">Gửi tin nhắn</button>
-            </form>
+            <ContactForm/>
           </div>
         </div>
       </section>

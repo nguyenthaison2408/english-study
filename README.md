@@ -50,3 +50,8 @@ Chỉ hai URL công khai trên được đưa vào frontend. Các giá trị nà
 - Các file chứa JSX dùng đuôi `.jsx`; import không ghi đuôi vẫn hoạt động.
 - Đã chuyển các kiểm thử hiện có từ Jest sang Vitest, giữ nguyên các tình huống kiểm chứng.
 - Không dùng override ép dependency sang API khác phiên bản lớn. Chạy lại audit sau mỗi lần nâng dependency vì dữ liệu cảnh báo có thể thay đổi.
+
+
+## Triển khai demo
+
+Xem [cấu hình Render](docs/RENDER.md). Trợ lý AI hoạt động ở `/chatpage`; góp ý được lưu vào hộp thư admin; Part 1–7 và Full Test có lưu nháp trên thiết bị.

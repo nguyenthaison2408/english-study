@@ -68,6 +68,7 @@ const SideBar = (props) => {
                         {!collapsed && <span>Quản lý Bài Quiz</span>}
                     </Link>
                     
+                    <Link to="/admin/manage-contacts" className="nav-item"><FaQuestionCircle className="nav-icon" />{!collapsed && <span>Phản hồi học viên</span>}</Link>
                     <Link to="/admin/manage-pay" className="nav-item">
                         <FaQuestionCircle className="nav-icon" />
                         {!collapsed && <span>Lịch sử thanh toán</span>}

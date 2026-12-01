@@ -1,3 +1,5 @@
+import useExamDraft from '../../hooks/useExamDraft';
+import ExamDraftNotice from './ExamDraftNotice';
 import ExamProgress from './ExamProgress';
 import useExamTimer from '../../hooks/useExamTimer';
 import React, { useState, useEffect, useCallback, useRef } from 'react';
@@ -5,20 +7,19 @@ import { useParams, useNavigate } from 'react-router-dom';
 import { Container, Row, Col, Button, Spinner, Alert, Card } from 'react-bootstrap';
 import { FaClock, FaArrowLeft, FaCheckCircle } from 'react-icons/fa';
 import { getQuizById, postSubmitQuiz } from '../../services/quizService';
-import './TakeExamPart5.scss'; 
+import './TakeExamPart5.scss';
 
 const TakeExamPart5 = () => {
     const { id } = useParams();
     const navigate = useNavigate();
-    
+
     const [quizData, setQuizData] = useState(null);
     const [questions, setQuestions] = useState([]);
-    const [userAnswers, setUserAnswers] = useState({});
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState("");
-    const [timeLeft, setTimeLeft] = useState(0);
     const [submitting, setSubmitting] = useState(false);
     const submitLock = useRef(false);
+    const { userAnswers, setUserAnswers, timeLeft, setTimeLeft, ready: draftReady, deadline, attemptKey, clearDraft, status: draftStatus } = useExamDraft(quizData, id, 75);
 
     useEffect(() => {
         const fetchQuiz = async () => {
@@ -28,8 +29,7 @@ const TakeExamPart5 = () => {
                 if (data?.DT) data = data.DT;
                 setQuizData(data);
                 // Part 5 thường là 75 phút cho cả bài đọc, nhưng nếu tách lẻ thì tùy config
-                setTimeLeft((data.timeLimit || 75) * 60);
-                
+
                 const rawQuestions = data.questions || [];
                 const processedQuestions = rawQuestions.map((q, idx) => ({
                     _id: q._id,
@@ -40,10 +40,10 @@ const TakeExamPart5 = () => {
                 }));
 
                 setQuestions(processedQuestions);
-            } catch (err) { 
-                setError(err.message || "Lỗi tải đề thi"); 
-            } finally { 
-                setLoading(false); 
+            } catch (err) {
+                setError(err.message || "Lỗi tải đề thi");
+            } finally {
+                setLoading(false);
             }
         };
         fetchQuiz();
@@ -63,35 +63,36 @@ const TakeExamPart5 = () => {
             const totalTime = (quizData?.timeLimit || 75) * 60;
             const timeSpent = totalTime - (automatic ? 0 : timeLeft);
 
-            const res = await postSubmitQuiz({ 
-                quizId: id, 
-                answers, 
+            const res = await postSubmitQuiz({ attemptKey,
+                quizId: id,
+                answers,
                 timeSpent: Math.max(0, timeSpent)
             });
 
             if (res && (res.EC === 0 || res.status === 200 || res.data)) {
                 const resultId = res.DT?._id || res.data?._id || res.data?.id;
+                clearDraft();
                 navigate(`/quiz-result/${resultId}`);
             } else {
                 alert("Nộp bài thất bại: " + (res.EM || "Lỗi lạ"));
             }
-        } catch (err) { 
-            alert("Lỗi: " + err.message); 
-        } finally { 
+        } catch (err) {
+            alert("Lỗi: " + err.message);
+        } finally {
             submitLock.current = false;
-            setSubmitting(false); 
+            setSubmitting(false);
         }
-    }, [questions, userAnswers, id, quizData, timeLeft, navigate]);
+    }, [questions, userAnswers, id, quizData, timeLeft, navigate, attemptKey, clearDraft]);
 
 
 
     const handleSelectAnswer = (qId, opt) => { if (!submitting) setUserAnswers(p => ({ ...p, [qId]: opt })); };
-    
-    useExamTimer((quizData?.timeLimit || 75) * 60, !!quizData, id, handleSubmit, setTimeLeft);
+
+    useExamTimer((quizData?.timeLimit || 75) * 60, !!quizData && draftReady, id, handleSubmit, setTimeLeft, deadline);
 
     const formatTime = (s) => `${Math.floor(s / 60).toString().padStart(2,'0')}:${(s % 60).toString().padStart(2,'0')}`;
 
-    if (loading) return <div className="text-center pt-5"><Spinner animation="border" variant="primary"/></div>;
+    if (loading || (!!quizData && !draftReady)) return <div className="text-center pt-5"><Spinner animation="border" variant="primary"/></div>;
     if (error) return <Container className="pt-5"><Alert variant="danger">{error}</Alert></Container>;
 
     return (
@@ -120,8 +121,9 @@ const TakeExamPart5 = () => {
                     </div>
                 </Container>
             </div>
-            
+
             <ExamProgress questions={questions} answers={userAnswers} />
+            <ExamDraftNotice status={draftStatus} />
             <Container className="py-4 main-container">
                 <Row>
                     {questions.map((q) => {
@@ -147,10 +149,10 @@ const TakeExamPart5 = () => {
                                                 {q.options.map((opt, i) => {
                                                     const label = ['A','B','C','D'][i];
                                                     const isSelected = userAnswers[q._id] === label;
-                                                    
+
                                                     return (
                                                         <Col md={6} key={i} className="mb-2">
-                                                            <div 
+                                                            <div
                                                                 className={`option-item d-flex align-items-center p-2 rounded ${isSelected ? 'selected' : ''}`}
                                                                 role="radio" aria-checked={isSelected} tabIndex={submitting ? -1 : 0}
                                                         onKeyDown={event => { if (event.key === " " || event.key === "Enter") { event.preventDefault(); if (!submitting) handleSelectAnswer(q._id, label); } }}

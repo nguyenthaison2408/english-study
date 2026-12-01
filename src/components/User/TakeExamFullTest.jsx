@@ -1,3 +1,5 @@
+import useExamDraft from '../../hooks/useExamDraft';
+import ExamDraftNotice from './ExamDraftNotice';
 import ExamProgress from './ExamProgress';
 import useExamTimer from '../../hooks/useExamTimer';
 import React, { useState, useEffect, useCallback, useRef, useMemo } from 'react';
@@ -5,7 +7,7 @@ import { useParams, useNavigate } from 'react-router-dom';
 import { Container, Row, Col, Button, Spinner, Card, Badge, ProgressBar } from 'react-bootstrap';
 import { FaClock, FaArrowLeft, FaCheckCircle, FaListUl, FaNewspaper, FaHeadphones, FaImage } from 'react-icons/fa';
 import { getQuizById, postSubmitQuiz } from '../../services/quizService';
-import './TakeExamFullTest.scss'; 
+import './TakeExamFullTest.scss';
 
 // Cấu trúc chuẩn TOEIC 200 câu
 const TOEIC_STRUCTURE = [
@@ -24,12 +26,11 @@ const TakeExamFullTest = () => {
 
     const [quizData, setQuizData] = useState(null);
     const [allQuestions, setAllQuestions] = useState([]);
-    const [userAnswers, setUserAnswers] = useState({});
     const [activePart, setActivePart] = useState(1);
-    const [timeLeft, setTimeLeft] = useState(0);
     const [loading, setLoading] = useState(true);
     const [submitting, setSubmitting] = useState(false);
     const submitLock = useRef(false);
+    const { userAnswers, setUserAnswers, timeLeft, setTimeLeft, ready: draftReady, deadline, attemptKey, clearDraft, status: draftStatus } = useExamDraft(quizData, id, 120);
 
     // === 1. FETCH & PROCESS DATA ===
     useEffect(() => {
@@ -42,14 +43,13 @@ const TakeExamFullTest = () => {
 
                 setQuizData(data);
                 // Nếu API trả về timeLimit thì dùng, không thì default 120p
-                setTimeLeft((data.timeLimit || 120) * 60); 
 
                 const processed = (data.questions || []).map((q, i) => {
                     // Xử lý tách đoạn văn (cho Part 6, 7)
                     let passageContent = "";
                     let questionContent = "";
                     const qTextArr = Array.isArray(q.questionText) ? q.questionText : [q.questionText || ""];
-                    
+
                     if (qTextArr.length > 1) {
                         passageContent = qTextArr.slice(0, -1).join("\n\n");
                         questionContent = qTextArr[qTextArr.length - 1];
@@ -108,31 +108,25 @@ const handleSubmit = useCallback(async (automatic = false) => {
             timeSpent: ((quizData?.timeLimit || 120) * 60) - (automatic ? 0 : timeLeft)
         };
 
-        console.log(">>> Payload gửi đi:", payload);
-        
-        const res = await postSubmitQuiz(payload);
-        console.log(">>> Response nhận về:", res);
+
+        const res = await postSubmitQuiz({...payload, attemptKey});
 
         // Xử lý response linh hoạt
         let responseData = res?.data || res;
-        
+
         // Kiểm tra nếu có wrap trong DT
         let resultData = responseData?.DT || responseData;
-        
-        console.log(">>> Result data:", resultData);
+
 
         // Lấy ID từ nhiều khả năng
         const resultId = resultData?._id || resultData?.id || responseData?._id || responseData?.id;
 
         if (resultId) {
-            console.log(">>> Chuyển hướng tới kết quả ID:", resultId);
             // SỬA ROUTE CHO ĐÚNG - phải khớp với route trong index.js
-            navigate(`/quiz-result/${resultId}`);
+            clearDraft();
+                navigate(`/quiz-result/${resultId}`);
         } else {
-            console.error(">>> Không tìm thấy ID trong response:", { res, responseData, resultData });
-            alert("Nộp bài thành công! Nhưng không tìm thấy ID kết quả. Vui lòng kiểm tra Console (F12) để debug.");
-            // Fallback về trang danh sách
-            navigate('/exams');
+            throw new Error('Chưa nhận được mã kết quả. Đáp án vẫn được giữ; hãy thử nộp lại.');
         }
     } catch (err) {
         console.error(">>> Lỗi khi nộp bài:", err);
@@ -142,14 +136,14 @@ const handleSubmit = useCallback(async (automatic = false) => {
         submitLock.current = false;
             setSubmitting(false);
     }
-}, [allQuestions, userAnswers, id, quizData, timeLeft, navigate]);
+}, [allQuestions, userAnswers, id, quizData, timeLeft, navigate, attemptKey, clearDraft]);
 
     // === 4. TIMER ===
 
 
     const handleAnswer = (qId, val) => setUserAnswers(prev => ({ ...prev, [qId]: val }));
-    
-    useExamTimer((quizData?.timeLimit || 120) * 60, !!quizData, id, handleSubmit, setTimeLeft);
+
+    useExamTimer((quizData?.timeLimit || 120) * 60, !!quizData && draftReady, id, handleSubmit, setTimeLeft, deadline);
 
     const formatTime = (s) => {
         const h = Math.floor(s / 3600);
@@ -158,7 +152,7 @@ const handleSubmit = useCallback(async (automatic = false) => {
         return `${h}:${m.toString().padStart(2,'0')}:${sec.toString().padStart(2,'0')}`;
     };
 
-    if (loading) return <div className="d-flex justify-content-center align-items-center vh-100"><Spinner animation="border" variant="primary"/></div>;
+    if (loading || (!!quizData && !draftReady)) return <div className="d-flex justify-content-center align-items-center vh-100"><Spinner animation="border" variant="primary"/></div>;
 
     return (
         <div className="take-exam-wrapper exam-workspace">
@@ -171,7 +165,7 @@ const handleSubmit = useCallback(async (automatic = false) => {
                         <small className="text-muted">{TOEIC_STRUCTURE.find(s=>s.part===activePart)?.label}</small>
                     </div>
                 </div>
-                
+
                 <div className="d-flex align-items-center gap-3">
                     <div className={`timer-box ${timeLeft < 300 ? 'danger' : ''}`}>
                         <FaClock className="me-2"/>{formatTime(timeLeft)}
@@ -187,6 +181,7 @@ const handleSubmit = useCallback(async (automatic = false) => {
                 const section = TOEIC_STRUCTURE.find(s => q.globalIndex > s.start && q.globalIndex <= s.end);
                 if (section) setActivePart(section.part);
             }} />
+            <ExamDraftNotice status={draftStatus} />
             <nav className="fulltest-mobile-parts" aria-label="Chọn phần thi">
                 {TOEIC_STRUCTURE.map(section => <button key={section.part} className={activePart === section.part ? 'active' : ''} aria-pressed={activePart === section.part} onClick={() => setActivePart(section.part)}>Part {section.part}</button>)}
             </nav>
@@ -278,13 +273,13 @@ const RenderPart1 = ({ questions, answers, onAnswer }) => {
                                         const label = ['A','B','C','D'][i];
                                         const isSelected = answers[q._id] === label;
                                         return (
-                                            <Button 
-                                                key={i} 
-                                                variant={isSelected ? 'primary' : 'outline-secondary'} 
-                                                className="text-start d-flex" 
+                                            <Button
+                                                key={i}
+                                                variant={isSelected ? 'primary' : 'outline-secondary'}
+                                                className="text-start d-flex"
                                                 onClick={()=>onAnswer(q._id, label)}
                                             >
-                                                <span className="fw-bold me-2" style={{minWidth:'20px'}}>({label})</span> 
+                                                <span className="fw-bold me-2" style={{minWidth:'20px'}}>({label})</span>
                                                 <span>{opt.text}</span>
                                             </Button>
                                         )
@@ -319,16 +314,16 @@ const RenderPart2 = ({ questions, answers, onAnswer }) => {
                 <Card id={`exam-question-${q._id}`} data-exam-question={q._id} tabIndex={-1} key={q._id} className="mb-3 shadow-sm border-0">
                     <Card.Body className="d-flex align-items-center justify-content-between p-3 p-md-4">
                         <div className="d-flex align-items-center gap-3">
-                            <div className="bg-light text-primary fw-bold rounded-circle d-flex align-items-center justify-content-center border" 
+                            <div className="bg-light text-primary fw-bold rounded-circle d-flex align-items-center justify-content-center border"
                                  style={{width:'50px', height:'50px', fontSize:'1.1rem'}}>
                                 {q.globalIndex}
                             </div>
                             <span className="text-muted d-none d-sm-block">Select response:</span>
                         </div>
-                        
+
                         <div className="d-flex gap-3">
                             {['A','B','C'].map((label) => (
-                                <button 
+                                <button
                                     key={label}
                                     className={`part2-option-btn btn ${answers[q._id] === label ? 'selected' : 'btn-outline-secondary'}`}
                                     onClick={() => onAnswer(q._id, label)}
@@ -386,16 +381,16 @@ const RenderPart34 = ({ questions, answers, onAnswer }) => {
                                     {q.options.map((opt, i) => {
                                         const label = ['A','B','C','D'][i];
                                         return (
-                                            <div key={i} 
+                                            <div key={i}
                                                 className={`form-check mb-2 p-2 rounded ps-5 position-relative cursor-pointer transition-bg ${answers[q._id]===label ? 'bg-primary-subtle' : 'hover-bg-light'}`}
-                                                onClick={() => onAnswer(q._id, label)} 
+                                                onClick={() => onAnswer(q._id, label)}
                                                 style={{cursor:'pointer'}}
                                             >
-                                                <input 
-                                                    className="form-check-input position-absolute" 
-                                                    type="radio" 
+                                                <input
+                                                    className="form-check-input position-absolute"
+                                                    type="radio"
                                                     style={{left: '15px', top: '12px'}}
-                                                    checked={answers[q._id]===label} 
+                                                    checked={answers[q._id]===label}
                                                     readOnly
                                                 />
                                                 <label className="form-check-label w-100 cursor-pointer">
@@ -430,7 +425,7 @@ const RenderPart5 = ({ questions, answers, onAnswer }) => (
                             {q.options.map((opt, i) => {
                                 const label = ['A','B','C','D'][i];
                                 return (
-                                    <Button key={i} variant={answers[q._id]===label ? "primary" : "outline-secondary"} 
+                                    <Button key={i} variant={answers[q._id]===label ? "primary" : "outline-secondary"}
                                             size="sm" className="text-start" onClick={() => onAnswer(q._id, label)}>
                                         <span className="fw-bold me-2">({label})</span> {opt.text}
                                     </Button>

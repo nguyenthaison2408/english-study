@@ -1,3 +1,5 @@
+import useExamDraft from '../../hooks/useExamDraft';
+import ExamDraftNotice from './ExamDraftNotice';
 import ExamProgress from './ExamProgress';
 import useExamTimer from '../../hooks/useExamTimer';
 import React, { useState, useEffect, useCallback, useRef } from 'react';
@@ -10,15 +12,14 @@ import './TakeExamPart1.scss';
 const TakeExamPart1 = () => {
     const { id } = useParams();
     const navigate = useNavigate();
-    
+
     const [quizData, setQuizData] = useState(null);
     const [questions, setQuestions] = useState([]);
-    const [userAnswers, setUserAnswers] = useState({});
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState("");
-    const [timeLeft, setTimeLeft] = useState(0);
     const [submitting, setSubmitting] = useState(false);
     const submitLock = useRef(false);
+    const { userAnswers, setUserAnswers, timeLeft, setTimeLeft, ready: draftReady, deadline, attemptKey, clearDraft, status: draftStatus } = useExamDraft(quizData, id, 10);
     const [mainAudioUrl, setMainAudioUrl] = useState("");
 
     // 1. Load đề thi
@@ -32,11 +33,10 @@ const TakeExamPart1 = () => {
                 if (!data) throw new Error("Không tìm thấy dữ liệu");
 
                 setQuizData(data);
-                setTimeLeft((data.timeLimit || 10) * 60);
 
                 // Lấy trực tiếp URL audio từ Cloudinary
                 const audioUrl = data.audio || "";
-                setMainAudioUrl(audioUrl); 
+                setMainAudioUrl(audioUrl);
 
                 const rawQuestions = data.questions || [];
                 const processedQuestions = rawQuestions.map((q, idx) => ({
@@ -80,7 +80,7 @@ const TakeExamPart1 = () => {
 
             const formattedAnswers = Object.entries(userAnswers).map(([qId, val]) => ({
                 questionId: qId,
-                selectedOption: `(${val})` 
+                selectedOption: `(${val})`
             }));
 
             const payload = {
@@ -89,16 +89,17 @@ const TakeExamPart1 = () => {
                 timeSpent: timeSpent > 0 ? timeSpent : 0
             };
 
-            const res = await postSubmitQuiz(payload);
+            const res = await postSubmitQuiz({...payload, attemptKey});
             const resultData = res.data || res;
-            
+
             // Tìm ID kết quả để redirect
             const resultId = resultData.DT?._id || resultData._id || resultData.data?._id;
 
             if (resultId) {
+                clearDraft();
                 navigate(`/quiz-result/${resultId}`);
             } else {
-                navigate('/exams'); 
+                navigate('/exams');
             }
 
         } catch (error) {
@@ -107,9 +108,9 @@ const TakeExamPart1 = () => {
             submitLock.current = false;
             setSubmitting(false);
         }
-    }, [questions, userAnswers, id, quizData, timeLeft, navigate]);
+    }, [questions, userAnswers, id, quizData, timeLeft, navigate, attemptKey, clearDraft]);
 
-    useExamTimer((quizData?.timeLimit || 10) * 60, !!quizData, id, handleSubmit, setTimeLeft);
+    useExamTimer((quizData?.timeLimit || 10) * 60, !!quizData && draftReady, id, handleSubmit, setTimeLeft, deadline);
 
     const formatTime = (seconds) => {
         const m = Math.floor(seconds / 60);
@@ -117,12 +118,12 @@ const TakeExamPart1 = () => {
         return `${m}:${s < 10 ? '0' : ''}${s}`;
     };
 
-    const handleSelectAnswer = (qId, opt) => { 
+    const handleSelectAnswer = (qId, opt) => {
         if(submitting) return;
-        setUserAnswers(prev => ({ ...prev, [qId]: opt })); 
+        setUserAnswers(prev => ({ ...prev, [qId]: opt }));
     };
 
-    if (loading) return <div className="text-center mt-5"><Spinner animation="border" variant="primary"/></div>;
+    if (loading || (!!quizData && !draftReady)) return <div className="text-center mt-5"><Spinner animation="border" variant="primary"/></div>;
     if (error) return <Alert variant="danger" className="m-5">{error}</Alert>;
 
     return (
@@ -152,6 +153,7 @@ const TakeExamPart1 = () => {
             </div>
 
             <ExamProgress questions={questions} answers={userAnswers} />
+            <ExamDraftNotice status={draftStatus} />
             <Container className="py-4 main-container">
                 {/* Audio Player - Style Part 3 */}
                 {mainAudioUrl && (
@@ -162,15 +164,13 @@ const TakeExamPart1 = () => {
                             </div>
                             <div className="w-100">
                                 <h6 className="fw-bold mb-1 text-primary">🎧 Audio Part 1</h6>
-                                <audio 
-                                    controls 
-                                    className="w-100 custom-audio" 
+                                <audio
+                                    controls
+                                    className="w-100 custom-audio"
                                     preload="metadata"
                                     controlsList="nodownload"
                                 >
-                                    <source src={mainAudioUrl} type="audio/mpeg" />
-                                    <source src={mainAudioUrl} type="audio/mp3" />
-                                    Trình duyệt của bạn không hỗ trợ audio player.
+                                    <source src={mainAudioUrl} />                                    Trình duyệt của bạn không hỗ trợ audio player.
                                 </audio>
                             </div>
                         </Card.Body>
@@ -190,15 +190,15 @@ const TakeExamPart1 = () => {
                                         </span>
                                         {isAnswered && <FaCheckCircle className="text-success" />}
                                     </Card.Header>
-                                    
+
                                     <Card.Body className="p-3">
                                         {/* Hình ảnh */}
                                         <div className="image-container mb-3 text-center border rounded bg-light p-2">
                                             {q.questionImage ? (
-                                                <img 
-                                                    src={q.questionImage} 
-                                                    className="img-fluid rounded" 
-                                                    style={{ maxHeight:'250px', objectFit: 'contain' }} 
+                                                <img
+                                                    src={q.questionImage}
+                                                    className="img-fluid rounded"
+                                                    style={{ maxHeight:'250px', objectFit: 'contain' }}
                                                     alt={`Question ${q.questionNum}`}
                                                 />
                                             ) : (
@@ -217,10 +217,10 @@ const TakeExamPart1 = () => {
                                             {q.options.map((opt, idx) => {
                                                 const label = ['A', 'B', 'C', 'D'][idx];
                                                 const isSelected = userAnswers[q._id] === label;
-                                                
+
                                                 return (
-                                                    <div 
-                                                        key={idx} 
+                                                    <div
+                                                        key={idx}
                                                         className={`option-item d-flex align-items-center py-2 px-3 rounded mb-2 ${isSelected ? 'selected' : ''}`}
                                                         role="radio" aria-checked={isSelected} tabIndex={submitting ? -1 : 0}
                                                         onKeyDown={event => { if (event.key === " " || event.key === "Enter") { event.preventDefault(); if (!submitting) handleSelectAnswer(q._id, label); } }}

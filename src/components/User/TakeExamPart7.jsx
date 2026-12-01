@@ -1,3 +1,5 @@
+import useExamDraft from '../../hooks/useExamDraft';
+import ExamDraftNotice from './ExamDraftNotice';
 import ExamProgress from './ExamProgress';
 import useExamTimer from '../../hooks/useExamTimer';
 import React, { useState, useEffect, useCallback, useRef } from 'react';
@@ -10,16 +12,15 @@ import './TakeExamPart7.scss';
 const TakeExamPart7 = () => {
     const { id } = useParams();
     const navigate = useNavigate();
-    
+
     const [quizData, setQuizData] = useState(null);
     const [questions, setQuestions] = useState([]); // Mảng phẳng
     const [groupedQuestions, setGroupedQuestions] = useState([]); // Mảng đã gom nhóm theo bài đọc
-    const [userAnswers, setUserAnswers] = useState({});
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState("");
-    const [timeLeft, setTimeLeft] = useState(0);
     const [submitting, setSubmitting] = useState(false);
     const submitLock = useRef(false);
+    const { userAnswers, setUserAnswers, timeLeft, setTimeLeft, ready: draftReady, deadline, attemptKey, clearDraft, status: draftStatus } = useExamDraft(quizData, id, 60);
 
     useEffect(() => {
         const fetchQuiz = async () => {
@@ -29,17 +30,16 @@ const TakeExamPart7 = () => {
                 if (data?.DT) data = data.DT;
                 setQuizData(data);
                 // Part 7 (54 câu) thường làm trong khoảng 55-60 phút
-                setTimeLeft((data.timeLimit || 60) * 60);
 
                 const rawQuestions = data.questions || [];
-                
+
                 // 1. Xử lý dữ liệu thô
                 const processedQuestions = rawQuestions.map((q, idx) => {
                     // Xử lý tách đoạn văn nếu backend gộp chung vào questionText (như logic cũ của bạn)
                     let passageContent = "";
                     let questionContent = "";
                     const qTextArr = Array.isArray(q.questionText) ? q.questionText : [q.questionText || ""];
-                    
+
                     if (qTextArr.length > 1) {
                         passageContent = qTextArr.slice(0, -1).join("\n\n");
                         questionContent = qTextArr[qTextArr.length - 1];
@@ -68,7 +68,7 @@ const TakeExamPart7 = () => {
 
                 processedQuestions.forEach((q) => {
                     // Định danh bài đọc: Ưu tiên Ảnh -> Sau đó đến Text đoạn văn
-                    const passageIdentifier = q.image || q.passageText || "unknown"; 
+                    const passageIdentifier = q.image || q.passageText || "unknown";
 
                     // Nếu chưa có nhóm, hoặc định danh bài đọc khác với nhóm hiện tại -> Tạo nhóm mới
                     if (!currentGroup || currentGroup.id !== passageIdentifier) {
@@ -109,34 +109,35 @@ const TakeExamPart7 = () => {
             const totalTime = (quizData?.timeLimit || 60) * 60;
             const timeSpent = totalTime - (automatic ? 0 : timeLeft);
 
-            const res = await postSubmitQuiz({ 
-                quizId: id, 
-                answers, 
+            const res = await postSubmitQuiz({ attemptKey,
+                quizId: id,
+                answers,
                 timeSpent: Math.max(0, timeSpent)
             });
 
             if (res && (res.EC === 0 || res.status === 200 || res.data)) {
                 const resultId = res.DT?._id || res.data?._id || res.data?.id;
+                clearDraft();
                 navigate(`/quiz-result/${resultId}`);
             } else {
                 alert("Nộp bài thất bại: " + (res.EM || "Lỗi hệ thống"));
             }
-        } catch (err) { 
-            alert("Lỗi kết nối: " + err.message); 
-        } finally { 
+        } catch (err) {
+            alert("Lỗi kết nối: " + err.message);
+        } finally {
             submitLock.current = false;
-            setSubmitting(false); 
+            setSubmitting(false);
         }
-    }, [questions, userAnswers, id, quizData, timeLeft, navigate]);
+    }, [questions, userAnswers, id, quizData, timeLeft, navigate, attemptKey, clearDraft]);
 
 
 
     const handleSelectAnswer = (qId, opt) => { if (!submitting) setUserAnswers(p => ({ ...p, [qId]: opt })); };
-    useExamTimer((quizData?.timeLimit || 60) * 60, !!quizData, id, handleSubmit, setTimeLeft);
+    useExamTimer((quizData?.timeLimit || 60) * 60, !!quizData && draftReady, id, handleSubmit, setTimeLeft, deadline);
 
     const formatTime = (s) => `${Math.floor(s / 60).toString().padStart(2,'0')}:${(s % 60).toString().padStart(2,'0')}`;
 
-    if (loading) return <div className="text-center pt-5"><Spinner animation="border" variant="primary"/></div>;
+    if (loading || (!!quizData && !draftReady)) return <div className="text-center pt-5"><Spinner animation="border" variant="primary"/></div>;
     if (error) return <Container className="pt-5"><Alert variant="danger">{error}</Alert></Container>;
 
     return (
@@ -166,6 +167,7 @@ const TakeExamPart7 = () => {
             </div>
 
             <ExamProgress questions={questions} answers={userAnswers} />
+            <ExamDraftNotice status={draftStatus} />
             <Container className="py-4 main-container">
                 {groupedQuestions.map((group, groupIndex) => {
                     const startNum = group.questions[0].questionNum;
@@ -229,8 +231,8 @@ const TakeExamPart7 = () => {
                                                                 const label = ['A', 'B', 'C', 'D'][idx];
                                                                 const isSelected = userAnswers[q._id] === label;
                                                                 return (
-                                                                    <div 
-                                                                        key={idx} 
+                                                                    <div
+                                                                        key={idx}
                                                                         className={`option-item d-flex align-items-center py-2 px-3 rounded mb-2 ${isSelected ? 'selected' : ''}`}
                                                                         role="radio" aria-checked={isSelected} tabIndex={submitting ? -1 : 0}
                                                         onKeyDown={event => { if (event.key === " " || event.key === "Enter") { event.preventDefault(); if (!submitting) handleSelectAnswer(q._id, label); } }}

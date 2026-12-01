@@ -1,0 +1,20 @@
+import React from 'react';
+import { vi } from 'vitest';
+import { fireEvent, render, screen } from '@testing-library/react';
+import ContactForm from './ContactForm';
+import { sendContact } from '../../services/learningService';
+vi.mock('../../services/learningService');
+test('a failed contact request preserves the message and retry saves it', async () => {
+  sendContact.mockRejectedValueOnce(new Error('offline')).mockResolvedValueOnce({data:{message:'Đã nhận góp ý'}});
+  render(<ContactForm/>);
+  fireEvent.change(screen.getByLabelText('Họ tên'),{target:{value:'Demo Student'}});
+  fireEvent.change(screen.getByLabelText('Email'),{target:{value:'student@example.com'}});
+  fireEvent.change(screen.getByLabelText('Nội dung góp ý'),{target:{value:'Tôi muốn góp ý về bài luyện tập.'}});
+  fireEvent.click(screen.getByRole('button',{name:'Gửi phản hồi'}));
+  expect(await screen.findByRole('alert')).toHaveTextContent('Nội dung vẫn được giữ');
+  expect(screen.getByLabelText('Nội dung góp ý')).toHaveValue('Tôi muốn góp ý về bài luyện tập.');
+  fireEvent.click(screen.getByRole('button',{name:'Gửi phản hồi'}));
+  expect(await screen.findByRole('status')).toHaveTextContent('Đã nhận góp ý');
+  expect(screen.getByLabelText('Nội dung góp ý')).toHaveValue('');
+  expect(sendContact).toHaveBeenCalledTimes(2);
+});

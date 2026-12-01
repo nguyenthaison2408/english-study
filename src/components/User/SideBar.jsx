@@ -15,6 +15,7 @@ const SideBar = () => {
    const avatarUrl = user?.avatar || "https://hinhnenpowerpoint.app/wp-content/uploads/2025/07/avatar-con-gian-cute.jpg";
 
   const menuItems = [
+    { icon: <MessageCircle size={18} />, text: "Trợ lý AI", path: "/chatpage" },
     { icon: <Home size={18} />, text: "Trang chủ", path: "/homepage" },
     { icon: <MessageCircle size={18} />, text: "Trò chuyện", path: "/chatapp" }, // Đổi thành chatapp
     { icon: <BookOpen size={18} />, text: "Từ vựng", path: "/vocab2" },

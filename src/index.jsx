@@ -31,7 +31,8 @@ import CourseDetailPage from './components/User/CourseDetailPage';
 import VocabularyPage from './components/User/VocabularyPage';
 import Vocab2 from './components/User/Vocab2';
 import Forum from './components/Forum/Forum';
-import ChatPage from './components/User/ChatPage';
+import EnglishTutor from './components/User/EnglishTutor';
+import ManageContacts from './components/Admin/Content/ManageContacts';
 import QuizResult from './components/User/QuizResult';
 
 // Exam
@@ -111,7 +112,7 @@ root.render(
                   {/* USER */}
                   <Route path="/chatapp" element={<Authentication><ChatApp /></Authentication>} />
                   <Route path="/homepage" element={<Authentication><HomePage /></Authentication>} />
-                  <Route path="/chatpage" element={<ChatPage />} />
+                  <Route path="/chatpage" element={<Authentication><EnglishTutor /></Authentication>} />
                   <Route path="/userprofile" element={<Authentication><UserProfile /></Authentication>} />
                   <Route path="/vocab2" element={<Vocab2 />} />
                   <Route path="/course" element={<CourseDetailPage />} />
@@ -164,6 +165,7 @@ root.render(
                     <Route path="manage-users" element={<ManageUser />} />
                     <Route path="manage-quiz" element={<ManageQuiz />} />
                     <Route path="manage-pay" element={<ManagePay />} />
+                    <Route path="manage-contacts" element={<ManageContacts />} />
                     <Route path="manage-quiz/part/:partNumber" element={<QuizListByPart />} />
                     
                     {/* CREATE QUIZ ROUTES */}

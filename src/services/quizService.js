@@ -54,7 +54,7 @@ const getQuizHistory = async () => {
 const postAskAI = async (data) => {
     // ✅ ĐÃ SỬA: Xóa chữ /api đi, chỉ để lại /gemini/explain
     // Vì axios.config.js đã tự động thêm /api vào trước rồi
-    return axios.post('/gemini/explain', data);
+    return axios.post('/gemini/explain', data, {timeout: 35000});
 }
 
 // Alias

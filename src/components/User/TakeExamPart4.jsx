@@ -1,3 +1,5 @@
+import useExamDraft from '../../hooks/useExamDraft';
+import ExamDraftNotice from './ExamDraftNotice';
 import ExamProgress from './ExamProgress';
 import useExamTimer from '../../hooks/useExamTimer';
 import React, { useState, useEffect, useCallback, useRef } from 'react';
@@ -10,16 +12,15 @@ import './TakeExamPart4.scss';
 const TakeExamPart4 = () => {
     const { id } = useParams();
     const navigate = useNavigate();
-    
+
     const [quizData, setQuizData] = useState(null);
     const [questions, setQuestions] = useState([]); // Mảng phẳng để tính toán
     const [groupedQuestions, setGroupedQuestions] = useState([]); // Mảng đã chia nhóm để hiển thị
-    const [userAnswers, setUserAnswers] = useState({});
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState("");
-    const [timeLeft, setTimeLeft] = useState(0);
     const [submitting, setSubmitting] = useState(false);
     const submitLock = useRef(false);
+    const { userAnswers, setUserAnswers, timeLeft, setTimeLeft, ready: draftReady, deadline, attemptKey, clearDraft, status: draftStatus } = useExamDraft(quizData, id, 45);
     const [audioUrl, setAudioUrl] = useState("");
 
     // Hàm chia mảng thành các nhóm nhỏ (size = 3)
@@ -39,8 +40,7 @@ const TakeExamPart4 = () => {
                 if (data?.DT) data = data.DT;
 
                 setQuizData(data);
-                setTimeLeft((data.timeLimit || 45) * 60);
-                
+
                 // Lấy trực tiếp URL từ Cloudinary
                 setAudioUrl(data.audio || "");
 
@@ -50,11 +50,11 @@ const TakeExamPart4 = () => {
                     questionNum: idx + 1,
                     questionText: Array.isArray(q.questionText) ? q.questionText.join(" ") : (q.questionText || ""),
                     options: q.options || [],
-                    questionImage: q.questionImage || "" 
+                    questionImage: q.questionImage || ""
                 }));
 
                 setQuestions(processedQuestions);
-                
+
                 // --- Part 4: Short Talks cũng chia nhóm 3 câu ---
                 setGroupedQuestions(chunkArray(processedQuestions, 3));
 
@@ -79,10 +79,10 @@ const TakeExamPart4 = () => {
         setSubmitting(true);
         try {
             const answers = Object.entries(userAnswers).map(([questionId, selectedOption]) => ({
-                questionId, 
+                questionId,
                 selectedOption // GIỮ NGUYÊN: "A", "B", "C", "D"
             }));
-            
+
             const totalTime = (quizData?.timeLimit || 45) * 60;
             const timeSpent = totalTime - (automatic ? 0 : timeLeft);
 
@@ -92,13 +92,14 @@ const TakeExamPart4 = () => {
                 timeSpent: timeSpent > 0 ? timeSpent : 0
             };
 
-            const response = await postSubmitQuiz(submitData);
+            const response = await postSubmitQuiz({...submitData, attemptKey});
             const resultData = response.data || response;
-            
+
             // Tìm ID kết quả để redirect
             const resultId = resultData.DT?._id || resultData._id || resultData.data?._id;
 
             if (resultId) {
+                clearDraft();
                 navigate(`/quiz-result/${resultId}`);
             } else {
                 navigate('/exams');
@@ -109,12 +110,12 @@ const TakeExamPart4 = () => {
             submitLock.current = false;
             setSubmitting(false);
         }
-    }, [questions, userAnswers, id, quizData, timeLeft, navigate]);
+    }, [questions, userAnswers, id, quizData, timeLeft, navigate, attemptKey, clearDraft]);
 
     // --- TIMER FIX ---
 
 
-    useExamTimer((quizData?.timeLimit || 45) * 60, !!quizData, id, handleSubmit, setTimeLeft);
+    useExamTimer((quizData?.timeLimit || 45) * 60, !!quizData && draftReady, id, handleSubmit, setTimeLeft, deadline);
 
     const formatTime = (seconds) => {
         const min = Math.floor(seconds / 60);
@@ -127,9 +128,9 @@ const TakeExamPart4 = () => {
         setUserAnswers(prev => ({ ...prev, [questionId]: optionLabel }));
     };
 
-    if (loading) return <div className="text-center pt-5"><Spinner animation="border" variant="primary" /></div>;
+    if (loading || (!!quizData && !draftReady)) return <div className="text-center pt-5"><Spinner animation="border" variant="primary" /></div>;
     if (error) return <Container className="pt-5"><Alert variant="danger">{error}</Alert></Container>;
-    
+
     return (
         <div className="take-exam-part4 exam-workspace">
             <div className="exam-header sticky-top bg-white shadow-sm">
@@ -148,9 +149,9 @@ const TakeExamPart4 = () => {
                             <div className={`timer-box ${timeLeft < 300 ? 'danger' : ''}`}>
                                 <FaClock className="me-2"/> {formatTime(timeLeft)}
                             </div>
-                            <Button 
-                                variant="success" 
-                                className="btn-submit fw-bold px-4" 
+                            <Button
+                                variant="success"
+                                className="btn-submit fw-bold px-4"
                                 onClick={() => handleSubmit()}
                                 disabled={submitting}
                             >
@@ -162,6 +163,7 @@ const TakeExamPart4 = () => {
             </div>
 
             <ExamProgress questions={questions} answers={userAnswers} />
+            <ExamDraftNotice status={draftStatus} />
             <Container className="py-4 main-container">
                 {audioUrl && (
                     <Card className="audio-card mb-4 border-0 shadow-sm sticky-audio">
@@ -171,15 +173,13 @@ const TakeExamPart4 = () => {
                             </div>
                             <div className="w-100">
                                 <h6 className="fw-bold mb-1 text-success">🎧 Audio Part 4</h6>
-                                <audio 
-                                    controls 
+                                <audio
+                                    controls
                                     className="w-100 custom-audio"
                                     preload="metadata"
                                     controlsList="nodownload"
                                 >
-                                    <source src={audioUrl} type="audio/mpeg" />
-                                    <source src={audioUrl} type="audio/mp3" />
-                                    Trình duyệt của bạn không hỗ trợ audio player.
+                                    <source src={audioUrl} />                                    Trình duyệt của bạn không hỗ trợ audio player.
                                 </audio>
                             </div>
                         </Card.Body>
@@ -201,20 +201,20 @@ const TakeExamPart4 = () => {
                                             <FaLayerGroup className="text-primary"/>
                                             {/* Thay đổi text thành TALK */}
                                             <h6 className="m-0 fw-bold text-primary text-uppercase">
-                                                Talk {groupIndex + 1} 
+                                                Talk {groupIndex + 1}
                                                 <span className="text-muted ms-2 normal-case">(Questions {startNum} - {endNum})</span>
                                             </h6>
                                         </div>
                                     </Card.Header>
-                                    
+
                                     <Card.Body className="p-4">
                                         {groupImage && (
                                             <div className="text-center mb-4">
-                                                <img 
-                                                    src={groupImage} 
-                                                    alt={`Talk ${groupIndex + 1} Graphic`} 
-                                                    className="img-fluid rounded border" 
-                                                    style={{maxHeight:'300px', objectFit: 'contain'}} 
+                                                <img
+                                                    src={groupImage}
+                                                    alt={`Talk ${groupIndex + 1} Graphic`}
+                                                    className="img-fluid rounded border"
+                                                    style={{maxHeight:'300px', objectFit: 'contain'}}
                                                 />
                                                 <p className="text-muted small mt-1 fst-italic">Look at the graphic</p>
                                             </div>
@@ -237,10 +237,10 @@ const TakeExamPart4 = () => {
                                                             {q.options.map((opt, idx) => {
                                                                 const label = ['A', 'B', 'C', 'D'][idx];
                                                                 const isSelected = userAnswers[q._id] === label;
-                                                                
+
                                                                 return (
-                                                                    <div 
-                                                                        key={idx} 
+                                                                    <div
+                                                                        key={idx}
                                                                         className={`option-item d-flex align-items-center py-2 px-3 rounded mb-2 ${isSelected ? 'selected' : ''}`}
                                                                         role="radio" aria-checked={isSelected} tabIndex={submitting ? -1 : 0}
                                                         onKeyDown={event => { if (event.key === " " || event.key === "Enter") { event.preventDefault(); if (!submitting) handleSelectAnswer(q._id, label); } }}

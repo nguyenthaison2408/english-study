@@ -1,26 +1,27 @@
+import useExamDraft from '../../hooks/useExamDraft';
+import ExamDraftNotice from './ExamDraftNotice';
 import ExamProgress from './ExamProgress';
 import useExamTimer from '../../hooks/useExamTimer';
 import React, { useState, useEffect, useCallback, useRef } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
-import { 
-    FaClock, FaArrowLeft, FaCheckCircle, FaVolumeUp, 
-    FaHeadphones, FaSpinner, FaExclamationCircle 
+import {
+    FaClock, FaArrowLeft, FaCheckCircle, FaVolumeUp,
+    FaHeadphones, FaSpinner, FaExclamationCircle
 } from 'react-icons/fa';
-import { getQuizById, postSubmitQuiz } from '../../services/quizService'; 
+import { getQuizById, postSubmitQuiz } from '../../services/quizService';
 import './TakeExamPart2.scss';
 
 const TakeExamPart2 = () => {
     const { id } = useParams();
     const navigate = useNavigate();
-    
+
     const [quizData, setQuizData] = useState(null);
     const [questions, setQuestions] = useState([]);
-    const [userAnswers, setUserAnswers] = useState({});
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState("");
-    const [timeLeft, setTimeLeft] = useState(0);
     const [submitting, setSubmitting] = useState(false);
     const submitLock = useRef(false);
+    const { userAnswers, setUserAnswers, timeLeft, setTimeLeft, ready: draftReady, deadline, attemptKey, clearDraft, status: draftStatus } = useExamDraft(quizData, id, 30);
     const [audioUrl, setAudioUrl] = useState("");
 
     // --- FETCH DATA ---
@@ -32,8 +33,7 @@ const TakeExamPart2 = () => {
                 if (data?.DT) data = data.DT;
 
                 setQuizData(data);
-                setTimeLeft((data.timeLimit || 30) * 60);
-                
+
                 // Lấy trực tiếp URL từ Cloudinary
                 setAudioUrl(data.audio || "");
 
@@ -69,10 +69,10 @@ const TakeExamPart2 = () => {
         setSubmitting(true);
         try {
             const answers = Object.entries(userAnswers).map(([questionId, selectedOption]) => ({
-                questionId, 
+                questionId,
                 selectedOption // GIỮ NGUYÊN: "A", "B", "C"
             }));
-            
+
             const totalTime = (quizData?.timeLimit || 30) * 60;
             const timeSpent = totalTime - (automatic ? 0 : timeLeft);
 
@@ -82,13 +82,14 @@ const TakeExamPart2 = () => {
                 timeSpent: timeSpent > 0 ? timeSpent : 0
             };
 
-            const response = await postSubmitQuiz(submitData);
+            const response = await postSubmitQuiz({...submitData, attemptKey});
             const resultData = response.data || response;
-            
+
             // Tìm ID kết quả để redirect
             const resultId = resultData.DT?._id || resultData._id || resultData.data?._id;
 
             if (resultId) {
+                clearDraft();
                 navigate(`/quiz-result/${resultId}`);
             } else {
                 navigate('/exams');
@@ -99,12 +100,12 @@ const TakeExamPart2 = () => {
             submitLock.current = false;
             setSubmitting(false);
         }
-    }, [questions, userAnswers, id, quizData, timeLeft, navigate]);
+    }, [questions, userAnswers, id, quizData, timeLeft, navigate, attemptKey, clearDraft]);
 
     // --- TIMER ---
 
 
-    useExamTimer((quizData?.timeLimit || 30) * 60, !!quizData, id, handleSubmit, setTimeLeft);
+    useExamTimer((quizData?.timeLimit || 30) * 60, !!quizData && draftReady, id, handleSubmit, setTimeLeft, deadline);
 
     const formatTime = (seconds) => {
         const min = Math.floor(seconds / 60);
@@ -118,7 +119,7 @@ const TakeExamPart2 = () => {
     };
 
     // --- RENDERING ---
-    if (loading) return (
+    if (loading || (!!quizData && !draftReady)) return (
         <div className="loading-screen">
             <FaSpinner className="spinner-icon" />
             <p>Đang tải dữ liệu bài thi...</p>
@@ -133,7 +134,7 @@ const TakeExamPart2 = () => {
             <button className="btn-back" onClick={() => navigate(-1)}>Quay lại</button>
         </div>
     );
-    
+
     return (
         <div className="take-exam-white-theme exam-workspace">
             {/* HEADER */}
@@ -157,8 +158,8 @@ const TakeExamPart2 = () => {
                         <div className={`timer-badge ${timeLeft < 300 ? 'urgent' : ''}`}>
                             <FaClock /> {formatTime(timeLeft)}
                         </div>
-                        <button 
-                            className="btn-primary-submit" 
+                        <button
+                            className="btn-primary-submit"
                             onClick={() => handleSubmit()}
                             disabled={submitting}
                         >
@@ -169,6 +170,7 @@ const TakeExamPart2 = () => {
             </header>
 
             <ExamProgress questions={questions} answers={userAnswers} />
+            <ExamDraftNotice status={draftStatus} />
             <main className="exam-content">
                 {/* AUDIO PLAYER */}
                 {audioUrl && (
@@ -179,15 +181,13 @@ const TakeExamPart2 = () => {
                             </div>
                             <div className="player-wrap">
                                 <span className="label">🎧 AUDIO TRACK</span>
-                                <audio 
-                                    controls 
+                                <audio
+                                    controls
                                     className="native-audio"
                                     preload="metadata"
                                     controlsList="nodownload"
                                 >
-                                    <source src={audioUrl} type="audio/mpeg" />
-                                    <source src={audioUrl} type="audio/mp3" />
-                                    Trình duyệt của bạn không hỗ trợ audio player.
+                                    <source src={audioUrl} />                                    Trình duyệt của bạn không hỗ trợ audio player.
                                 </audio>
                             </div>
                         </div>
@@ -202,17 +202,17 @@ const TakeExamPart2 = () => {
                             <div key={q._id} id={`exam-question-${q._id}`} data-exam-question={q._id} tabIndex={-1} className={`question-card-minimal ${isAnswered ? 'done' : ''}`}>
                                 <div className="card-header-minimal">
                                     <span className="q-tag">Question {q.questionNum}</span>
-                                    {isAnswered ? 
-                                        <FaCheckCircle className="status-icon success" /> : 
+                                    {isAnswered ?
+                                        <FaCheckCircle className="status-icon success" /> :
                                         <FaHeadphones className="status-icon pending" />
                                     }
                                 </div>
-                                
+
                                 <div className="options-wrapper">
                                     {['A', 'B', 'C'].map((label) => {
                                         const isSelected = userAnswers[q._id] === label;
                                         return (
-                                            <button 
+                                            <button
                                                 key={label}
                                                 className={`option-circle ${isSelected ? 'active' : ''}`}
                                                 onClick={() => handleSelectAnswer(q._id, label)}

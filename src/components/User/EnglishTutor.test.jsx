@@ -1,0 +1,20 @@
+import React from 'react';
+import { vi } from 'vitest';
+import { fireEvent, render, screen } from '@testing-library/react';
+import { MemoryRouter } from 'react-router-dom';
+import EnglishTutor from './EnglishTutor';
+import { chatWithAI } from '../../services/learningService';
+vi.mock('../../services/learningService');
+vi.mock('./SideBar',()=>({default:()=>null}));
+test('AI retry resends the same transcript without duplicating the user message',async()=>{
+  Element.prototype.scrollIntoView = vi.fn();
+  chatWithAI.mockRejectedValueOnce(new Error('offline')).mockResolvedValueOnce({data:{reply:'Use went for the simple past.'}});
+  render(<MemoryRouter><EnglishTutor/></MemoryRouter>);
+  fireEvent.change(screen.getByLabelText('Câu hỏi tiếng Anh'),{target:{value:'I have went yesterday.'}});
+  fireEvent.click(screen.getByRole('button',{name:'Gửi câu hỏi'}));
+  await screen.findByRole('alert');
+  fireEvent.click(screen.getByRole('button',{name:'Thử lại'}));
+  expect(await screen.findByText('Use went for the simple past.')).toBeInTheDocument();
+  expect(screen.getAllByText('I have went yesterday.')).toHaveLength(1);
+  expect(chatWithAI.mock.calls[0][0]).toEqual(chatWithAI.mock.calls[1][0]);
+});
