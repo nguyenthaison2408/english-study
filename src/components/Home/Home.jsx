@@ -1,6 +1,6 @@
-import VideoBG from "../../assets/videobg.mp4"; // Import video của bạn
+import { ArrowUpRight, BookOpen, CheckCircle, Headphones, Sparkles } from "lucide-react";
+import { useAuth } from "../../hooks/useAuth";
 import React, { useEffect } from 'react';
-import Footer from '../Footer/Footer';
 import './Home.scss';
 import { Link } from "react-router-dom";
 
@@ -9,6 +9,7 @@ import AOS from 'aos';
 import 'aos/dist/aos.css'; // Import CSS cần thiết cho AOS
 
 const Home = () => {
+  const { user, isAuthenticated } = useAuth();
   useEffect(() => {
     // Khởi tạo AOS với cấu hình mới
     AOS.init({
@@ -37,39 +38,32 @@ const Home = () => {
 
   return (
     <main className="home">
-      {/* Hero Section */}
-      <section id="home" className="hero">
-        <video autoPlay loop muted className="hero__video-bg">
-          <source src={VideoBG} type="video/mp4" />
-          Trình duyệt của bạn không hỗ trợ thẻ video.
-        </video>
-        <div className="hero__overlay"></div>
-        <div className="hero__container">
-          <div className="hero__content" data-aos="fade-up" data-aos-duration="2000">
-            <h1 className="hero__title">
-              Chào mừng đến với
-              <span className="hero__title-highlight"> Website Toeic của chúng tôi</span>
-            </h1>
-            <p className="hero__description">
-              Chúng tôi cung cấp các dịch vụ chất lượng cao với trải nghiệm tuyệt vời
-            </p>
-            <div className="hero__actions">
-              <button className="hero__cta-btn">Khám phá ngay</button>
-              <button className="hero__secondary-btn">Tìm hiểu thêm</button>
-            </div>
+      <section className="learning-hero">
+        <div className="learning-hero__container">
+          <div>
+            <p className="learning-hero__eyebrow">THS ENGLISH · KHÔNG GIAN HỌC TẬP CỦA BẠN</p>
+            <h1>Một chút mỗi ngày.<span>Tự tin hơn với TOEIC.</span></h1>
+            <p className="learning-hero__description">Luyện nghe, đọc và tích lũy từ vựng theo nhịp của bạn. Hiểu từng câu sai để mỗi lần luyện tập đều có ý nghĩa.</p>
+            <div className="learning-hero__actions"><Link to="/exams">Luyện thi ngay <ArrowUpRight size={18}/></Link><Link to="/homepage"><BookOpen size={18}/> Học từ vựng</Link></div>
+            <div className="learning-hero__features"><span><Headphones size={16}/> Đủ 7 phần thi</span><span><CheckCircle size={16}/> Kết quả chi tiết</span><span><Sparkles size={16}/> Lời giải AI</span></div>
+          </div>
+          <div className="learning-preview" aria-label="Ví dụ luyện ngữ pháp TOEIC">
+            <div className="learning-preview__top"><strong><BookOpen size={19}/> Một phút luyện tập</strong><span>PART 5</span></div>
+            <p className="learning-preview__label">HOÀN THÀNH CÂU</p><h2>Practice makes<br/>you _____.</h2>
+            <div className="learning-preview__row"><span>A</span> confidentness</div>
+            <div className="learning-preview__row correct"><span>B</span> confident <CheckCircle size={18}/></div>
+            <div className="learning-preview__row"><span>C</span> confidently</div>
+            <p className="learning-preview__foot"><Sparkles size={15}/> make + tân ngữ + tính từ: khiến ai đó trở nên…</p>
           </div>
         </div>
-        <div className="hero__scroll-indicator">
-          <div className="hero__scroll-text">Cuộn xuống</div>
-          <div className="hero__scroll-arrow">↓</div>
-        </div>
+        {isAuthenticated && <div className="learning-continue"><div><strong>Chào {user?.name || 'bạn'}, sẵn sàng học tiếp?</strong><span>Khóa học và tiến độ từ vựng của bạn đang ở đây.</span></div><Link to="/homepage">Đến khóa học của tôi →</Link></div>}
       </section>
 
       {/* Services Section */}
       <section id="services" className="services">
         <div className="services__container">
           <div className="services__header" data-aos="fade-right" data-aos-duration="500">
-            <h2 className="services__title">Nền tảng luyện tập các chứng chỉ ngoại ngữ online</h2>
+            <h2 className="services__title">Bắt đầu từ kỹ năng bạn muốn cải thiện</h2>
             <p className="services__description">
               Chào mừng bạn đến với nền tảng THS, một trong những trang web học tập trực tuyến hàng đầu nơi bạn có thể tìm thấy tất cả các giải pháp luyện thi miễn phí và hiệu quả.
             </p>
@@ -107,7 +101,7 @@ const Home = () => {
       <section id="about" className="about">
         <div className="about__container">
           <div className="about__header" data-aos="fade-right" data-aos-duration="500">
-            <h2 className="about__title">Chương Trình Của Tất Cả Những Gì Bạn Đang Tìm Kiếm</h2>
+            <h2 className="about__title">Luyện tập có định hướng, nhìn thấy tiến bộ</h2>
             <p className="about__description">
               Chúng tôi đang tạo ra các khóa học trực tuyến và các bài kiểm tra giúp bạn cải thiện kỹ năng ngoại ngữ của mình.
             </p>

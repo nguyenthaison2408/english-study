@@ -74,7 +74,8 @@ class selectVocalService {
 //     return response.data;
 //   }
 }
-export default new selectVocalService();
+const service = new selectVocalService();
+export default service;
 
 
 

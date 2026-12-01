@@ -2,9 +2,9 @@ import axiosInstance from '../utils/axios.config';
 
 const paymentService = {
   // Tạo URL thanh toán
-  createPaymentUrl: async (quizId, orderInfo, amount = 50000) => {
+  createPaymentUrl: async (quizId) => {
     try {
-      const response = await axiosInstance.post('/vnpay', {quizId,orderInfo,amount});
+      const response = await axiosInstance.post('/vnpay', {quizId});
       return response.data;
     } catch (error) {
       console.error('Error creating payment URL:', error);
@@ -15,7 +15,7 @@ const paymentService = {
   // Xử lý callback thanh toán
   handlePaymentCallback: async (queryParams) => {
     try {
-      const response = await axiosInstance.get('/vnpay/callback', {params: queryParams});
+      const response = await axiosInstance.get('/vnpay/verify', {params: queryParams});
       return response.data;
     } catch (error) {
       console.error('Error handling payment callback:', error);

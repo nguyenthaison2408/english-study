@@ -32,9 +32,9 @@ const AdminRegister = () => {
             password: formData.password
         });
         
-        alert("Đăng ký Admin thành công! Hãy đăng nhập để vào trang quản trị.");
+        alert("Đã tạo tài khoản quản trị thành công.");
         // Chuyển về trang login
-        navigate('/adminlogin');
+        navigate('/admin/manage-users');
     } catch (err) {
         console.error(err);
         alert("Lỗi: " + (err.response?.data?.message || "Đăng ký thất bại"));

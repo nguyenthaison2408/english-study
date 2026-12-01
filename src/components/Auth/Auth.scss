@@ -7,7 +7,7 @@
   box-sizing: border-box;
 }
 
-body {
+.auth-container {
   font-family: "Poppins", sans-serif;
 }
 
@@ -51,7 +51,7 @@ body {
 /* ============================
    INPUT GROUP
 ============================== */
-.input-group {
+.auth-container .input-group {
   position: relative;
   margin-bottom: 28px;
 
@@ -113,7 +113,7 @@ body {
 /* ============================
    ERROR MESSAGE
 ============================== */
-.error-message {
+.auth-container .error-message {
   color: #ff3838;
   margin-bottom: 12px;
   font-size: 20px; 
@@ -124,7 +124,7 @@ body {
 /* ============================
    BUTTON
 ============================== */
-.btn {
+.auth-container .btn {
   width: 100%;
   padding: 14px 0;
 
@@ -151,7 +151,7 @@ body {
 /* ============================
    SWITCH TEXT
 ============================== */
-.switch-text {
+.auth-container .switch-text {
   margin-top: 20px;
   color: #fff;
   font-size: 15px;

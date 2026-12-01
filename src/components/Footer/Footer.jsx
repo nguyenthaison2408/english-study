@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React from 'react';
 import './Footer.scss';
 
 
@@ -39,16 +39,16 @@ const Footer = () => {
             <h3 className="footer__section-title">Dịch vụ</h3>
             <ul className="footer__links">
               <li className="footer__link-item">
-                <a href="#" className="footer__link">Dịch vụ 1</a>
+                <a href="/exams" className="footer__link">Luyện thi TOEIC</a>
               </li>
               <li className="footer__link-item">
-                <a href="#" className="footer__link">Dịch vụ 2</a>
+                <a href="/course" className="footer__link">Khóa từ vựng</a>
               </li>
               <li className="footer__link-item">
-                <a href="#" className="footer__link">Dịch vụ 3</a>
+                <a href="/vocab" className="footer__link">Tra từ vựng</a>
               </li>
               <li className="footer__link-item">
-                <a href="#" className="footer__link">Dịch vụ 4</a>
+                <a href="/forum" className="footer__link">Diễn đàn</a>
               </li>
             </ul>
           </div>
@@ -74,18 +74,10 @@ const Footer = () => {
 
         <div className="footer__bottom">
           <div className="footer__social">
-            <a href="#" className="footer__social-link" aria-label="Facebook">
-              <span className="footer__social-icon">📘</span>
-            </a>
-            <a href="#" className="footer__social-link" aria-label="Twitter">
-              <span className="footer__social-icon">🐦</span>
-            </a>
-            <a href="#" className="footer__social-link" aria-label="Instagram">
-              <span className="footer__social-icon">📷</span>
-            </a>
-            <a href="#" className="footer__social-link" aria-label="LinkedIn">
-              <span className="footer__social-icon">💼</span>
-            </a>
+            <span className="footer__social-link" title="Chưa cấu hình liên kết Facebook" role="img" aria-label="Facebook"><span className="footer__social-icon">📘</span></span>
+            <span className="footer__social-link" title="Chưa cấu hình liên kết Twitter" role="img" aria-label="Twitter"><span className="footer__social-icon">🐦</span></span>
+            <span className="footer__social-link" title="Chưa cấu hình liên kết Instagram" role="img" aria-label="Instagram"><span className="footer__social-icon">📷</span></span>
+            <span className="footer__social-link" title="Chưa cấu hình liên kết LinkedIn" role="img" aria-label="LinkedIn"><span className="footer__social-icon">💼</span></span>
           </div>
           <div className="footer__copyright">
             <p>&copy; 2024 Công ty TNHH ABC. Tất cả quyền được bảo lưu.</p>

@@ -1,14 +1,14 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useState, useCallback } from 'react';
 import axios from '../../../utils/axios.config';
-import { getAllQuiz } from '../../../services/quizService';
+
 import { toast } from 'react-toastify';
 import './ManagePay.scss';
-import { useAuth } from '../../../hooks/useAuth';
+
 
 const ITEMS_PER_PAGE = 8;
 
 const ManagePay = () => {
-    const { getAllUser } = useAuth();
+
 
     const [paidUsers, setPaidUsers] = useState([]);
     const [loading, setLoading] = useState(true);
@@ -26,60 +26,15 @@ const ManagePay = () => {
         });
     };
 
-    const fetchPaidUsers = async () => {
+    const fetchPaidUsers = useCallback(async () => {
         try {
             setLoading(true);
 
             // 1. Thử lấy danh sách giao dịch từ API mới
-            let transactions = [];
-            try {
-                const txRes = await axios.get('/vnpay/transactions');
-                if (txRes.data?.success && Array.isArray(txRes.data.data)) {
-                    transactions = txRes.data.data;
-                }
-            } catch (err) {
-                console.log('No new transaction records, falling back to quiz userPay list');
-            }
-
-            if (transactions.length > 0) {
-                setPaidUsers(transactions);
-            } else {
-                // 2. Fallback: Lấy từ mảng userPay trong Quiz
-                const userRes = await getAllUser();
-                const users = userRes?.data || [];
-
-                const userMap = {};
-                users.forEach(u => {
-                    userMap[u.userId] = u;
-                });
-
-                const quizRes = await getAllQuiz();
-                const quizzes = quizRes?.data || [];
-
-                const result = [];
-                quizzes.forEach(quiz => {
-                    if (Array.isArray(quiz.userPay)) {
-                        quiz.userPay.forEach(userId => {
-                            const user = userMap[userId];
-                            if (user) {
-                                result.push({
-                                    txnRef: 'VNPay-' + Math.random().toString(36).substr(2, 8).toUpperCase(),
-                                    userId: user.userId,
-                                    userName: user.name || user.email,
-                                    userEmail: user.email,
-                                    quizTitle: quiz.title,
-                                    amount: quiz.price || 50000,
-                                    bankCode: 'NCB / VNPAY',
-                                    status: 'success',
-                                    createdAt: new Date()
-                                });
-                            }
-                        });
-                    }
-                });
-
-                setPaidUsers(result.reverse());
-            }
+            const txRes = await axios.get('/vnpay/transactions');
+            const transactions = txRes.data?.data;
+            if (!Array.isArray(transactions)) throw new Error('Phản hồi giao dịch không hợp lệ');
+            setPaidUsers(transactions);
 
             setCurrentPage(1);
         } catch (error) {
@@ -88,11 +43,11 @@ const ManagePay = () => {
         } finally {
             setLoading(false);
         }
-    };
+    }, []);
 
     useEffect(() => {
         fetchPaidUsers();
-    }, []);
+    }, [fetchPaidUsers]);
 
     const totalPages = Math.ceil(paidUsers.length / ITEMS_PER_PAGE);
 

@@ -30,7 +30,7 @@ export const AuthProvider = ({ children }) => {
           authService.saveUser(userData);
           setIsAuthenticated(true);
         } catch (error) {
-          if (error.response?.status === 401) {
+          if ([401, 404].includes(error.response?.status)) {
             authService.logout();
             setUser(null);
             setToken(null);

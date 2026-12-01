@@ -11,7 +11,7 @@ import {
   UserCheck, 
   CreditCard,
   Clock,
-  CheckCircle2
+
 } from 'lucide-react';
 import './DashBoard.scss';
 

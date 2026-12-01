@@ -1,7 +1,7 @@
 import axiosInstance from '../utils/axios.config';
 
 const getAllUsers = () => {
-    return axiosInstance.get('/users/all'); 
+    return axiosInstance.get('/users/');
 }
 
 // MỚI: Gọi API phân trang

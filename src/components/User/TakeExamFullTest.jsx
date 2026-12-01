@@ -1,4 +1,6 @@
-import React, { useState, useEffect, useCallback, useMemo } from 'react';
+import ExamProgress from './ExamProgress';
+import useExamTimer from '../../hooks/useExamTimer';
+import React, { useState, useEffect, useCallback, useRef, useMemo } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { Container, Row, Col, Button, Spinner, Card, Badge, ProgressBar } from 'react-bootstrap';
 import { FaClock, FaArrowLeft, FaCheckCircle, FaListUl, FaNewspaper, FaHeadphones, FaImage } from 'react-icons/fa';
@@ -27,6 +29,7 @@ const TakeExamFullTest = () => {
     const [timeLeft, setTimeLeft] = useState(0);
     const [loading, setLoading] = useState(true);
     const [submitting, setSubmitting] = useState(false);
+    const submitLock = useRef(false);
 
     // === 1. FETCH & PROCESS DATA ===
     useEffect(() => {
@@ -83,24 +86,26 @@ const TakeExamFullTest = () => {
 
     // === 3. SUBMIT LOGIC (ĐÃ SỬA ĐỂ BẮT ĐÚNG ID) ===
    // === 3. SUBMIT LOGIC (ĐÃ SỬA ĐỂ BẮT ĐÚNG ID VÀ ROUTE) ===
-const handleSubmit = useCallback(async () => {
+const handleSubmit = useCallback(async (automatic = false) => {
+    if (submitLock.current) return;
     const answeredCount = Object.keys(userAnswers).length;
-    if (timeLeft > 0 && answeredCount < allQuestions.length) {
+    if (!automatic && timeLeft > 0 && answeredCount < allQuestions.length) {
         if (!window.confirm(`Bạn mới làm ${answeredCount}/${allQuestions.length} câu. Bạn có chắc muốn nộp bài?`)) return;
     }
 
-    setSubmitting(true);
+    submitLock.current = true;
+        setSubmitting(true);
     try {
         // Format answers với dấu ngoặc đơn như Part1
         const formattedAnswers = Object.entries(userAnswers).map(([qId, val]) => ({
             questionId: qId,
-            selectedOption: val.includes('') ? val : `${val}` // Thêm dấu ngoặc nếu chưa có
+            selectedOption: val // Thêm dấu ngoặc nếu chưa có
         }));
 
         const payload = {
             quizId: id,
             answers: formattedAnswers,
-            timeSpent: ((quizData?.timeLimit || 120) * 60) - timeLeft
+            timeSpent: ((quizData?.timeLimit || 120) * 60) - (automatic ? 0 : timeLeft)
         };
 
         console.log(">>> Payload gửi đi:", payload);
@@ -134,19 +139,18 @@ const handleSubmit = useCallback(async () => {
         console.error(">>> Chi tiết lỗi:", err.response?.data || err.message);
         alert("Lỗi nộp bài: " + (err.response?.data?.message || err.message));
     } finally {
-        setSubmitting(false);
+        submitLock.current = false;
+            setSubmitting(false);
     }
 }, [allQuestions, userAnswers, id, quizData, timeLeft, navigate]);
 
     // === 4. TIMER ===
-    useEffect(() => {
-        if (!timeLeft) return;
-        const t = setInterval(() => setTimeLeft(p => (p <= 1 ? (handleSubmit(), 0) : p - 1)), 1000);
-        return () => clearInterval(t);
-    }, [timeLeft, handleSubmit]);
+
 
     const handleAnswer = (qId, val) => setUserAnswers(prev => ({ ...prev, [qId]: val }));
     
+    useExamTimer((quizData?.timeLimit || 120) * 60, !!quizData, id, handleSubmit, setTimeLeft);
+
     const formatTime = (s) => {
         const h = Math.floor(s / 3600);
         const m = Math.floor((s % 3600) / 60);
@@ -157,14 +161,14 @@ const handleSubmit = useCallback(async () => {
     if (loading) return <div className="d-flex justify-content-center align-items-center vh-100"><Spinner animation="border" variant="primary"/></div>;
 
     return (
-        <div className="take-exam-wrapper">
+        <div className="take-exam-wrapper exam-workspace">
             {/* 1. HEADER */}
             <div className="exam-header d-flex align-items-center justify-content-between px-4">
                 <div className="d-flex align-items-center gap-3">
-                    <Button variant="outline-secondary" size="sm" onClick={() => navigate(-1)}><FaArrowLeft/> Exit</Button>
+                    <Button variant="outline-secondary" size="sm" aria-label="Thoát bài thi" onClick={() => navigate(-1)}><FaArrowLeft/> <span className="d-none d-sm-inline">Thoát</span></Button>
                     <div>
                         <h6 className="m-0 fw-bold text-primary d-none d-md-block">{quizData?.title || "TOEIC Full Test"}</h6>
-                        <small className="text-muted">Part {activePart}: {TOEIC_STRUCTURE.find(s=>s.part===activePart)?.label}</small>
+                        <small className="text-muted">{TOEIC_STRUCTURE.find(s=>s.part===activePart)?.label}</small>
                     </div>
                 </div>
                 
@@ -172,13 +176,20 @@ const handleSubmit = useCallback(async () => {
                     <div className={`timer-box ${timeLeft < 300 ? 'danger' : ''}`}>
                         <FaClock className="me-2"/>{formatTime(timeLeft)}
                     </div>
-                    <Button variant="success" className="px-4 fw-bold shadow-sm" onClick={handleSubmit} disabled={submitting}>
+                    <Button variant="success" className="px-4 fw-bold shadow-sm" onClick={() => handleSubmit()} disabled={submitting}>
                         {submitting ? <Spinner size="sm"/> : 'NỘP BÀI'}
                     </Button>
                 </div>
             </div>
 
             {/* 2. BODY */}
+            <ExamProgress questions={allQuestions} answers={userAnswers} activeSection={activePart} onNavigate={q => {
+                const section = TOEIC_STRUCTURE.find(s => q.globalIndex > s.start && q.globalIndex <= s.end);
+                if (section) setActivePart(section.part);
+            }} />
+            <nav className="fulltest-mobile-parts" aria-label="Chọn phần thi">
+                {TOEIC_STRUCTURE.map(section => <button key={section.part} className={activePart === section.part ? 'active' : ''} aria-pressed={activePart === section.part} onClick={() => setActivePart(section.part)}>Part {section.part}</button>)}
+            </nav>
             <div className="exam-body">
                 {/* SIDEBAR */}
                 <div className="sidebar-nav d-none d-md-flex">
@@ -194,11 +205,11 @@ const handleSubmit = useCallback(async () => {
                             const isActive = activePart === struct.part;
 
                             return (
-                                <div 
+                                <button type="button"
                                     key={struct.part}
                                     className={`nav-part-item p-2 mb-2 rounded cursor-pointer ${isActive ? 'active' : ''}`}
                                     onClick={() => setActivePart(struct.part)}
-                                    style={{cursor: 'pointer'}}
+                                    aria-pressed={isActive}
                                 >
                                     <div className="d-flex justify-content-between align-items-center mb-1">
                                         <span className="fw-bold">Part {struct.part}</span>
@@ -206,7 +217,7 @@ const handleSubmit = useCallback(async () => {
                                     </div>
                                     <div className="small opacity-75 text-truncate">{struct.label}</div>
                                     <ProgressBar now={percent} variant={isActive ? "warning" : "success"} style={{height:'3px'}} className="mt-2"/>
-                                </div>
+                                </button>
                             )
                         })}
                     </div>
@@ -251,7 +262,7 @@ const RenderPart1 = ({ questions, answers, onAnswer }) => {
             <Row className="g-4">
                 {questions.map((q) => (
                     <Col md={6} xl={4} key={q._id}>
-                        <Card className={`h-100 shadow-sm border-0 ${answers[q._id] ? 'ring-2 ring-success' : ''}`}>
+                        <Card id={`exam-question-${q._id}`} data-exam-question={q._id} tabIndex={-1} className={`h-100 shadow-sm border-0 ${answers[q._id] ? 'ring-2 ring-success' : ''}`}>
                             <Card.Body>
                                 <div className="d-flex justify-content-between align-items-center mb-2">
                                     <h6 className="fw-bold text-secondary">Question {q.globalIndex}</h6>
@@ -305,7 +316,7 @@ const RenderPart2 = ({ questions, answers, onAnswer }) => {
             )}
 
             {questions.map((q) => (
-                <Card key={q._id} className="mb-3 shadow-sm border-0">
+                <Card id={`exam-question-${q._id}`} data-exam-question={q._id} tabIndex={-1} key={q._id} className="mb-3 shadow-sm border-0">
                     <Card.Body className="d-flex align-items-center justify-content-between p-3 p-md-4">
                         <div className="d-flex align-items-center gap-3">
                             <div className="bg-light text-primary fw-bold rounded-circle d-flex align-items-center justify-content-center border" 
@@ -369,7 +380,7 @@ const RenderPart34 = ({ questions, answers, onAnswer }) => {
                             </div>
                         )}
                         {g.qs.map((q, i) => (
-                            <div key={q._id} className={`mb-4 ${i !== g.qs.length -1 ? 'border-bottom pb-3' : ''}`}>
+                            <div id={`exam-question-${q._id}`} data-exam-question={q._id} tabIndex={-1} key={q._id} className={`mb-4 ${i !== g.qs.length -1 ? 'border-bottom pb-3' : ''}`}>
                                 <h6 className="fw-bold mb-3 text-dark">{q.globalIndex}. {q.text}</h6>
                                 <div className="ms-2">
                                     {q.options.map((opt, i) => {
@@ -408,7 +419,7 @@ const RenderPart5 = ({ questions, answers, onAnswer }) => (
     <Row>
         {questions.map((q) => (
             <Col md={6} key={q._id} className="mb-3">
-                <Card className={`h-100 shadow-sm border-0 ${answers[q._id] ? 'border-start border-5 border-success' : ''}`}>
+                <Card id={`exam-question-${q._id}`} data-exam-question={q._id} tabIndex={-1} className={`h-100 shadow-sm border-0 ${answers[q._id] ? 'border-start border-5 border-success' : ''}`}>
                     <Card.Body>
                         <div className="d-flex justify-content-between mb-2">
                             <Badge bg="secondary" className="px-2 py-1">Q{q.globalIndex}</Badge>
@@ -479,7 +490,7 @@ const RenderPart67 = ({ questions, answers, onAnswer }) => {
                             {/* CỘT PHẢI: CÂU HỎI */}
                             <Col lg={6} className="questions-col">
                                 {group.qs.map(q => (
-                                    <div key={q._id} className="mb-4">
+                                    <div id={`exam-question-${q._id}`} data-exam-question={q._id} tabIndex={-1} key={q._id} className="mb-4">
                                         <div className="d-flex gap-2 mb-2">
                                             <span className="badge bg-dark rounded-pill align-self-start mt-1">{q.globalIndex}</span>
                                             <span className="fw-bold text-dark">{q.text}</span>
@@ -489,7 +500,9 @@ const RenderPart67 = ({ questions, answers, onAnswer }) => {
                                                 const label = ['A','B','C','D'][i];
                                                 const isSelected = answers[q._id] === label;
                                                 return (
-                                                    <div key={i} className={`option-item d-flex align-items-center py-2 px-3 rounded mb-2 ${isSelected ? 'selected' : ''}`}
+                                                    <div key={i} role="radio" aria-checked={isSelected} tabIndex={0}
+                                                        onKeyDown={event => { if (event.key === " " || event.key === "Enter") { event.preventDefault(); onAnswer(q._id, label); } }}
+                                                        className={`option-item d-flex align-items-center py-2 px-3 rounded mb-2 ${isSelected ? 'selected' : ''}`}
                                                             onClick={() => onAnswer(q._id, label)}>
                                                         <div className={`option-radio me-3 ${isSelected ? 'checked' : ''}`}>{label}</div>
                                                         <div className="option-text">{opt.text}</div>

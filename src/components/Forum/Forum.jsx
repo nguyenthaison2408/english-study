@@ -147,7 +147,7 @@ const Forum = () => {
       socket.off('friend:request:cancelled', handleFriendRequestCancelled);
       socket.off('friend:removed', handleFriendRemoved);
     };
-  }, [socket, connected, isAuthenticated, loadFriends]);
+  }, [socket, connected, isAuthenticated, loadFriends, user?.userId]);
 
   const loadPosts = useCallback(async () => {
     const result = await getAllPosts();
@@ -712,7 +712,7 @@ const Forum = () => {
       {selectedUser && (
         <UserModal 
           user={selectedUser} 
-          onClose={() => setSelectedUser(null)}
+          onClose={() => {setSelectedUser(null); loadFriends(); loadPendingRequests();}}
           currentUserId={user?._id}
         />
       )}

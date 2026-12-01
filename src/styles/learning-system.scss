@@ -1,0 +1,30 @@
+:root {
+  --learn-ink: #152e47;
+  --learn-muted: #52677c;
+  --learn-brand: #087f7a;
+  --learn-brand-dark: #06645f;
+  --learn-soft: #e8f5f2;
+  --learn-bg: #f4f7fa;
+  --learn-line: #dce5ed;
+  --learn-radius: 16px;
+  --learn-shadow: 0 8px 30px rgba(21, 46, 71, .05);
+}
+
+body { font-family: 'Segoe UI', system-ui, sans-serif; }
+:where(button, a, input, select, textarea, [tabindex]):focus-visible {
+  outline: 3px solid #087f7a;
+  outline-offset: 3px;
+}
+.app > .header-container { height: 80px; }
+.app > .main-container { padding-top: 80px; }
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after {
+    animation-duration: .01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: .01ms !important;
+    scroll-behavior: auto !important;
+  }
+  [data-aos] { opacity: 1 !important; transform: none !important; }
+}

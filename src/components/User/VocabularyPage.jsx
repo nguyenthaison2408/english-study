@@ -1,7 +1,7 @@
 import React, { useCallback, useEffect, useState } from "react";
 import "./VocabularyPage.scss";
 import VocabularyModal from "./VocabularyModal";
-import { useAuth } from "../../hooks/useAuth";
+
 import { useVoc } from "../../hooks/useVoc";
 import { toast } from "react-toastify";
 import PracticePage from "./learnVocal/PracticePage";
@@ -9,11 +9,11 @@ import PracticePage from "./learnVocal/PracticePage";
 import { useLocation, useNavigate } from "react-router-dom"; 
 
 const VocabularyPage = () => {
-  const { user, isAuthenticated } = useAuth();
+
   const { voc, loading, error, getAllVoc } = useVoc();
   const [selectedWord, setSelectedWord] = useState(null);
   const [showPractice, setShowPractice] = useState(false);
-  const [isLearned, setIsLearned] = useState(false);
+
 
   // 2. Khởi tạo navigate
   const navigate = useNavigate(); 
@@ -22,16 +22,11 @@ const VocabularyPage = () => {
 
   const [filteredVoc, setFilteredVoc] = useState([]);
 
-  useEffect(() => {
-    loadVocabularies();
-  }, []);
-
-  const loadVocabularies = async () => {
+  const loadVocabularies = useCallback(async () => {
     const result = await getAllVoc();
-    if (!result.success && result.error) {
-      toast.error(result.error);
-    }
-  };
+    if (!result.success && result.error) toast.error(result.error);
+  }, [getAllVoc]);
+  useEffect(() => {loadVocabularies();}, [loadVocabularies]);
 
   useEffect(() => {
     if (voc.length > 0 && level) {

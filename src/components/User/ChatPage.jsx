@@ -32,7 +32,8 @@ const ChatPage = () => {
       {/* Nội dung chính */}
       <div className="chat-page">
         <div className="chat-header">
-          <h2>Trending</h2>
+          <h2>Trò chuyện AI — bản xem trước</h2>
+          <p>Tính năng đang phát triển. Các hội thoại dưới đây là nội dung mẫu.</p>
           <button className="see-more">Xem chi tiết</button>
         </div>
 

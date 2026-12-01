@@ -1,4 +1,4 @@
-import React, { useState, useMemo } from "react";
+import React, { useState, useRef, useEffect } from "react";
 import "./PracticePage.scss";
 import { useAuth } from "../../../hooks/useAuth";
 import { useVoc } from "../../../hooks/useVoc";
@@ -8,8 +8,13 @@ import { toast } from "react-toastify";
 const PracticePage = ({ onClose, words = [] }) => {
 
  
-  const { user, isAuthenticated , addXp} = useAuth();
-  const { updateVoc } = useVoc();
+  const { user, isAuthenticated, refreshUser } = useAuth();
+  const currentUserName = user?.name;
+  const { learnWord, resetWord } = useVoc();
+  const busy = useRef(false);
+  const nextTimer = useRef(null);
+  const [saving, setSaving] = useState(false);
+  useEffect(() => () => clearTimeout(nextTimer.current), []);
 
 
   const [currentWordIndex, setCurrentWordIndex] = useState(0); // vị trí từ hiện tại
@@ -19,89 +24,33 @@ const PracticePage = ({ onClose, words = [] }) => {
   const [isCorrect, setIsCorrect] = useState(null); // trạng thái đúng / sai
 
   
-  const currentUserName = user?.name || user?.username;
-
-//danh sách chjaw học
-  const unlearnedWords = useMemo(() => {
-    if (!Array.isArray(words)) return [];
-
-    // Nếu chưa đăng nhập → coi như chưa học từ nào
-    if (!isAuthenticated || !currentUserName) {
-      return words;
-    }
-
-    // Lọc các từ user chưa có trong user_learned
-    return words.filter(word => {
-      const learned = word.user_learned || [];
-
-      return !learned.some(u => {
-        if (!u) return false;
-
-        // user_learned là string
-        if (typeof u === "string") {
-          return u.toLowerCase() === currentUserName.toLowerCase();
-        }
-
-        // user_learned là object
-        if (typeof u === "object") {
-          const name = u.username || u.name || u._id;
-          return (
-            typeof name === "string" &&
-            name.toLowerCase() === currentUserName.toLowerCase()
-          );
-        }
-
-        return false;
-      });
-    });
-  }, [words, isAuthenticated, currentUserName]);
+  // Keep the exercise queue fixed while progress is saved in the shared context.
+  const [unlearnedWords, setSessionWords] = useState(() => words.filter(word => !word.isLearned));
 
  //từ hiện tại
   const currentWord = unlearnedWords[currentWordIndex] || null;
 
  //check đá án
   const checkAnswer = async () => {
-    if (!currentWord || !userInput.trim()) return;
-
-    // So sánh đáp án (không phân biệt hoa thường)
-    const correct =
-      userInput.trim().toLowerCase() ===
-      currentWord.word.toLowerCase();
-
-    setIsCorrect(correct);
-
-    // Sai → báo lỗi và dừng
-    if (!correct) {
-      toast.error("Sai rồi! Thử lại nhé!");
-      return;
+    if (!currentWord || !userInput.trim() || busy.current || isCorrect === true) return;
+    if (userInput.trim().toLowerCase() !== currentWord.word.toLowerCase()) {
+      setIsCorrect(false); toast.error('Sai rồi! Thử lại nhé!'); return;
     }
-
-    // Đúng → cộng điểm
-    setScore(prev => prev + 1);
+    busy.current = true; setSaving(true);
     try {
-        await addXp(user._id,1);
-      } catch (err) {
-        console.error(err);
+      if (isAuthenticated) {
+        await learnWord(currentWord._id, userInput);
+        await refreshUser();
       }
-   
-
-    // Nếu đã đăng nhập → lưu trạng thái đã học lên backend
-    if (isAuthenticated && currentUserName) {
-      try {
-        await updateVoc(currentWord._id, {
-          user_learned: [currentUserName],
-        });
-      } catch (err) {
-        console.error(err);
-      }
-    }
-
-    toast.success(" Chính xác!");
-
-    // Chuyển sang từ tiếp theo sau 0.8s
-    setTimeout(moveToNextWord, 800);
+      setScore(previous => previous + 1);
+      setIsCorrect(true);
+      toast.success('Chính xác!');
+      nextTimer.current = setTimeout(() => {moveToNextWord(); busy.current = false;}, 800);
+    } catch (error) {
+      busy.current = false;
+      toast.error(error.response?.data?.message || 'Không thể lưu tiến độ. Vui lòng thử lại.');
+    } finally {setSaving(false);}
   };
-
 
   const moveToNextWord = () => {
     if (currentWordIndex < unlearnedWords.length - 1) {
@@ -116,11 +65,13 @@ const PracticePage = ({ onClose, words = [] }) => {
 
 //bỏ qua từ hiện tại
   const skipWord = () => {
+    if (busy.current) return;
     moveToNextWord();
   };
 
 
   const restartPractice = () => {
+    clearTimeout(nextTimer.current); busy.current = false;
     setCurrentWordIndex(0);
     setScore(0);
     setUserInput("");
@@ -130,51 +81,16 @@ const PracticePage = ({ onClose, words = [] }) => {
 
 
   const resetLearnedUser = async () => {
-    if (!isAuthenticated || !currentUserName) {
-      toast.info("Vui lòng đăng nhập để sử dụng tính năng này");
-      return;
-    }
-
+    if (!isAuthenticated || busy.current) return;
+    busy.current = true; setSaving(true);
     try {
-      toast.info("Đang reset tiến độ học...");
-      
-      for (const word of words) {
-        const learned = word.user_learned || [];
-
-        // Loại bỏ user hiện tại khỏi danh sách đã học
-        const newLearned = learned.filter(u => {
-          if (!u) return false;
-
-          if (typeof u === "string") {
-            return u.toLowerCase() !== currentUserName.toLowerCase();
-          }
-
-          if (typeof u === "object") {
-            const name = u.username || u.name || u._id;
-            return (
-              typeof name === "string" &&
-              name.toLowerCase() !== currentUserName.toLowerCase()
-            );
-          }
-          return true;
-        });
-
-        // Chỉ update backend khi có thay đổi
-        if (newLearned.length !== learned.length) {
-          await updateVoc(word._id, {
-            user_learned: newLearned,
-          });
-        }
-      }
-
-      toast.success("Đã reset tiến độ học thành công!");
+      for (const word of words) await resetWord(word._id);
+      setSessionWords(words.map(word => ({...word, isLearned: false})));
       restartPractice();
-    } catch (error) {
-      console.error(error);
-      toast.error("Không thể reset tiến độ. Vui lòng thử lại!");
-    }
+      toast.success('Đã đặt lại tiến độ luyện tập');
+    } catch (error) {toast.error(error.response?.data?.message || 'Không thể đặt lại tiến độ');}
+    finally {busy.current = false; setSaving(false);}
   };
-
 
   if (showResult) {
     return (
@@ -316,14 +232,14 @@ const PracticePage = ({ onClose, words = [] }) => {
 
           {/* NÚT ĐIỀU KHIỂN */}
           <div className="control-buttons">
-            <button className="btn-skip" onClick={skipWord}>
+            <button className="btn-skip" onClick={skipWord} disabled={saving || isCorrect === true}>
               ⏭️ Bỏ qua
             </button>
 
             <button
               className="btn-submit"
               onClick={checkAnswer}
-              disabled={!userInput.trim() || isCorrect === true}
+              disabled={saving || !userInput.trim() || isCorrect === true}
             >
               {isCorrect === true ? "✅ Đã học" : "📤 Kiểm tra"}
             </button>

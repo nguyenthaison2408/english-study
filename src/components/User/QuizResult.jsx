@@ -11,6 +11,8 @@ const QuizResult = () => {
     const { id } = useParams();
     const navigate = useNavigate();
     const [result, setResult] = useState(null);
+    const [answerFilter, setAnswerFilter] = useState("all");
+    const [aiErrors, setAiErrors] = useState({});
     const [loading, setLoading] = useState(true);
     
     // State cho AI
@@ -48,10 +50,11 @@ const QuizResult = () => {
         if (explanations[qId]) return;
 
         setExplainingId(qId);
+        setAiErrors(prev => ({...prev, [qId]: ""}));
 
         try {
             const payload = {
-                questionText: questionInfo.questionText?.[0] || "Câu hỏi hình ảnh/âm thanh",
+                questionText: (Array.isArray(questionInfo.questionText) ? questionInfo.questionText.join("\n\n") : questionInfo.questionText) || "Câu hỏi hình ảnh/âm thanh",
                 options: questionInfo.options || [],
                 userAnswer: answerData.selectedOption,
                 correctAnswer: questionInfo.correctAnswer
@@ -74,14 +77,14 @@ const QuizResult = () => {
                     [qId]: textExplanation
                 }));
             } else {
-                alert("AI không trả về nội dung. Thử lại sau!");
+                setAiErrors(prev => ({...prev, [qId]: "AI chưa trả về lời giải. Bạn có thể thử lại."}));
             }
         } catch (error) {
             console.error("Lỗi AI:", error);
             if (error.response && error.response.status === 429) {
-                alert("AI đang bận (429). Đợi 1 phút nhé.");
+                setAiErrors(prev => ({...prev, [qId]: "AI đang bận. Vui lòng đợi một phút rồi thử lại."}));
             } else {
-                alert("Lỗi kết nối AI.");
+                setAiErrors(prev => ({...prev, [qId]: "Chưa kết nối được với AI. Vui lòng thử lại."}));
             }
         } finally {
             setExplainingId(null);
@@ -103,7 +106,7 @@ const QuizResult = () => {
         </div>
     );
 
-    const { quizId: quizInfo, score, answers, timeSpent } = result;
+    const { quizId: quizInfo, score, answers = [], timeSpent } = result;
     const correctCount = answers.filter(a => a.isCorrect).length;
     const totalQuestions = answers.length;
     const percentage = Math.round((correctCount / totalQuestions) * 100) || 0;
@@ -123,7 +126,7 @@ const QuizResult = () => {
 
                 <header className="result-header">
                     <h1>{quizInfo?.title || "KẾT QUẢ BÀI THI"}</h1>
-                    <div className="result-date">Hoàn thành lúc: {new Date().toLocaleTimeString()}</div>
+                    <div className="result-date">Hoàn thành lúc: {new Date(result.completedAt || result.createdAt).toLocaleString('vi-VN')}</div>
                 </header>
 
                 <section className="stats-grid">
@@ -151,10 +154,17 @@ const QuizResult = () => {
                 </section>
 
                 <section className="details-section">
-                    <h3 className="section-title"><FaList /> Chi tiết bài làm</h3>
+                    <div className="result-details-heading"><h3 className="section-title"><FaList /> Chi tiết bài làm</h3>
+                    <div className="result-filters" aria-label="Lọc câu trả lời">
+                        {[["all", "Tất cả", answers.length], ["wrong", "Cần ôn lại", answers.filter(a => !a.isCorrect).length], ["correct", "Câu đúng", correctCount]].map(([value, label, count]) => <button key={value} aria-pressed={answerFilter === value} className={answerFilter === value ? 'active' : ''} onClick={() => setAnswerFilter(value)}>{label} <span>{count}</span></button>)}
+                    </div></div>
                     
                     <div className="answers-grid">
+                        {answerFilter === "wrong" && answers.every(a => a.isCorrect) && <p className="result-empty">Bạn đã trả lời đúng tất cả các câu. Tiếp tục thử sức với đề khác nhé!</p>}
+                        {answerFilter === "correct" && !correctCount && <p className="result-empty">Chưa có câu đúng. Xem lại lời giải để chuẩn bị cho lần luyện tiếp theo.</p>}
                         {answers.map((ans, index) => {
+                            if (answerFilter === "wrong" && ans.isCorrect) return null;
+                            if (answerFilter === "correct" && !ans.isCorrect) return null;
                             // Lấy thông tin câu hỏi gốc
                             const originalQuestion = quizInfo?.questions?.find(q => q._id === ans.questionId) || {};
 
@@ -163,14 +173,14 @@ const QuizResult = () => {
                                     <div className="card-header">
                                         <span className="question-num">Câu {index + 1}</span>
                                         <span className={`status-badge ${ans.isCorrect ? 'success' : 'danger'}`}>
-                                            {ans.isCorrect ? <><FaCheckCircle /> Đúng</> : <><FaTimesCircle /> Sai</>}
+                                            {ans.isCorrect ? <><FaCheckCircle /> Đúng</> : <><FaTimesCircle /> {ans.selectedOption ? 'Sai' : 'Bỏ trống'}</>}
                                         </span>
                                     </div>
                                     
                                     <div className="card-body">
                                         {/* Preview đề bài */}
                                         <p className="question-preview" style={{fontStyle: 'italic', color: '#666', marginBottom: '15px'}}>
-                                            {originalQuestion.questionText?.[0]?.substring(0, 120)}...
+                                            {Array.isArray(originalQuestion.questionText) ? originalQuestion.questionText.join(' ') : originalQuestion.questionText || 'Câu hỏi hình ảnh hoặc âm thanh'}
                                         </p>
 
                                         <p className="selection-label">Bạn đã chọn:</p>
@@ -190,21 +200,22 @@ const QuizResult = () => {
                                                     <button 
                                                         className="btn-ask-ai"
                                                         onClick={() => handleAskAI(ans, originalQuestion)}
-                                                        disabled={explainingId === ans.questionId}
+                                                        disabled={explainingId !== null}
                                                     >
                                                         {explainingId === ans.questionId ? (
                                                             <><FaSpinner className="spinner-icon"/> Đang hỏi AI...</>
                                                         ) : (
-                                                            <><FaRobot /> Tại sao tôi sai?</>
+                                                            <><FaRobot /> {aiErrors[ans.questionId] ? "Thử lại lời giải AI" : "Xem giải thích AI"}</>
                                                         )}
                                                     </button>
                                                 )}
                                             </div>
                                         )}
 
+                                        {aiErrors[ans.questionId] && <p role="alert" className="ai-error">{aiErrors[ans.questionId]}</p>}
                                         {/* Khu vực hiển thị kết quả AI trả về */}
                                         {explanations[ans.questionId] && (
-                                            <div className="ai-explanation-box">
+                                            <div className="ai-explanation-box" role="status">
                                                 <div className="ai-header">
                                                     <FaLightbulb color="#FFD700" /> Giải thích từ AI:
                                                 </div>

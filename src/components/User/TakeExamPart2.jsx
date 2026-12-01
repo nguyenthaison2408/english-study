@@ -1,4 +1,6 @@
-import React, { useState, useEffect, useCallback } from 'react';
+import ExamProgress from './ExamProgress';
+import useExamTimer from '../../hooks/useExamTimer';
+import React, { useState, useEffect, useCallback, useRef } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { 
     FaClock, FaArrowLeft, FaCheckCircle, FaVolumeUp, 
@@ -18,6 +20,7 @@ const TakeExamPart2 = () => {
     const [error, setError] = useState("");
     const [timeLeft, setTimeLeft] = useState(0);
     const [submitting, setSubmitting] = useState(false);
+    const submitLock = useRef(false);
     const [audioUrl, setAudioUrl] = useState("");
 
     // --- FETCH DATA ---
@@ -54,14 +57,15 @@ const TakeExamPart2 = () => {
     }, [id]);
 
     // --- SUBMIT LOGIC ---
-    const handleSubmit = useCallback(async () => {
-        if (submitting) return;
+    const handleSubmit = useCallback(async (automatic = false) => {
+        if (submitLock.current) return;
 
         const answeredCount = Object.keys(userAnswers).length;
-        if (timeLeft > 0 && answeredCount < questions.length) {
+        if (!automatic && timeLeft > 0 && answeredCount < questions.length) {
             if (!window.confirm(`Bạn mới trả lời ${answeredCount}/${questions.length} câu. Bạn có chắc chắn muốn nộp bài?`)) return;
         }
 
+        submitLock.current = true;
         setSubmitting(true);
         try {
             const answers = Object.entries(userAnswers).map(([questionId, selectedOption]) => ({
@@ -70,7 +74,7 @@ const TakeExamPart2 = () => {
             }));
             
             const totalTime = (quizData?.timeLimit || 30) * 60;
-            const timeSpent = totalTime - timeLeft;
+            const timeSpent = totalTime - (automatic ? 0 : timeLeft);
 
             const submitData = {
                 quizId: id,
@@ -92,26 +96,15 @@ const TakeExamPart2 = () => {
         } catch (err) {
             console.error("Lỗi nộp bài:", err);
             alert("Có lỗi xảy ra khi nộp bài!");
+            submitLock.current = false;
             setSubmitting(false);
         }
-    }, [questions, userAnswers, id, quizData, timeLeft, navigate, submitting]);
+    }, [questions, userAnswers, id, quizData, timeLeft, navigate]);
 
     // --- TIMER ---
-    useEffect(() => {
-        if (timeLeft === 0) return;
-        const timer = setInterval(() => {
-            setTimeLeft(prev => {
-                if (prev <= 1) {
-                    clearInterval(timer);
-                    handleSubmit();
-                    return 0;
-                }
-                return prev - 1;
-            });
-        }, 1000);
-        return () => clearInterval(timer);
-        // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [timeLeft]);
+
+
+    useExamTimer((quizData?.timeLimit || 30) * 60, !!quizData, id, handleSubmit, setTimeLeft);
 
     const formatTime = (seconds) => {
         const min = Math.floor(seconds / 60);
@@ -120,7 +113,7 @@ const TakeExamPart2 = () => {
     };
 
     const handleSelectAnswer = (questionId, option) => {
-        if (submitting) return;
+        if (submitLock.current) return;
         setUserAnswers(prev => ({ ...prev, [questionId]: option }));
     };
 
@@ -142,7 +135,7 @@ const TakeExamPart2 = () => {
     );
     
     return (
-        <div className="take-exam-white-theme">
+        <div className="take-exam-white-theme exam-workspace">
             {/* HEADER */}
             <header className="exam-header">
                 <div className="header-container">
@@ -166,7 +159,7 @@ const TakeExamPart2 = () => {
                         </div>
                         <button 
                             className="btn-primary-submit" 
-                            onClick={handleSubmit} 
+                            onClick={() => handleSubmit()}
                             disabled={submitting}
                         >
                             {submitting ? <FaSpinner className="spinner-icon" /> : 'NỘP BÀI'}
@@ -175,6 +168,7 @@ const TakeExamPart2 = () => {
                 </div>
             </header>
 
+            <ExamProgress questions={questions} answers={userAnswers} />
             <main className="exam-content">
                 {/* AUDIO PLAYER */}
                 {audioUrl && (
@@ -205,7 +199,7 @@ const TakeExamPart2 = () => {
                     {questions.map((q) => {
                         const isAnswered = !!userAnswers[q._id];
                         return (
-                            <div key={q._id} className={`question-card-minimal ${isAnswered ? 'done' : ''}`}>
+                            <div key={q._id} id={`exam-question-${q._id}`} data-exam-question={q._id} tabIndex={-1} className={`question-card-minimal ${isAnswered ? 'done' : ''}`}>
                                 <div className="card-header-minimal">
                                     <span className="q-tag">Question {q.questionNum}</span>
                                     {isAnswered ? 

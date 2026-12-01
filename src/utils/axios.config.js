@@ -34,7 +34,7 @@ axiosInstance.interceptors.response.use(
       
       // Chỉ redirect nếu không phải trang login/register
       const currentPath = window.location.pathname;
-      if (currentPath !== '/login' && currentPath !== '/register') {
+      if (!['/login', '/register', '/adminlogin', '/adminregister'].includes(currentPath)) {
         window.location.href = '/login';
       }
     }

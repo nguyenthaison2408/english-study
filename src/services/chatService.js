@@ -16,4 +16,5 @@ class ChatService {
   }
 }
 
-export default new ChatService();
+const service = new ChatService();
+export default service;

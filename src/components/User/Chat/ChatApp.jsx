@@ -11,7 +11,7 @@ import chatService from "../../../services/chatService";
 
 const ChatApp = () => {
   const { user, isAuthenticated, getFriend } = useAuth();
-  const { connected, onlineUsers } = useSocket(); // Lấy thông tin socket
+  const { onlineUsers } = useSocket(); // Lấy thông tin socket
   const navigate = useNavigate();
 
   const [friends, setFriends] = useState([]);
@@ -45,15 +45,8 @@ const ChatApp = () => {
     }
   }, [getFriend, onlineUsers]);
 
-  //  Reload friends khi danh sách online thay đổi
   useEffect(() => {
-    if (friends.length > 0) {
-      const updatedFriends = friends.map(friend => ({
-        ...friend,
-        isOnline: onlineUsers.includes(friend.userId)
-      }));
-      setFriends(updatedFriends);
-    }
+    setFriends(previous => previous.map(friend => ({...friend, isOnline: onlineUsers.includes(friend.userId)})));
   }, [onlineUsers]);
 
   const loadChats = useCallback(async () => {
@@ -74,6 +67,12 @@ const ChatApp = () => {
       setChats([]);
     }
   }, [selectedFriend, user?.userId]);
+
+  useEffect(() => {
+    const onMessage = () => {loadChats();};
+    window.addEventListener('new-message', onMessage);
+    return () => window.removeEventListener('new-message', onMessage);
+  }, [loadChats]);
 
   const handleSelectFriend = (friend) => {
     setSelectedFriend(friend);

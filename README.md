@@ -1,72 +1,52 @@
-#Node.js v14.17.0
+# THS English — frontend
 
-# Getting Started with Create React App
+Frontend React dùng Vite để phát triển/build, Vitest để chạy kiểm thử và ESLint để kiểm tra mã.
 
-This project was bootstrapped with [Create React App](https://github.com/facebook/create-react-app).
+## Yêu cầu
 
-## Available Scripts
+- Node.js 22.12 trở lên trong nhánh 22, hoặc Node.js 24/26. Đã kiểm tra với Node.js 22.17.0.
+- Dùng npm và `package-lock.json` để cài đúng dependency đã kiểm chứng.
 
-In the project directory, you can run:
+## Chạy project
 
-### `npm start`
+```powershell
+npm ci
+npm start
+```
 
-Runs the app in the development mode.\
-Open [http://localhost:3000](http://localhost:3000) to view it in your browser.
+Mở http://localhost:3000. Backend chạy riêng trên cổng 5000.
 
-The page will reload when you make changes.\
-You may also see any lint errors in the console.
+## Các lệnh kiểm tra
 
-### `npm test`
+```powershell
+npm run lint
+npm test
+npm run build
+npm audit
+npm audit --omit=dev
+```
 
-Launches the test runner in the interactive watch mode.\
-See the section about [running tests](https://facebook.github.io/create-react-app/docs/running-tests) for more information.
+- `npm test` chạy một lượt kiểm thử Vitest. `npm run test:watch` bật chế độ theo dõi.
+- `npm run build` xuất ứng dụng tĩnh vào `build/` như trước.
+- `npm run preview` xem bản build tại http://localhost:3000.
+- Máy chủ triển khai cần chuyển các URL giao diện như `/exams` về `build/index.html` để React Router xử lý.
 
-### `npm run build`
+## Cấu hình URL
 
-Builds the app for production to the `build` folder.\
-It correctly bundles React in production mode and optimizes the build for the best performance.
+Giữ `.env` hiện có; đối chiếu `.env.example` khi cài mới:
 
-The build is minified and the filenames include the hashes.\
-Your app is ready to be deployed!
+```dotenv
+REACT_APP_API_URL=http://localhost:5000/api
+REACT_APP_SOCKET_URL=http://localhost:5000
+```
 
-See the section about [deployment](https://facebook.github.io/create-react-app/docs/deployment) for more information.
+Vite cũng hỗ trợ `VITE_API_URL` và `VITE_SOCKET_URL`; nếu có cả hai cách đặt tên, biến `VITE_` được ưu tiên. Nếu không đặt URL socket, ứng dụng dùng origin của URL API. Khởi động lại dev server sau khi sửa `.env`.
 
-### `npm run eject`
+Chỉ hai URL công khai trên được đưa vào frontend. Các giá trị này được đóng vào bản build; cần build lại khi đổi môi trường. Khóa Gemini, JWT, MongoDB và VNPay thuộc cấu hình backend.
 
-**Note: this is a one-way operation. Once you `eject`, you can't go back!**
+## Thay đổi công cụ
 
-If you aren't satisfied with the build tool and configuration choices, you can `eject` at any time. This command will remove the single build dependency from your project.
-
-Instead, it will copy all the configuration files and the transitive dependencies (webpack, Babel, ESLint, etc) right into your project so you have full control over them. All of the commands except `eject` will still work, but they will point to the copied scripts so you can tweak them. At this point you're on your own.
-
-You don't have to ever use `eject`. The curated feature set is suitable for small and middle deployments, and you shouldn't feel obligated to use this feature. However we understand that this tool wouldn't be useful if you couldn't customize it when you are ready for it.
-
-## Learn More
-
-You can learn more in the [Create React App documentation](https://facebook.github.io/create-react-app/docs/getting-started).
-
-To learn React, check out the [React documentation](https://reactjs.org/).
-
-### Code Splitting
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/code-splitting](https://facebook.github.io/create-react-app/docs/code-splitting)
-
-### Analyzing the Bundle Size
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/analyzing-the-bundle-size](https://facebook.github.io/create-react-app/docs/analyzing-the-bundle-size)
-
-### Making a Progressive Web App
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/making-a-progressive-web-app](https://facebook.github.io/create-react-app/docs/making-a-progressive-web-app)
-
-### Advanced Configuration
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/advanced-configuration](https://facebook.github.io/create-react-app/docs/advanced-configuration)
-
-### Deployment
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/deployment](https://facebook.github.io/create-react-app/docs/deployment)
-
-### `npm run build` fails to minify
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/troubleshooting#npm-run-build-fails-to-minify](https://facebook.github.io/create-react-app/docs/troubleshooting#npm-run-build-fails-to-minify)
+- Đã thay Create React App/react-scripts bằng Vite, bỏ lệnh `eject`.
+- Các file chứa JSX dùng đuôi `.jsx`; import không ghi đuôi vẫn hoạt động.
+- Đã chuyển các kiểm thử hiện có từ Jest sang Vitest, giữ nguyên các tình huống kiểm chứng.
+- Không dùng override ép dependency sang API khác phiên bản lớn. Chạy lại audit sau mỗi lần nâng dependency vì dữ liệu cảnh báo có thể thay đổi.

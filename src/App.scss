@@ -15,16 +15,16 @@ body {
   flex-direction: column;
 }
 
-.header-container {
+.app > .header-container {
   position: fixed;
   top: 0;
   width: 100%;
-  height: 90px;
+  height: 80px;
   z-index: 1000;
 }
 
-.main-container {
-  padding-top: 90px;
+.app > .main-container {
+  padding-top: 80px;
 }
 // Global Styles
 * {
@@ -61,7 +61,7 @@ img {
 }
 
 // Utility Classes
-.container {
+.app .container {
   width: 100%;
   max-width: $max-width;
   margin: 0 auto;
@@ -174,7 +174,7 @@ a:focus {
 }
 
 // Button Styles
-.btn {
+.app .btn {
   padding: 14px 24px;
   border: none;
   border-radius: 8px;
@@ -242,18 +242,18 @@ a:focus {
 
 // Responsive Breakpoints
 @media (max-width: 768px) {
-  .container {
+  .app .container {
     padding: 0 16px;
   }
 
-  .btn {
+  .app .btn {
     width: 100%;
     padding: 16px 20px;
   }
 }
 
 @media (max-width: 480px) {
-  .container {
+  .app .container {
     padding: 0 12px;
   }
 

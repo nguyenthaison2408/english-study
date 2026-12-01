@@ -22,9 +22,7 @@ export const PaymentProvider = ({ children }) => {
       setError(null);
 
       const result = await paymentService.createPaymentUrl(
-        quizId,
-        quizTitle,
-        50000
+        quizId
       );
 
       if (result.success && result.paymentUrl) {

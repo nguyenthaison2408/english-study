@@ -1,7 +1,7 @@
 import React, { useState, useRef, useEffect } from 'react';
 import { 
-  FaArrowLeft, FaClock, FaCog, FaListUl, 
-  FaHeart, FaPen, FaExclamationTriangle, FaChevronDown,
+  FaArrowLeft, FaClock, FaListUl,
+  FaHeart, FaPen, FaChevronDown,
   FaStepBackward, FaStepForward 
 } from 'react-icons/fa';
 import { Link, useParams } from 'react-router-dom'; 

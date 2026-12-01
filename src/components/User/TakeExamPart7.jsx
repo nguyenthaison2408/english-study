@@ -1,4 +1,6 @@
-import React, { useState, useEffect, useCallback } from 'react';
+import ExamProgress from './ExamProgress';
+import useExamTimer from '../../hooks/useExamTimer';
+import React, { useState, useEffect, useCallback, useRef } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { Container, Row, Col, Button, Spinner, Alert, Card } from 'react-bootstrap';
 import { FaClock, FaArrowLeft, FaCheckCircle, FaNewspaper } from 'react-icons/fa';
@@ -17,6 +19,7 @@ const TakeExamPart7 = () => {
     const [error, setError] = useState("");
     const [timeLeft, setTimeLeft] = useState(0);
     const [submitting, setSubmitting] = useState(false);
+    const submitLock = useRef(false);
 
     useEffect(() => {
         const fetchQuiz = async () => {
@@ -92,22 +95,24 @@ const TakeExamPart7 = () => {
         fetchQuiz();
     }, [id]);
 
-    const handleSubmit = useCallback(async () => {
+    const handleSubmit = useCallback(async (automatic = false) => {
+    if (submitLock.current) return;
         const answeredCount = Object.keys(userAnswers).length;
-        if (timeLeft > 0 && answeredCount < questions.length) {
+        if (!automatic && timeLeft > 0 && answeredCount < questions.length) {
             if (!window.confirm(`Bạn mới làm ${answeredCount}/${questions.length} câu. Nộp bài luôn?`)) return;
         }
 
+        submitLock.current = true;
         setSubmitting(true);
         try {
             const answers = Object.entries(userAnswers).map(([k, v]) => ({ questionId: k, selectedOption: v }));
             const totalTime = (quizData?.timeLimit || 60) * 60;
-            const timeSpent = totalTime - timeLeft;
+            const timeSpent = totalTime - (automatic ? 0 : timeLeft);
 
             const res = await postSubmitQuiz({ 
                 quizId: id, 
                 answers, 
-                timeSpent: timeSpent > 0 ? timeSpent : totalTime 
+                timeSpent: Math.max(0, timeSpent)
             });
 
             if (res && (res.EC === 0 || res.status === 200 || res.data)) {
@@ -119,29 +124,23 @@ const TakeExamPart7 = () => {
         } catch (err) { 
             alert("Lỗi kết nối: " + err.message); 
         } finally { 
+            submitLock.current = false;
             setSubmitting(false); 
         }
     }, [questions, userAnswers, id, quizData, timeLeft, navigate]);
 
-    useEffect(() => {
-        if (!timeLeft || timeLeft <= 0) return;
-        const t = setInterval(() => {
-            setTimeLeft(p => {
-                if (p <= 1) { clearInterval(t); handleSubmit(); return 0; }
-                return p - 1;
-            });
-        }, 1000);
-        return () => clearInterval(t);
-    }, [timeLeft, handleSubmit]);
 
-    const handleSelectAnswer = (qId, opt) => setUserAnswers(p => ({ ...p, [qId]: opt }));
+
+    const handleSelectAnswer = (qId, opt) => { if (!submitting) setUserAnswers(p => ({ ...p, [qId]: opt })); };
+    useExamTimer((quizData?.timeLimit || 60) * 60, !!quizData, id, handleSubmit, setTimeLeft);
+
     const formatTime = (s) => `${Math.floor(s / 60).toString().padStart(2,'0')}:${(s % 60).toString().padStart(2,'0')}`;
 
     if (loading) return <div className="text-center pt-5"><Spinner animation="border" variant="primary"/></div>;
     if (error) return <Container className="pt-5"><Alert variant="danger">{error}</Alert></Container>;
 
     return (
-        <div className="take-exam-part7">
+        <div className="take-exam-part7 exam-workspace">
             <div className="exam-header sticky-top bg-white shadow-sm">
                 <Container fluid="lg">
                     <div className="d-flex justify-content-between align-items-center py-2">
@@ -166,6 +165,7 @@ const TakeExamPart7 = () => {
                 </Container>
             </div>
 
+            <ExamProgress questions={questions} answers={userAnswers} />
             <Container className="py-4 main-container">
                 {groupedQuestions.map((group, groupIndex) => {
                     const startNum = group.questions[0].questionNum;
@@ -215,7 +215,7 @@ const TakeExamPart7 = () => {
                                             {group.questions.map((q) => {
                                                  const isAnswered = !!userAnswers[q._id];
                                                  return (
-                                                    <div key={q._id} className={`individual-question mb-4 ${isAnswered ? 'is-answered' : ''}`}>
+                                                    <div key={q._id} id={`exam-question-${q._id}`} data-exam-question={q._id} tabIndex={-1} className={`individual-question mb-4 ${isAnswered ? 'is-answered' : ''}`}>
                                                         <div className="d-flex justify-content-between align-items-start mb-2">
                                                             <div className="fw-bold text-dark d-flex gap-2">
                                                                 <span className="question-number-badge">{q.questionNum}.</span>
@@ -232,7 +232,9 @@ const TakeExamPart7 = () => {
                                                                     <div 
                                                                         key={idx} 
                                                                         className={`option-item d-flex align-items-center py-2 px-3 rounded mb-2 ${isSelected ? 'selected' : ''}`}
-                                                                        onClick={() => handleSelectAnswer(q._id, label)}
+                                                                        role="radio" aria-checked={isSelected} tabIndex={submitting ? -1 : 0}
+                                                        onKeyDown={event => { if (event.key === " " || event.key === "Enter") { event.preventDefault(); if (!submitting) handleSelectAnswer(q._id, label); } }}
+                                                        onClick={() => handleSelectAnswer(q._id, label)}
                                                                     >
                                                                         <div className={`option-radio me-3 ${isSelected ? 'checked' : ''}`}>
                                                                             {label}

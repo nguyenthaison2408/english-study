@@ -1,14 +1,29 @@
 // src/components/Forum/UserModal.jsx
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { toast } from 'react-toastify';
 import './Forum.scss'; // Dùng chung SCSS với Forum
+import api from '../../utils/axios.config';
+import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../../hooks/useAuth';
 
 const UserModal = ({ user, onClose, currentUserId }) => {
      
   const [loading, setLoading] = useState(false);
   const [friendStatus, setFriendStatus] = useState('none'); // 'none', 'pending', 'friends', 'sent'
-  const { addFriends } = useAuth();
+  const { addFriends, cancelFriendRequest, acceptFriendRequest, rejectFriendRequest, removeFriend } = useAuth();
+  const [requestId, setRequestId] = useState(null);
+  const targetId = user?.userId;
+  const navigate = useNavigate();
+  useEffect(() => {
+    if (!targetId) return undefined;
+    let active = true;
+    setLoading(true);
+    api.get(`/users/friend-status/${targetId}`).then(({data}) => {
+      if (active) {setFriendStatus(data.status); setRequestId(data.requestId || null);}
+    }).catch(() => {if (active) setFriendStatus('none');})
+      .finally(() => {if (active) setLoading(false);});
+    return () => {active = false;};
+  }, [targetId]);
   if (!user) return null;
 
   // Hàm xử lý gửi lời mời kết bạn
@@ -23,9 +38,11 @@ const UserModal = ({ user, onClose, currentUserId }) => {
       
       // Giả lập API call
       const result = await addFriends(user.userId);
+      if (!result.success) throw new Error(result.error || 'Không thể gửi lời mời');
       
       toast.success(`Đã gửi lời mời kết bạn đến ${user.name}`);
       setFriendStatus('sent');
+      setRequestId(result.data?._id);
     } catch (error) {
       console.error('Lỗi khi gửi lời mời kết bạn:', error);
       toast.error('Không thể gửi lời mời kết bạn');
@@ -39,7 +56,9 @@ const UserModal = ({ user, onClose, currentUserId }) => {
     setLoading(true);
     try {
      
-      await new Promise(resolve => setTimeout(resolve, 1000));
+      if (!requestId) throw new Error('Không tìm thấy lời mời');
+      const result = friendStatus === 'pending' ? await rejectFriendRequest(requestId) : await cancelFriendRequest(requestId);
+      if (!result.success) throw new Error('Không thể xử lý lời mời');
       
       toast.info(`Đã hủy lời mời kết bạn với ${user.name}`);
       setFriendStatus('none');
@@ -56,7 +75,9 @@ const UserModal = ({ user, onClose, currentUserId }) => {
     setLoading(true);
     try {
       // TODO: Gọi API chấp nhận lời mời
-      await new Promise(resolve => setTimeout(resolve, 1000));
+      if (!requestId) throw new Error('Không tìm thấy lời mời');
+      const result = await acceptFriendRequest(requestId);
+      if (!result.success) throw new Error('Không thể chấp nhận lời mời');
       
       toast.success(`Đã chấp nhận lời mời kết bạn từ ${user.name}`);
       setFriendStatus('friends');
@@ -77,7 +98,8 @@ const UserModal = ({ user, onClose, currentUserId }) => {
     setLoading(true);
     try {
       // TODO: Gọi API xóa bạn bè
-      await new Promise(resolve => setTimeout(resolve, 1000));
+      const result = await removeFriend(user.userId);
+      if (!result.success) throw new Error('Không thể xóa bạn bè');
       
       toast.info(`Đã xóa ${user.name} khỏi danh sách bạn bè`);
       setFriendStatus('none');
@@ -187,7 +209,7 @@ const UserModal = ({ user, onClose, currentUserId }) => {
         {/* Các nút hành động */}
         <div className="user-modal-actions">
           {isCurrentUser ? (
-            <button className="btn-action edit-profile" onClick={() => toast.info('Chuyển đến trang chỉnh sửa hồ sơ')}>
+            <button className="btn-action edit-profile" onClick={() => navigate('/userprofile')}>
               <i className="fa-solid fa-user-edit"></i> Chỉnh sửa hồ sơ
             </button>
           ) : (

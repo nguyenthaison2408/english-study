@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { 
-  FaArrowLeft, FaClock, FaCog, FaListUl, 
+  FaArrowLeft, FaClock, FaListUl,
   FaHeart, FaPen, FaExclamationTriangle, FaChevronDown,
   FaStepBackward, FaStepForward 
 } from 'react-icons/fa';

@@ -1,4 +1,6 @@
-import React, { useState, useEffect, useCallback } from 'react';
+import ExamProgress from './ExamProgress';
+import useExamTimer from '../../hooks/useExamTimer';
+import React, { useState, useEffect, useCallback, useRef } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { Container, Row, Col, Button, Spinner, Alert, Card } from 'react-bootstrap';
 import { FaClock, FaArrowLeft, FaCheckCircle, FaVolumeUp, FaImage } from 'react-icons/fa';
@@ -16,6 +18,7 @@ const TakeExamPart1 = () => {
     const [error, setError] = useState("");
     const [timeLeft, setTimeLeft] = useState(0);
     const [submitting, setSubmitting] = useState(false);
+    const submitLock = useRef(false);
     const [mainAudioUrl, setMainAudioUrl] = useState("");
 
     // 1. Load đề thi
@@ -57,36 +60,23 @@ const TakeExamPart1 = () => {
     }, [id]);
 
     // 2. Đồng hồ đếm ngược
-    useEffect(() => {
-        if (timeLeft === 0) return;
-        const timer = setInterval(() => {
-            setTimeLeft(prev => {
-                if (prev <= 1) {
-                    clearInterval(timer);
-                    handleSubmit();
-                    return 0;
-                }
-                return prev - 1;
-            });
-        }, 1000);
-        return () => clearInterval(timer);
-        // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [timeLeft]);
+
 
     // 3. Xử lý Nộp bài
-    const handleSubmit = useCallback(async () => {
-        if (submitting) return;
+    const handleSubmit = useCallback(async (automatic = false) => {
+        if (submitLock.current) return;
 
         // Confirm nếu chưa làm hết (trừ khi hết giờ)
         const answeredCount = Object.keys(userAnswers).length;
-        if (timeLeft > 0 && answeredCount < questions.length) {
+        if (!automatic && timeLeft > 0 && answeredCount < questions.length) {
              if (!window.confirm(`Bạn mới trả lời ${answeredCount}/${questions.length} câu. Bạn có chắc chắn muốn nộp bài?`)) return;
         }
 
+        submitLock.current = true;
         setSubmitting(true);
         try {
-            const totalTime = (quizData?.timeLimit || 0) * 60;
-            const timeSpent = totalTime - timeLeft;
+            const totalTime = (quizData?.timeLimit || 10) * 60;
+            const timeSpent = totalTime - (automatic ? 0 : timeLeft);
 
             const formattedAnswers = Object.entries(userAnswers).map(([qId, val]) => ({
                 questionId: qId,
@@ -114,9 +104,12 @@ const TakeExamPart1 = () => {
         } catch (error) {
             console.error("Lỗi nộp bài:", error);
             alert("Có lỗi xảy ra khi nộp bài!");
+            submitLock.current = false;
             setSubmitting(false);
         }
-    }, [questions, userAnswers, id, quizData, timeLeft, navigate, submitting]);
+    }, [questions, userAnswers, id, quizData, timeLeft, navigate]);
+
+    useExamTimer((quizData?.timeLimit || 10) * 60, !!quizData, id, handleSubmit, setTimeLeft);
 
     const formatTime = (seconds) => {
         const m = Math.floor(seconds / 60);
@@ -133,7 +126,7 @@ const TakeExamPart1 = () => {
     if (error) return <Alert variant="danger" className="m-5">{error}</Alert>;
 
     return (
-        <div className="take-exam-part1">
+        <div className="take-exam-part1 exam-workspace">
             {/* Header Sticky - Style Part 3 */}
             <div className="exam-header sticky-top bg-white shadow-sm">
                 <Container fluid="lg">
@@ -150,7 +143,7 @@ const TakeExamPart1 = () => {
                             <div className={`timer-box ${timeLeft < 300 ? 'danger' : ''}`}>
                                 <FaClock className="me-2"/> {formatTime(timeLeft)}
                             </div>
-                            <Button variant="success" className="btn-submit fw-bold px-4" onClick={handleSubmit} disabled={submitting}>
+                            <Button variant="success" className="btn-submit fw-bold px-4" onClick={() => handleSubmit()} disabled={submitting}>
                                 {submitting ? <Spinner size="sm" animation="border"/> : "NỘP BÀI"}
                             </Button>
                         </div>
@@ -158,6 +151,7 @@ const TakeExamPart1 = () => {
                 </Container>
             </div>
 
+            <ExamProgress questions={questions} answers={userAnswers} />
             <Container className="py-4 main-container">
                 {/* Audio Player - Style Part 3 */}
                 {mainAudioUrl && (
@@ -189,7 +183,7 @@ const TakeExamPart1 = () => {
                         const isAnswered = !!userAnswers[q._id];
                         return (
                             <Col md={6} lg={4} key={q._id}>
-                                <Card className={`h-100 shadow-sm border-0 question-card ${isAnswered ? 'answered-card' : ''}`}>
+                                <Card id={`exam-question-${q._id}`} data-exam-question={q._id} tabIndex={-1} className={`h-100 shadow-sm border-0 question-card ${isAnswered ? 'answered-card' : ''}`}>
                                     <Card.Header className="bg-white border-bottom pt-3 pb-2 d-flex justify-content-between align-items-center">
                                         <span className={`fw-bold ${isAnswered ? 'text-success' : 'text-dark'}`}>
                                             Question {q.questionNum}
@@ -228,6 +222,8 @@ const TakeExamPart1 = () => {
                                                     <div 
                                                         key={idx} 
                                                         className={`option-item d-flex align-items-center py-2 px-3 rounded mb-2 ${isSelected ? 'selected' : ''}`}
+                                                        role="radio" aria-checked={isSelected} tabIndex={submitting ? -1 : 0}
+                                                        onKeyDown={event => { if (event.key === " " || event.key === "Enter") { event.preventDefault(); if (!submitting) handleSelectAnswer(q._id, label); } }}
                                                         onClick={() => handleSelectAnswer(q._id, label)}
                                                         style={{ cursor: 'pointer' }}
                                                     >

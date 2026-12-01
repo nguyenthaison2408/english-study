@@ -1,6 +1,6 @@
 // src/components/Header/Header.jsx
 import React, { useState, useEffect } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link, NavLink, useNavigate } from 'react-router-dom';
 import logo from '../../assets/logo5.png';
 import './Header.scss';
 import { useAuth } from '../../hooks/useAuth';
@@ -54,27 +54,27 @@ const avatarUrl = user?.avatar || "https://hinhnenpowerpoint.app/wp-content/uplo
           <span className="header__logo-text">THS English</span>
         </div>
 
-        <nav className={`header__nav ${isMenuOpen ? 'header__nav--open' : ''}`}>
+        <nav id="main-navigation" aria-label="Điều hướng chính" className={`header__nav ${isMenuOpen ? 'header__nav--open' : ''}`}>
           <ul className="header__nav-list">
             <li className="header__nav-item">
-              <Link to="/" className="header__nav-link" onClick={() => setIsMenuOpen(false)}>
+              <NavLink to="/" end className="header__nav-link" onClick={() => setIsMenuOpen(false)}>
                 Trang chủ
-              </Link>
+              </NavLink>
             </li>
             <li className="header__nav-item">
-              <Link to="/vocab" className="header__nav-link" onClick={() => setIsMenuOpen(false)}>
+              <NavLink to="/vocab" className="header__nav-link" onClick={() => setIsMenuOpen(false)}>
                 Từ vựng
-              </Link>
+              </NavLink>
             </li>
             <li className="header__nav-item">
-              <Link to="/toeic-prep" className="header__nav-link" onClick={() => setIsMenuOpen(false)}>
-                Luyện thi Toeic
-              </Link>
+              <NavLink to="/toeic-prep" className="header__nav-link" onClick={() => setIsMenuOpen(false)}>
+                Luyện thi TOEIC
+              </NavLink>
             </li>
             <li className="header__nav-item">
-              <Link to="/forum" className="header__nav-link" onClick={() => setIsMenuOpen(false)}>
+              <NavLink to="/forum" className="header__nav-link" onClick={() => setIsMenuOpen(false)}>
                 Diễn đàn
-              </Link>
+              </NavLink>
             </li>
           </ul>
         </nav>
@@ -87,7 +87,7 @@ const avatarUrl = user?.avatar || "https://hinhnenpowerpoint.app/wp-content/uplo
             </div>
           ) : isAuthenticated ? (
             <div className="header__user-menu">
-              <button className="header__user-btn" onClick={toggleDropdown}>
+              <button className="header__user-btn" aria-expanded={showDropdown} aria-label="Mở menu tài khoản" onClick={toggleDropdown}>
                
                  <img  className="header__user-avatar" src={avatarUrl} alt="avatar" onError={(e) => {
               e.target.src = "https://via.placeholder.com/120";
@@ -170,7 +170,8 @@ const avatarUrl = user?.avatar || "https://hinhnenpowerpoint.app/wp-content/uplo
 
         <button
           className={`header__mobile-toggle ${isMenuOpen ? 'header__mobile-toggle--open' : ''}`}
-          onClick={toggleMenu}
+          aria-label={isMenuOpen ? "Đóng menu" : "Mở menu"}
+          aria-expanded={isMenuOpen} aria-controls="main-navigation" onClick={toggleMenu}
         >
           <span></span><span></span><span></span>
         </button>

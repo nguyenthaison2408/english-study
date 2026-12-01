@@ -43,7 +43,7 @@ class PostService {
 
     // Like bài viết
   async unlikePost(id) {
-    const response = await axiosInstance.post(`/posts/unlike/${id}`);
+    const response = await axiosInstance.put(`/posts/unlike/${id}`);
     return response.data;
   }
 
@@ -60,12 +60,13 @@ class PostService {
 
 
     // Xóa comment
-  async deleteComment(id) {
-    const response = await axiosInstance.delete(`/posts/comments/${id}`);
+  async deleteComment(postId, commentId) {
+    const response = await axiosInstance.delete(`/posts/comments/${postId}/${commentId}`);
     return response.data;
   }
 }
-export default new PostService();
+const service = new PostService();
+export default service;
 
 
 

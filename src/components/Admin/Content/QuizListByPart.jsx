@@ -1,6 +1,6 @@
 import React, { useEffect, useState, useCallback } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
-import { getAllQuiz, deleteQuiz } from '../../../services/quizService';
+import { getAllQuiz, deleteQuiz, getQuizById, putUpdateQuiz } from '../../../services/quizService';
 import { toast } from 'react-toastify';
 
 const QuizListByPart = () => {
@@ -49,7 +49,7 @@ const QuizListByPart = () => {
 
     const handleEdit = (quizId) => {
         // Route: /admin/update-quiz-part{N}/{id}
-        navigate(`/admin/update-quiz-part${partNumber}/${quizId}`);
+        navigate(partNumber === '0' ? `/admin/update-full-test/${quizId}` : `/admin/update-quiz-part${partNumber}/${quizId}`);
     };
 
     const handleCreateNew = () => {
@@ -59,6 +59,20 @@ const QuizListByPart = () => {
         } else {
             navigate(`/admin/create-quiz-part${partNumber}`);
         }
+    };
+
+    const handleVip = async (quiz) => {
+        const vip = quiz.vip === '1' ? '0' : '1';
+        const entered = vip === '1' ? window.prompt('Giá mở khóa đề (VNĐ):', String(quiz.price || 50000)) : String(quiz.price || 50000);
+        if (entered === null) return;
+        const price = Number(entered);
+        if (!Number.isSafeInteger(price) || price < 1000 || price > 100000000) { toast.error('Giá không hợp lệ'); return; }
+        try {
+            const detail = await getQuizById(quiz._id);
+            await putUpdateQuiz(quiz._id, {...detail.data, vip, price});
+            await fetchListQuiz();
+            toast.success('Đã cập nhật giá và quyền truy cập đề');
+        } catch (error) { toast.error(error.response?.data?.message || 'Không thể cập nhật đề'); }
     };
 
     return (
@@ -104,6 +118,9 @@ const QuizListByPart = () => {
                                     </td>
                                     <td>{item.timeLimit} phút</td>
                                     <td className="text-center">
+                                        <button className="btn btn-outline-primary btn-sm me-2" onClick={() => handleVip(item)}>
+                                            {item.vip === '1' ? `VIP ${Number(item.price || 50000).toLocaleString('vi-VN')}đ` : 'Miễn phí'}
+                                        </button>
                                         <button
                                             className="btn btn-outline-warning btn-sm me-2"
                                             onClick={() => handleEdit(item._id)}

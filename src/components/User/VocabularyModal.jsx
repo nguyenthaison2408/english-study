@@ -14,19 +14,6 @@ const VocabularyModal = ({ word, onClose }) => {
     return { usPhonetic, ukPhonetic };
   };
 
-  const getFirstMeaning = () => {
-    if (!word.meanings || !Array.isArray(word.meanings) || word.meanings.length === 0) {
-      return {
-        partOfSpeech: '',
-        meaning_vi: '',
-        definition_en: '',
-        examples: []
-      };
-    }
-    
-    return word.meanings[0];
-  };
-
   const getAudioUrls = () => {
     if (!word.phonetic || !Array.isArray(word.phonetic)) return {};
     
@@ -60,9 +47,7 @@ const VocabularyModal = ({ word, onClose }) => {
   };
 
   const phonetics = getPhonetics();
-  const firstMeaning = getFirstMeaning();
   const { usAudio, ukAudio, mainAudio } = getAudioUrls();
-  const hasAudio = usAudio || ukAudio || mainAudio;
 
   return (
     <div className="modal-overlay" onClick={onClose}>

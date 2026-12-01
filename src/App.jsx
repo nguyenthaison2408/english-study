@@ -2,7 +2,7 @@
 import './App.scss';
 import Header from './components/Header/Header.jsx';
 
-import { Link  } from 'react-router-dom';
+
 import { Outlet } from "react-router-dom";
 import Footer from './components/Footer/Footer';
 const App = () => {

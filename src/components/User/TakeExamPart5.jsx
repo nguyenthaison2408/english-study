@@ -1,7 +1,9 @@
-import React, { useState, useEffect, useCallback } from 'react';
+import ExamProgress from './ExamProgress';
+import useExamTimer from '../../hooks/useExamTimer';
+import React, { useState, useEffect, useCallback, useRef } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { Container, Row, Col, Button, Spinner, Alert, Card } from 'react-bootstrap';
-import { FaClock, FaArrowLeft, FaCheckCircle, FaQuestionCircle } from 'react-icons/fa';
+import { FaClock, FaArrowLeft, FaCheckCircle } from 'react-icons/fa';
 import { getQuizById, postSubmitQuiz } from '../../services/quizService';
 import './TakeExamPart5.scss'; 
 
@@ -16,6 +18,7 @@ const TakeExamPart5 = () => {
     const [error, setError] = useState("");
     const [timeLeft, setTimeLeft] = useState(0);
     const [submitting, setSubmitting] = useState(false);
+    const submitLock = useRef(false);
 
     useEffect(() => {
         const fetchQuiz = async () => {
@@ -46,22 +49,24 @@ const TakeExamPart5 = () => {
         fetchQuiz();
     }, [id]);
 
-    const handleSubmit = useCallback(async () => {
+    const handleSubmit = useCallback(async (automatic = false) => {
+    if (submitLock.current) return;
         const answeredCount = Object.keys(userAnswers).length;
-        if (timeLeft > 0 && answeredCount < questions.length) {
+        if (!automatic && timeLeft > 0 && answeredCount < questions.length) {
             if (!window.confirm(`Bạn mới trả lời ${answeredCount}/${questions.length} câu. Nộp bài luôn?`)) return;
         }
 
+        submitLock.current = true;
         setSubmitting(true);
         try {
             const answers = Object.entries(userAnswers).map(([k, v]) => ({ questionId: k, selectedOption: v }));
             const totalTime = (quizData?.timeLimit || 75) * 60;
-            const timeSpent = totalTime - timeLeft;
+            const timeSpent = totalTime - (automatic ? 0 : timeLeft);
 
             const res = await postSubmitQuiz({ 
                 quizId: id, 
                 answers, 
-                timeSpent: timeSpent > 0 ? timeSpent : totalTime 
+                timeSpent: Math.max(0, timeSpent)
             });
 
             if (res && (res.EC === 0 || res.status === 200 || res.data)) {
@@ -73,30 +78,24 @@ const TakeExamPart5 = () => {
         } catch (err) { 
             alert("Lỗi: " + err.message); 
         } finally { 
+            submitLock.current = false;
             setSubmitting(false); 
         }
     }, [questions, userAnswers, id, quizData, timeLeft, navigate]);
 
-    useEffect(() => {
-        if (!timeLeft || timeLeft <= 0) return;
-        const t = setInterval(() => {
-            setTimeLeft(p => {
-                if (p <= 1) { clearInterval(t); handleSubmit(); return 0; }
-                return p - 1;
-            });
-        }, 1000);
-        return () => clearInterval(t);
-    }, [timeLeft, handleSubmit]);
 
-    const handleSelectAnswer = (qId, opt) => setUserAnswers(p => ({ ...p, [qId]: opt }));
+
+    const handleSelectAnswer = (qId, opt) => { if (!submitting) setUserAnswers(p => ({ ...p, [qId]: opt })); };
     
+    useExamTimer((quizData?.timeLimit || 75) * 60, !!quizData, id, handleSubmit, setTimeLeft);
+
     const formatTime = (s) => `${Math.floor(s / 60).toString().padStart(2,'0')}:${(s % 60).toString().padStart(2,'0')}`;
 
     if (loading) return <div className="text-center pt-5"><Spinner animation="border" variant="primary"/></div>;
     if (error) return <Container className="pt-5"><Alert variant="danger">{error}</Alert></Container>;
 
     return (
-        <div className="take-exam-part5">
+        <div className="take-exam-part5 exam-workspace">
             {/* Header giống hệt Part 3/4 */}
             <div className="exam-header sticky-top bg-white shadow-sm">
                 <Container fluid="lg">
@@ -122,13 +121,14 @@ const TakeExamPart5 = () => {
                 </Container>
             </div>
             
+            <ExamProgress questions={questions} answers={userAnswers} />
             <Container className="py-4 main-container">
                 <Row>
                     {questions.map((q) => {
                         const isAnswered = !!userAnswers[q._id];
                         return (
                             <Col md={12} key={q._id} className="mb-3">
-                                <Card className={`question-card border-0 shadow-sm ${isAnswered ? 'answered-card' : ''}`}>
+                                <Card id={`exam-question-${q._id}`} data-exam-question={q._id} tabIndex={-1} className={`question-card border-0 shadow-sm ${isAnswered ? 'answered-card' : ''}`}>
                                     <Card.Body className="p-4">
                                         <div className="d-flex justify-content-between align-items-start mb-3">
                                             <div className="d-flex gap-3">
@@ -152,7 +152,9 @@ const TakeExamPart5 = () => {
                                                         <Col md={6} key={i} className="mb-2">
                                                             <div 
                                                                 className={`option-item d-flex align-items-center p-2 rounded ${isSelected ? 'selected' : ''}`}
-                                                                onClick={() => handleSelectAnswer(q._id, label)}
+                                                                role="radio" aria-checked={isSelected} tabIndex={submitting ? -1 : 0}
+                                                        onKeyDown={event => { if (event.key === " " || event.key === "Enter") { event.preventDefault(); if (!submitting) handleSelectAnswer(q._id, label); } }}
+                                                        onClick={() => handleSelectAnswer(q._id, label)}
                                                             >
                                                                 <div className={`option-radio me-3 ${isSelected ? 'checked' : ''}`}>
                                                                     {label}

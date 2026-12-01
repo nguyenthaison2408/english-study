@@ -1,8 +1,11 @@
 import axios from '../utils/axios.config'; 
 
+// Number inputs emit strings; keep the API payload numeric for every editor.
+const quizPayload = data => ({ ...data, timeLimit: Number(data.timeLimit) });
+
 // 1. Tạo mới Quiz
 const postCreateNewQuiz = async (data) => {
-    return axios.post('/quizzes', data);
+    return axios.post('/quizzes', quizPayload(data));
 }
 
 // 2. Lấy tất cả danh sách Quiz
@@ -17,7 +20,7 @@ const getQuizById = async (id) => {
 
 // 4. Cập nhật bài Quiz
 const putUpdateQuiz = async (id, data) => {
-    return axios.put(`/quizzes/${id}`, data);
+    return axios.put(`/quizzes/${id}`, quizPayload(data));
 }
 
 // 5. Nộp bài thi

@@ -2,12 +2,12 @@
 import React, { createContext, useState, useCallback } from 'react';
 import postService from '../services/post.service';
 import { useAuth } from '../hooks/useAuth';
-import { toast } from 'react-toastify';
+
 
 export const PostContext = createContext();
 
 export const PostProvider = ({ children }) => {
-  const { user, isAuthenticated, token } = useAuth();
+  const { user, isAuthenticated } = useAuth();
 
   const [posts, setPosts] = useState([]);
   const [loading, setLoading] = useState(false);
@@ -140,11 +140,13 @@ export const PostProvider = ({ children }) => {
     }
 
     try {
-      const updatedPost = await postService.likePost(id);
+      const post = posts.find(p => p._id === id);
+      const liked = post?.like?.some(like => String(like.user) === user?.userId);
+      const updatedPost = liked ? await postService.unlikePost(id) : await postService.likePost(id);
       
       // Cập nhật bài viết trong danh sách
       setPosts(prevPosts => 
-        prevPosts.map(post => post._id === id ? updatedPost : post)
+        prevPosts.map(post => post._id === id ? {...post, like: updatedPost} : post)
       );
       
       return { success: true, data: updatedPost };
@@ -152,7 +154,7 @@ export const PostProvider = ({ children }) => {
       const message = error.response?.data?.message || 'Lỗi khi thích bài viết';
       return { success: false, error: message };
     }
-  }, [isAuthenticated]);
+  }, [isAuthenticated, posts, user?.userId]);
 
   // Comment post
   const commentPost = useCallback(async (id, commentText) => {
@@ -169,9 +171,9 @@ export const PostProvider = ({ children }) => {
     try {
       const updatedPost = await postService.commentPost(id, commentText);
       
-      // Cập nhật bài viết với comment mới
+      // Merge comments into the existing post.
       setPosts(prevPosts => 
-        prevPosts.map(post => post._id === id ? updatedPost : post)
+        prevPosts.map(post => post._id === id ? {...post, comments: updatedPost} : post)
       );
       
       return { success: true, data: updatedPost };
@@ -185,7 +187,7 @@ export const PostProvider = ({ children }) => {
   const isPostAuthor = useCallback((postId) => {
     if (!user || !postId) return false;
     const post = posts.find(p => p._id === postId);
-    return post?.author?._id === user._id;
+    return String(post?.user) === user.userId;
   }, [user, posts]);
 
   // Set bài viết để edit

@@ -14,12 +14,13 @@ export const useSocket = () => {
 
 export const SocketProvider = ({ children }) => {
   const { user, isAuthenticated } = useAuth();
+  const userId = user?.userId;
   const [socket, setSocket] = useState(null);
   const [onlineUsers, setOnlineUsers] = useState([]);
   const [connected, setConnected] = useState(false);
 
   useEffect(() => {
-    if (isAuthenticated && user) {
+    if (isAuthenticated && userId) {
       const token = localStorage.getItem('x-auth-token'); 
       
       if (!token) {
@@ -27,9 +28,10 @@ export const SocketProvider = ({ children }) => {
         return;
       }
 
-      console.log(' Connecting socket for user:', user.userId);
+      console.log(' Connecting socket for user:', userId);
 
-      const newSocket = io(process.env.REACT_APP_API_URL || 'http://localhost:5000', {
+      const newSocket = io(process.env.REACT_APP_SOCKET_URL || new URL(process.env.REACT_APP_API_URL || 'http://localhost:5000').origin, {
+        auth: { token },
         withCredentials: true,
         transports: ['websocket', 'polling'],
         reconnection: true,
@@ -41,11 +43,7 @@ export const SocketProvider = ({ children }) => {
         console.log('Socket connected:', newSocket.id);
         setConnected(true);
         
-        // Gửi thông tin xác thực
-        newSocket.emit('user:connect', {
-          userId: user.userId,
-          token: token
-        });
+
       });
 
       newSocket.on('disconnect', (reason) => {
@@ -90,33 +88,18 @@ export const SocketProvider = ({ children }) => {
         newSocket.disconnect();
       };
     } else {
-      // Nếu user logout, disconnect socket
-      if (socket) {
-        socket.disconnect();
-        setSocket(null);
-        setConnected(false);
-        setOnlineUsers([]);
-      }
+      setSocket(null);
+      setConnected(false);
+      setOnlineUsers([]);
     }
-  }, [isAuthenticated, user]);
+  }, [isAuthenticated, userId]); // Reconnect only when account identity changes.
 
   // Helper functions
-  const sendMessage = (to, message, chatId) => {
-    if (socket && connected) {
-      socket.emit('message:send', {
-        to,
-        from: user.userId,
-        message,
-        chatId
-      });
-    }
-  };
-
   const startTyping = (to) => {
     if (socket && connected) {
       socket.emit('typing:start', {
         to,
-        from: user.userId
+        from: userId
       });
     }
   };
@@ -125,7 +108,7 @@ export const SocketProvider = ({ children }) => {
     if (socket && connected) {
       socket.emit('typing:stop', {
         to,
-        from: user.userId
+        from: userId
       });
     }
   };
@@ -135,7 +118,6 @@ export const SocketProvider = ({ children }) => {
       socket, 
       connected, 
       onlineUsers,
-      sendMessage,
       startTyping,
       stopTyping
     }}>

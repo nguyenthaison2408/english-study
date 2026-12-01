@@ -1,5 +1,5 @@
 // src/components/Forum/PostItem.jsx
-import React, { useState, useMemo, useEffect  } from 'react';
+import React, { useState, useMemo  } from 'react';
 import { formatDate } from '../../utils/dateFormatter';
 import { useAuth } from '../../hooks/useAuth';
 import './postItem.scss';
@@ -12,7 +12,7 @@ const PostItem = ({
   onEdit,
   showActions = true 
 }) => {
-  const { user: currentUser,isAuthenticated } = useAuth(); 
+  const { user: currentUser } = useAuth();
   
   // States
   const [isLiking, setIsLiking] = useState(false);

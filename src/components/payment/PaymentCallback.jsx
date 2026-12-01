@@ -30,12 +30,9 @@ const PaymentCallback = () => {
         
         // Chuyển về trang bài thi sau 2 giây
         setTimeout(() => {
-          const quizId = paramsObject.quizId || localStorage.getItem('pendingQuizId');
-          if (quizId) {
-            navigate(`/exams`); // ✅ SỬA: /exams thay vì /exam
-          } else {
-            navigate('/exams'); // ✅ SỬA: /exams thay vì /exam
-          }
+          const quizId = result.data?.quizId;
+          const part = result.data?.part;
+          navigate(quizId ? `/${part === 0 ? 'test-full' : `test-part${part}`}/${quizId}` : '/exams');
         }, 2000);
       } else {
         setStatus('failed');

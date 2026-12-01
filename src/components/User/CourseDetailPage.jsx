@@ -1,21 +1,23 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import SideBar from "../User/SideBar";
 import { useVoc } from "../../hooks/useVoc";
 import "./CourseDetailPage.scss";
-import { BookOpen, Sparkles, Award, ArrowRight } from "lucide-react";
+import { ArrowRight } from "lucide-react";
 
 export default function CourseDetailPage() {
   const navigate = useNavigate();
   const { voc, getAllVoc } = useVoc();
   const [lessons, setLessons] = useState([]);
   const [loading, setLoading] = useState(true);
+  const requestedVocabulary = useRef(false);
 
   useEffect(() => {
     const fetchAndBuildLessons = async () => {
       setLoading(true);
       let vocList = voc;
-      if (!vocList || vocList.length === 0) {
+      if ((!vocList || vocList.length === 0) && !requestedVocabulary.current) {
+        requestedVocabulary.current = true;
         const res = await getAllVoc();
         if (res?.data) {
           vocList = res.data;
@@ -79,14 +81,14 @@ export default function CourseDetailPage() {
       // Gắn số lượng từ thực tế từ database vào mỗi bài học
       const enrichedLessons = standardLessons.map((item) => ({
         ...item,
-        wordCount: countMap[item.level] || (item.level === "A1" ? 6 : 0)
+        wordCount: countMap[item.level] || 0
       }));
 
       setLessons(enrichedLessons);
       setLoading(false);
     };
 
-    fetchAndBuildLessons();
+    fetchAndBuildLessons().catch(() => setLessons([])).finally(() => setLoading(false));
   }, [getAllVoc, voc]);
 
   const handleNext = (lesson) => {
