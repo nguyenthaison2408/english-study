@@ -17,8 +17,8 @@ import "./Header.scss";
 const links = [
   ["/", "Trang chủ"],
   ["/exams", "Luyện thi TOEIC"],
-  ["/vocab", "Từ vựng"],
-  ["/forum", "Cộng đồng"],
+  ["/vocab", "Từ vựng TOEIC"],
+  ["/forum", "Cộng đồng TOEIC"],
 ];
 export default function Header() {
   const { user, isAuthenticated, loading, logout } = useAuth();
@@ -85,7 +85,7 @@ export default function Header() {
                 Đăng nhập
               </Link>
               <Link className="ths-button" to="/register">
-                Bắt đầu học <ArrowUpRight size={16} />
+                Luyện TOEIC <ArrowUpRight size={16} />
               </Link>
             </>
           )}
@@ -105,7 +105,7 @@ export default function Header() {
         onHide={() => setOpen(false)}
       >
         <Offcanvas.Header closeButton>
-          <Offcanvas.Title>THS English</Offcanvas.Title>
+          <Offcanvas.Title>THS English · Luyện TOEIC</Offcanvas.Title>
         </Offcanvas.Header>
         <Offcanvas.Body>
           <nav aria-label="Điều hướng di động">

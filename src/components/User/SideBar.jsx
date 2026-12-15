@@ -20,7 +20,7 @@ import "./SideBar.scss";
 const items = [
   ["/homepage", "Tổng quan", LayoutDashboard],
   ["/exams", "Luyện thi TOEIC", ClipboardList],
-  ["/vocab2", "Từ vựng của tôi", BookOpen],
+  ["/vocab2", "Từ vựng TOEIC", BookOpen],
   ["/chatpage", "Trợ lý AI", Sparkles],
   ["/chatapp", "Trò chuyện", MessageCircle],
   ["/forum", "Cộng đồng", Users],
@@ -32,7 +32,7 @@ export default function SideBar() {
   const content = (
     <>
       <Brand />
-      <p className="learner-sidebar__eyebrow">KHÔNG GIAN CỦA BẠN</p>
+      <p className="learner-sidebar__eyebrow">GÓC LUYỆN TOEIC</p>
       <nav aria-label="Điều hướng học tập">
         {items.map(([to, label, Icon]) => (
           <NavLink key={to} to={to} onClick={() => setOpen(false)}>

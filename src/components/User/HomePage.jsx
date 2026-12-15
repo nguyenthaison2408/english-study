@@ -56,13 +56,14 @@ export default function HomePage() {
         </div>
         <header className="dashboard-heading">
           <LearningArt />
-          <p className="ths-eyebrow">MỘT CHÚT MỖI NGÀY</p>
+          <p className="ths-eyebrow">HÀNH TRÌNH LUYỆN TOEIC</p>
           <h1>
             Chào {user?.name || "bạn"},<br />
-            <span>hôm nay mình học gì?</span>
+            <span>hôm nay luyện TOEIC nhé?</span>
           </h1>
           <p>
-            Chọn một bài luyện, học thêm điều mới và giữ nhịp học của riêng bạn.
+            Luyện Listening, Reading theo từng Part và nhìn lại kết quả sau mỗi
+            bài TOEIC.
           </p>
         </header>
         <div className="dashboard-stats">

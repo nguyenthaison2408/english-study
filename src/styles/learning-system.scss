@@ -142,3 +142,16 @@ button:disabled {
     transform: none !important;
   }
 }
+
+.ths-brand__wordmark {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  line-height: 1.1;
+}
+.ths-brand__tagline {
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 1.4px;
+  color: var(--learn-muted);
+}

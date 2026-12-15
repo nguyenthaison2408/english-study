@@ -6,7 +6,9 @@ export default function Footer() {
     <footer className="ths-footer">
       <div>
         <Brand />
-        <p>Mỗi ngày một chút. Tiến bộ theo cách của bạn.</p>
+        <p>
+          Luyện TOEIC Listening & Reading. Vững từng Part, tiến bộ mỗi ngày.
+        </p>
       </div>
       <nav aria-label="Liên kết cuối trang">
         <Link to="/exams">Luyện thi TOEIC</Link>
@@ -14,7 +16,7 @@ export default function Footer() {
         <Link to="/chatpage">Trợ lý AI</Link>
       </nav>
       <small>
-        © {new Date().getFullYear()} THS English · Học tập & luyện tập
+        © {new Date().getFullYear()} THS English · Website luyện thi TOEIC
       </small>
     </footer>
   );

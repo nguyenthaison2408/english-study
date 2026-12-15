@@ -1,3 +1,5 @@
+import ToeicArt from "../UI/ToeicArt";
+import "./ToeicIdentity.scss";
 import { useState } from "react";
 import { Link } from "react-router-dom";
 import {
@@ -15,19 +17,19 @@ import "./Home.scss";
 const samples = [
   {
     text: "She has been working here ___ 2020.",
-    options: ["for", "since", "during"],
+    options: ["for", "since", "during", "until"],
     correct: 1,
     note: "“Since” đi với một mốc thời gian: since 2020.",
   },
   {
     text: "Please ___ the attached document before the meeting.",
-    options: ["review", "reviewing", "reviewed"],
+    options: ["review", "reviewing", "reviewed", "reviews"],
     correct: 0,
     note: "Sau “please”, dùng động từ nguyên mẫu: please review.",
   },
   {
     text: "The train arrives ___ 8:30 every morning.",
-    options: ["on", "in", "at"],
+    options: ["on", "in", "at", "by"],
     correct: 2,
     note: "Dùng “at” trước giờ cụ thể: at 8:30.",
   },
@@ -40,7 +42,7 @@ function Warmup() {
     <div className="warmup-card">
       <div className="warmup-card__top">
         <span>
-          <span className="warmup-dot" /> MỘT CHÚT KHỞI ĐỘNG
+          <span className="warmup-dot" /> TOEIC READING
         </span>
         <span>
           {index + 1} / {samples.length}
@@ -132,26 +134,27 @@ export default function Home() {
   const { isAuthenticated, user } = useAuth();
   return (
     <div className="ths-home">
-      <section className="ths-hero">
+      <section className="ths-hero ths-hero--toeic">
         <div className="ths-hero__copy">
           <p className="ths-eyebrow">
-            <span /> YOUR ENGLISH, A LITTLE BETTER EVERY DAY
+            <span /> WEBSITE LUYỆN THI TOEIC ONLINE
           </p>
           <h1>
-            Tiếng Anh tốt hơn.
+            Luyện TOEIC.
             <br />
             <em>
-              Khởi đầu từ
-              <br className="hero-break" /> hôm nay.
+              Vững từng
+              <br className="hero-break" /> kỹ năng.
             </em>
           </h1>
           <p className="ths-hero__description">
-            Một nơi để luyện TOEIC, gom thêm từ mới và tự tin dùng tiếng Anh.
-            Bắt đầu vừa sức, tiến bộ từng ngày.
+            Luyện TOEIC Listening & Reading theo từng Part, củng cố từ vựng và
+            ngữ pháp. Làm bài, xem lời giải và theo dõi kết quả ngay trên
+            website.
           </p>
           <div className="ths-hero__actions">
             <Link className="ths-button" to="/exams">
-              Bắt đầu luyện tập <ArrowUpRight size={18} />
+              Luyện TOEIC ngay <ArrowUpRight size={18} />
             </Link>
             <Link
               className="ths-hero__secondary"
@@ -163,27 +166,17 @@ export default function Home() {
           </div>
           <div className="ths-hero__proof">
             <span>
-              <CheckCircle2 size={15} /> Luyện đủ 7 Part
+              <CheckCircle2 size={15} /> Listening · Part 1–4
             </span>
             <span>
-              <CheckCircle2 size={15} /> Lưu kết quả
+              <CheckCircle2 size={15} /> Reading · Part 5–7
             </span>
             <span>
-              <CheckCircle2 size={15} /> Trợ lý AI
+              <CheckCircle2 size={15} /> Kết quả & lời giải
             </span>
           </div>
         </div>
-        <div className="ths-hero__preview">
-          <div className="warmup-stamp" aria-hidden="true">
-            a little
-            <br />
-            <b>every day ↗</b>
-          </div>
-          <Warmup />
-          <div className="preview-note">
-            <span>↳</span> Bắt đầu bằng một câu. Bạn thử nhé?
-          </div>
-        </div>
+        <ToeicArt />
       </section>
       {isAuthenticated && (
         <div className="ths-resume">
@@ -196,11 +189,29 @@ export default function Home() {
           </Link>
         </div>
       )}
+      <section className="toeic-try" aria-labelledby="toeic-try-title">
+        <div className="toeic-try__copy">
+          <p className="ths-eyebrow">THỬ MỘT CÂU TOEIC</p>
+          <h2 id="toeic-try-title">
+            Bắt nhịp Part 5.
+            <br />
+            Ngay từ câu đầu tiên.
+          </h2>
+          <p>
+            Chọn đáp án để xem giải thích ngắn. Đây là câu hỏi minh họa; bạn có
+            thể vào kho đề để luyện thêm từng Part.
+          </p>
+          <Link to="/exams" state={{ part: 5 }}>
+            Luyện thêm Part 5 <ArrowUpRight size={17} />
+          </Link>
+        </div>
+        <Warmup />
+      </section>
       <section className="ths-paths">
         <div className="ths-section-heading">
           <div>
-            <p className="ths-eyebrow">CHỌN NHỊP HỌC CỦA BẠN</p>
-            <h2>Hôm nay, mình học gì?</h2>
+            <p className="ths-eyebrow">LUYỆN TOEIC THEO TỪNG PART</p>
+            <h2>Chọn kỹ năng TOEIC bạn muốn luyện.</h2>
           </div>
           <Link to="/exams">
             Khám phá kho đề <ArrowUpRight size={17} />

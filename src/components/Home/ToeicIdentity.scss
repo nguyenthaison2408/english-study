@@ -1,0 +1,209 @@
+.ths-hero--toeic {
+  padding-top: 68px;
+  padding-bottom: 58px;
+  gap: 54px;
+}
+.ths-hero--toeic h1 {
+  font-size: clamp(46px, 4.8vw, 68px);
+}
+.ths-hero--toeic .ths-hero__copy > .ths-eyebrow {
+  flex-wrap: wrap;
+  line-height: 1.6;
+}
+.toeic-art {
+  margin: 0;
+  min-width: 0;
+}
+.toeic-art__canvas {
+  position: relative;
+  padding: 4px 0 0;
+}
+.toeic-art svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+.toeic-art__label {
+  position: absolute;
+  display: grid;
+  grid-template-columns: auto 1fr;
+  column-gap: 10px;
+  padding: 13px 18px;
+  border-radius: 13px;
+  box-shadow: 0 12px 30px #0b102629;
+  color: #21304d;
+}
+.toeic-art__label > span {
+  grid-row: span 2;
+  align-self: center;
+  font-size: 11px;
+  font-weight: 750;
+  border-right: 1px solid #21304d26;
+  padding-right: 10px;
+  font-variant-numeric: tabular-nums;
+}
+.toeic-art__label strong {
+  font-size: 14px;
+}
+.toeic-art__label small {
+  font-size: 10px;
+}
+.toeic-art__label--listening {
+  left: -8px;
+  top: 12%;
+  background: #c8e4e4;
+}
+.toeic-art__label--reading {
+  right: -6px;
+  bottom: 10%;
+  background: #e6dbf8;
+}
+.toeic-art figcaption {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px 16px;
+  color: var(--learn-muted);
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 1.1px;
+  margin-top: 10px;
+}
+.toeic-art figcaption span {
+  font-weight: 450;
+  letter-spacing: 0;
+  font-size: 11px;
+}
+.toeic-art__wave {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: toeic-sound 1.4s cubic-bezier(0.77, 0, 0.175, 1) 2;
+}
+@keyframes toeic-sound {
+  0%,
+  100% {
+    transform: scaleY(1);
+    opacity: 1;
+  }
+  50% {
+    transform: scaleY(0.45);
+    opacity: 0.65;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .toeic-art__wave {
+    animation-name: toeic-sound-fade;
+  }
+}
+@keyframes toeic-sound-fade {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.8;
+  }
+}
+.toeic-try {
+  max-width: 1184px;
+  margin: 0 auto 32px;
+  padding: 38px 44px;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  align-items: center;
+  gap: 70px;
+  background: var(--learn-soft);
+  border: 1px solid var(--learn-line);
+  border-radius: 24px;
+}
+.toeic-try__copy h2 {
+  font-size: clamp(26px, 3vw, 36px);
+  letter-spacing: -1px;
+  line-height: 1.2;
+  margin-bottom: 18px;
+}
+.toeic-try__copy > p:not(.ths-eyebrow) {
+  font-size: 14px;
+  color: var(--learn-muted);
+  line-height: 1.8;
+  max-width: 370px;
+}
+.toeic-try__copy > a {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  font-size: 13px;
+  font-weight: 650;
+  color: var(--learn-ink);
+  margin-top: 8px;
+}
+.toeic-try .warmup-card {
+  transform: none;
+  box-shadow: none;
+}
+.toeic-try .warmup-card h2 {
+  font-size: 23px;
+}
+@media (max-width: 1100px) {
+  .toeic-try {
+    margin-inline: 28px;
+    gap: 36px;
+  }
+  .ths-hero--toeic {
+    gap: 35px;
+  }
+  .ths-hero--toeic h1 {
+    font-size: 52px;
+  }
+}
+@media (max-width: 767px) {
+  .ths-hero--toeic {
+    padding-top: 38px;
+    gap: 28px;
+  }
+  .ths-hero--toeic h1 {
+    font-size: 46px;
+  }
+  .ths-hero--toeic .ths-hero__copy > .ths-eyebrow {
+    font-size: 9px;
+  }
+  .toeic-art {
+    max-width: 470px;
+    width: 100%;
+    margin-inline: auto;
+  }
+  .toeic-art__label {
+    padding: 10px 12px;
+    column-gap: 7px;
+  }
+  .toeic-art__label--listening {
+    left: 0;
+  }
+  .toeic-art__label--reading {
+    right: 0;
+  }
+  .toeic-art__label strong {
+    font-size: 12px;
+  }
+  .toeic-art__label small {
+    font-size: 9px;
+  }
+  .toeic-try {
+    margin: 0 20px 20px;
+    padding: 26px 20px;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 22px;
+  }
+  .toeic-try .warmup-card__body {
+    padding: 20px;
+  }
+  .toeic-try .warmup-card__top,
+  .toeic-try .warmup-card__bottom {
+    padding: 16px;
+  }
+  .ths-brand__tagline {
+    font-size: 8px;
+    letter-spacing: 1.1px;
+  }
+}

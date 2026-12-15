@@ -53,17 +53,19 @@ export default function AuthForm({ registering = false }) {
     <section className="ths-auth">
       <aside className="ths-auth__story">
         <span className="ths-auth__badge">
-          <BookOpen size={19} /> KHỞI ĐẦU NHỎ, TIẾN BỘ LỚN
+          <BookOpen size={19} /> LUYỆN THI TOEIC ONLINE
         </span>
         <h1>
-          Một chút
+          Luyện TOEIC.
           <br />
-          tiếng Anh.
-          <br />
-          <em>Mỗi ngày.</em>
+          <em>
+            Tiến bộ
+            <br />
+            mỗi ngày.
+          </em>
         </h1>
         <p>
-          Gom kiến thức từ những bài luyện nhỏ.
+          Listening & Reading, từng Part một.
           <br />
           Xây tự tin từ mỗi lần tiến bộ.
         </p>
@@ -80,8 +82,8 @@ export default function AuthForm({ registering = false }) {
           ))}
         </ul>
         <div className="ths-auth__decoration" aria-hidden="true">
-          <span>hello.</span>
-          <span>you got this ↗</span>
+          <span>TOEIC.</span>
+          <span>Listening & Reading ↗</span>
         </div>
       </aside>
       <div className="ths-auth__form">
