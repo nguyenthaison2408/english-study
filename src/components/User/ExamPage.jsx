@@ -163,7 +163,7 @@ const ExamPage = () => {
           <ArrowLeft size={16} />{" "}
           {isAuthenticated ? "Góc học tập của bạn" : "Về trang chủ"}
         </Link>
-        <p className="sidebar-eyebrow">LUYỆN THI TOEIC</p>
+        <p className="sidebar-eyebrow">Luyện thi TOEIC</p>
         <nav aria-label="Lọc phần thi">
           <button
             className={`library-part ${selectedPart === null ? "active" : ""}`}
@@ -215,11 +215,9 @@ const ExamPage = () => {
         </div>
         <header className="library-heading">
           <div>
-            <p className="library-eyebrow">HỌC ĐỀU ĐẶN · TIẾN BỘ MỖI NGÀY</p>
+            <p className="library-eyebrow">TOEIC Listening & Reading</p>
             <h1>
-              {activeTab === "exams"
-                ? "Hôm nay, bạn muốn luyện gì?"
-                : "Nhìn lại hành trình của bạn"}
+              {activeTab === "exams" ? "Kho đề TOEIC" : "Lịch sử luyện TOEIC"}
             </h1>
             <p>
               {activeTab === "exams"

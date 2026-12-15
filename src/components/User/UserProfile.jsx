@@ -9,7 +9,7 @@ import {
   BookOpen,
   LogOut,
   QrCode,
-  Sparkles,
+  MessageSquareText as Sparkles,
   Trophy,
   GraduationCap,
   CheckCircle2,
@@ -54,7 +54,7 @@ export default function UserProfile() {
         <div className="profile-page-heading">
           <div>
             <p className="ths-eyebrow">Hồ sơ học tập</p>
-            <h1>Hành trình mang tên bạn.</h1>
+            <h1>Hồ sơ học tập TOEIC</h1>
           </div>
           <button className="profile-edit" onClick={() => setOpen(true)}>
             <Pencil size={16} /> Chỉnh sửa hồ sơ
@@ -155,7 +155,7 @@ export default function UserProfile() {
               </div>
               <div>
                 <span className="profile-mini-label">Đề luyện có phí</span>
-                <h2>Mở khóa đề luyện bằng QR.</h2>
+                <h2>Thanh toán QR cho đề luyện</h2>
                 <p>
                   Chọn đề, xem mã và theo dõi quyền truy cập ngay trên website.
                 </p>
@@ -167,7 +167,7 @@ export default function UserProfile() {
             <section className="profile-next">
               <header>
                 <p className="ths-eyebrow">Tiếp tục học</p>
-                <h2>Học tiếp theo cách của bạn.</h2>
+                <h2>Tiếp tục luyện TOEIC</h2>
               </header>
               <div className="ths-profile__links">
                 <Link to="/homepage">

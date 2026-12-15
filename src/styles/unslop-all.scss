@@ -1,0 +1,2107 @@
+/* Site-wide redline pass — unslop by Damir Sokolovsky (@heydamir), CC BY 4.0.
+   Retains THS TOEIC, real learning content, QR checkout, attachments and chat emoji. */
+html[data-theme] {
+  --site-bg: #f7f8f3;
+  --site-panel: #fff;
+  --site-raised: #edf0e9;
+  --site-ink: #20332b;
+  --site-secondary: #526359;
+  --site-muted: #5f6d64;
+  --site-line: #20332b1a;
+  --site-accent: #295c46;
+  --site-on-accent: #fff;
+  --site-positive: #256344;
+  --site-positive-bg: #edf6ee;
+  --site-negative: #a63e3e;
+  --site-negative-bg: #fbefed;
+  --site-warning: #795520;
+  --site-warning-bg: #faf2df;
+}
+html[data-theme="dark"] {
+  --site-bg: #141923;
+  --site-panel: #1b202a;
+  --site-raised: #252c37;
+  --site-ink: #e5eaf4;
+  --site-secondary: #aeb8c8;
+  --site-muted: #a0aaba;
+  --site-line: #e5eaf41a;
+  --site-accent: #cfddc1;
+  --site-on-accent: #18231a;
+  --site-positive: #a3ceb3;
+  --site-positive-bg: #22342a;
+  --site-negative: #e9abab;
+  --site-negative-bg: #39282c;
+  --site-warning: #dfc38e;
+  --site-warning-bg: #352f25;
+}
+@mixin surface {
+  background: var(--site-panel);
+  border: 1px solid var(--site-line);
+  box-shadow: none;
+  color: var(--site-ink);
+}
+@mixin quiet {
+  background: var(--site-raised);
+  color: var(--site-secondary);
+  border-color: var(--site-line);
+  box-shadow: none;
+}
+@mixin control {
+  min-height: 40px;
+  border-radius: 8px;
+  font-size: 14px;
+  font-weight: 500;
+  letter-spacing: 0;
+  text-transform: none;
+}
+@mixin heading {
+  font-weight: 500;
+  letter-spacing: -0.02em;
+  color: var(--site-ink);
+}
+
+html[data-theme] body #root {
+  /* 1. Rhythm and 2. quiet surfaces. Rich color stays in learning imagery. */
+  :is(
+    .ths-auth,
+    .learner-dashboard,
+    .exam-library,
+    .ths-profile,
+    .english-tutor-layout,
+    .forum-page-wrapper,
+    .chat-page-wrapper,
+    .vocab2-page,
+    .course-detail-page,
+    .vocab-page-container,
+    .toeic-page,
+    .quiz-result-page,
+    .admin-container,
+    .admin-auth,
+    .payment-callback-container
+  ) {
+    background: var(--site-bg);
+    color: var(--site-ink);
+    font-family: Inter, "Segoe UI", system-ui, sans-serif;
+  }
+  :is(.learner-sidebar, .library-sidebar, .ths-header, .learner-mobile-bar) {
+    background: var(--site-panel);
+    border-color: var(--site-line);
+    box-shadow: none;
+  }
+  :is(
+      .learner-dashboard,
+      .ths-profile,
+      .exam-library,
+      .forum-page-wrapper,
+      .english-tutor-layout,
+      .chat-page-wrapper
+    )
+    :is(h1, h2, h3, h4) {
+    @include heading;
+  }
+  :is(
+    .dashboard-heading,
+    .library-heading,
+    .profile-member-cover,
+    .forum-hero,
+    .tutor-heading,
+    .chat-header,
+    .words-header
+  ) {
+    background: var(--site-panel);
+    color: var(--site-ink);
+    border-color: var(--site-line);
+    box-shadow: none;
+  }
+  .learner-dashboard .dashboard-heading {
+    padding: 32px;
+    border: 1px solid var(--site-line);
+    border-radius: 16px;
+  }
+  .learner-dashboard .dashboard-heading > p {
+    color: var(--site-secondary);
+    max-width: 52ch;
+  }
+  .learner-dashboard .dashboard-stats {
+    gap: 16px;
+  }
+  .learner-dashboard .dashboard-stats > div {
+    @include surface;
+    padding: 24px;
+    border-radius: 12px;
+  }
+  .learner-dashboard .dashboard-stats svg {
+    color: var(--site-muted);
+    background: none;
+    width: 18px;
+    height: 18px;
+    stroke-width: 1.5;
+  }
+  .learner-dashboard .dashboard-stats strong {
+    font-size: 32px;
+    font-weight: 500;
+    font-variant-numeric: tabular-nums;
+    color: var(--site-ink);
+  }
+  .learner-dashboard :is(.dashboard-start, .dashboard-ai, .dashboard-activity) {
+    @include surface;
+    border-radius: 16px;
+    padding: 24px;
+  }
+  .learner-dashboard :is(.dashboard-start__icon, .dashboard-ai__icon) {
+    @include quiet;
+    border-radius: 8px;
+  }
+  .learner-dashboard :is(.dashboard-start, .dashboard-ai) > p {
+    color: var(--site-secondary);
+  }
+  .learner-dashboard .dashboard-activity a {
+    color: var(--site-ink);
+    border-color: var(--site-line);
+    box-shadow: none;
+  }
+  .ths-home
+    :is(.ths-path-card.sage, .ths-path-card.sand, .ths-path-card.lilac) {
+    @include surface;
+  }
+  .ths-home .ths-path-icon {
+    @include quiet;
+  }
+  .ths-home .ths-method {
+    @include surface;
+  }
+  .ths-home .ths-method p,
+  .ths-home .ths-path-card > p {
+    color: var(--site-secondary);
+  }
+  .ths-home .ths-contact form {
+    @include surface;
+    border-radius: 16px;
+  }
+  .ths-home :is(.ths-paths, .ths-contact) {
+    padding-block: 64px;
+  }
+  .ths-auth .ths-auth__story {
+    background: var(--site-panel);
+    border: 1px solid var(--site-line);
+    border-radius: 16px;
+    color: var(--site-ink);
+  }
+  .ths-auth .ths-auth__story :is(h1, em) {
+    color: var(--site-ink);
+    font-weight: 500;
+    font-style: normal;
+  }
+  .ths-auth .ths-auth__story :is(p, li) {
+    color: var(--site-secondary);
+  }
+  .ths-auth .ths-auth__badge {
+    padding: 0;
+    background: none;
+    color: var(--site-muted);
+    border: 0;
+    font-weight: 500;
+    font-size: 13px;
+    letter-spacing: 0;
+  }
+  .ths-auth .ths-auth__decoration {
+    display: none;
+  }
+  .ths-auth .ths-auth__form h2 {
+    @include heading;
+  }
+  .ths-auth .ths-auth__form > p {
+    color: var(--site-secondary);
+  }
+  .ths-auth :is(input, .ths-password) {
+    border-color: var(--site-line);
+    background: var(--site-panel);
+    color: var(--site-ink);
+    border-radius: 8px;
+  }
+  .ths-auth :is(.ths-password input) {
+    background: transparent;
+  }
+  /* 3–5. One icon language, readable copy and type. */
+  :is(
+    .library-eyebrow,
+    .sidebar-eyebrow,
+    .ths-eyebrow,
+    .profile-mini-label,
+    .profile-member-badge,
+    .tutor-heading > span,
+    .post-composer-heading > span,
+    .member-modal-kicker
+  ) {
+    font-size: 12px;
+    font-weight: 500;
+    letter-spacing: 0;
+    text-transform: none;
+    color: var(--site-muted);
+  }
+  .learner-dashboard .dashboard-heading h1 {
+    font-size: clamp(28px, 3vw, 38px);
+    font-weight: 500;
+  }
+  .library-heading h1 {
+    font-size: 36px;
+    font-weight: 500;
+  }
+  :is(.library-heading-icon, .library-heading-icon svg, .tutor-welcome > svg) {
+    color: var(--site-muted);
+    background: none;
+    box-shadow: none;
+  }
+  :is(
+    .library-topbar,
+    .library-section-heading,
+    .library-card-meta,
+    .library-card-description,
+    .sidebar-tip p
+  ) {
+    color: var(--site-secondary);
+  }
+  .library-sidebar .sidebar-tip {
+    background: var(--site-raised);
+    color: var(--site-ink);
+    border: 1px solid var(--site-line);
+    border-radius: 12px;
+    padding: 16px;
+  }
+  .library-sidebar .library-part {
+    border-radius: 8px;
+    min-height: 44px;
+    padding: 8px 12px;
+    color: var(--site-secondary);
+    background: transparent;
+  }
+  .library-sidebar .library-part.active {
+    @include quiet;
+    color: var(--site-ink);
+  }
+  .library-sidebar .part-index {
+    background: transparent;
+    color: var(--site-muted);
+    border-color: var(--site-line);
+    border-radius: 6px;
+    font-weight: 500;
+  }
+  .library-sidebar .library-part small {
+    background: none;
+    color: var(--site-muted);
+    border: 0;
+    font-variant-numeric: tabular-nums;
+  }
+  .exam-library :is(.library-card, .library-history-card) {
+    @include surface;
+    border-radius: 12px;
+    padding: 24px;
+  }
+  .exam-library .library-card h3 {
+    @include heading;
+    font-size: 20px;
+  }
+  .exam-library :is(.library-part-tag, .library-vip, .library-free) {
+    background: none;
+    border: 0;
+    padding: 0;
+    color: var(--site-secondary);
+    font-size: 12px;
+    font-weight: 500;
+    letter-spacing: 0;
+  }
+  .exam-library :is(.library-search, .library-access select) {
+    @include surface;
+    border-radius: 8px;
+    min-height: 44px;
+  }
+  .exam-library .library-search input {
+    background: transparent;
+    color: var(--site-ink);
+  }
+  .exam-library .library-tabs button {
+    font-weight: 500;
+    font-size: 14px;
+    border-radius: 8px;
+  }
+  .exam-library .library-tabs button.active {
+    @include quiet;
+    color: var(--site-ink);
+  }
+  .exam-library :is(.library-card:hover, .library-history-card:hover) {
+    transform: none;
+    box-shadow: none;
+    border-color: var(--site-secondary);
+  }
+  /* 6. Profile and community layout remain desktop-first and fluid. */
+  .revision-profile .profile-member-cover {
+    @include surface;
+    border-radius: 16px;
+    padding: 32px;
+  }
+  .revision-profile .profile-member-cover h2 {
+    color: var(--site-ink);
+  }
+  .revision-profile .profile-member-cover p {
+    color: var(--site-secondary);
+  }
+  .revision-profile .profile-information {
+    @include surface;
+    border-radius: 12px;
+  }
+  .revision-profile .profile-information :is(p, span, small) {
+    color: var(--site-secondary);
+  }
+  .revision-profile .profile-information strong {
+    color: var(--site-ink);
+  }
+  .revision-profile .profile-achievements > div {
+    @include surface;
+    border-radius: 12px;
+    padding: 24px;
+  }
+  .revision-profile .profile-achievements :is(strong, h3) {
+    color: var(--site-ink);
+    font-weight: 500;
+    font-variant-numeric: tabular-nums;
+  }
+  .revision-profile .profile-achievements :is(p, small, span) {
+    color: var(--site-secondary);
+  }
+  .revision-profile :is(.profile-checkout-banner, .ths-profile__links > a) {
+    @include surface;
+    border-radius: 12px;
+  }
+  .revision-profile :is(.profile-qr-mark, .profile-info-icon) {
+    @include quiet;
+    border-radius: 8px;
+  }
+  .revision-profile .ths-profile__links :is(h3, p, span) {
+    color: var(--site-ink);
+  }
+  .forum-page-wrapper .forum-hero {
+    border-bottom: 1px solid var(--site-line);
+  }
+  .forum-page-wrapper .hero-overlay {
+    display: none;
+  }
+  .forum-page-wrapper .hero-title {
+    color: var(--site-ink);
+    font-size: 30px;
+    font-weight: 500;
+  }
+  .forum-page-wrapper .hero-subtitle {
+    color: var(--site-secondary);
+    font-size: 14px;
+  }
+  .forum-page-wrapper
+    :is(.sidebar-card, .post-card, .post-form, .post-composer) {
+    @include surface;
+    border-radius: 12px;
+  }
+  .forum-page-wrapper :is(.sidebar-card h3, .sidebar-card h4, .post-title) {
+    color: var(--site-ink);
+    font-weight: 500;
+  }
+  .forum-page-wrapper :is(.member-item, .friend-item, .topic-tag) {
+    background: transparent;
+    color: var(--site-secondary);
+    border-color: var(--site-line);
+  }
+  .forum-page-wrapper
+    :is(.member-count, .friend-count, .member-level, .user-role-badge) {
+    background: none;
+    color: var(--site-muted);
+    border: 0;
+    font-weight: 400;
+    font-variant-numeric: tabular-nums;
+  }
+  .forum-page-wrapper .post-text {
+    color: var(--site-ink);
+    font-size: 15px;
+    line-height: 1.7;
+  }
+  .forum-page-wrapper :is(.post-author-name, .member-name, .friend-name) {
+    color: var(--site-ink);
+    font-weight: 500;
+  }
+  .forum-page-wrapper
+    :is(.post-date, .post-stats, .member-meta, .post-interaction-bar) {
+    color: var(--site-secondary);
+    border-color: var(--site-line);
+  }
+  .forum-page-wrapper :is(.post-interaction-bar button, .btn-view-all) {
+    background: none;
+    color: var(--site-secondary);
+    border-color: var(--site-line);
+    font-size: 13px;
+    border-radius: 8px;
+  }
+  .forum-page-wrapper :is(.btn-hero-create, .btn-submit-post) {
+    @include control;
+    background: var(--site-accent);
+    color: var(--site-on-accent);
+    border: 1px solid var(--site-accent);
+    box-shadow: none;
+  }
+  .forum-page-wrapper .sidebar {
+    background: transparent;
+    box-shadow: none;
+    border-radius: 0;
+  }
+  .forum-page-wrapper .member-avatar img,
+  .forum-page-wrapper .friend-avatar img {
+    width: 36px;
+    height: 36px;
+    object-fit: cover;
+    border-radius: 50%;
+  }
+  /* Conversations: surfaces stay quiet; sent/received and online stay distinct. */
+  .chat-page-wrapper .chat-app {
+    @include surface;
+    border-radius: 16px;
+  }
+  .chat-page-wrapper
+    :is(
+      .chat-list,
+      .chat-window,
+      .chat-header,
+      .chat-footer,
+      .chat-composer-area,
+      .chat-body
+    ) {
+    background: var(--site-panel);
+    border-color: var(--site-line);
+    color: var(--site-ink);
+  }
+  .chat-page-wrapper
+    :is(.chat-list-header, .chat-list-item, .chat-list-search) {
+    background: transparent;
+    border-color: var(--site-line);
+    color: var(--site-secondary);
+  }
+  .chat-page-wrapper :is(.chat-list-item.selected, .chat-list-item.active) {
+    @include quiet;
+  }
+  .chat-page-wrapper .chat-bubble {
+    background: var(--site-raised);
+    color: var(--site-ink);
+    border: 1px solid var(--site-line);
+    box-shadow: none;
+    border-radius: 12px;
+  }
+  .chat-page-wrapper .chat-bubble.me {
+    background: var(--site-accent);
+    color: var(--site-on-accent);
+    border-color: transparent;
+  }
+  .chat-page-wrapper .chat-bubble.is-emoji {
+    background: transparent;
+    border: 0;
+  }
+  .chat-page-wrapper .chat-footer input {
+    background: var(--site-raised);
+    color: var(--site-ink);
+    border: 1px solid var(--site-line);
+    border-radius: 8px;
+  }
+  .chat-page-wrapper :is(.chat-footer > button, .chat-footer .dropdown-toggle) {
+    @include control;
+    background: var(--site-raised);
+    color: var(--site-ink);
+    border: 1px solid var(--site-line);
+    box-shadow: none;
+  }
+  .chat-page-wrapper .chat-quick-like {
+    color: var(--site-ink);
+  }
+  .english-tutor .tutor-conversation {
+    @include surface;
+    border-radius: 16px;
+  }
+  .english-tutor .tutor-welcome {
+    background: transparent;
+    color: var(--site-ink);
+  }
+  .english-tutor .tutor-welcome h2 {
+    font-size: 28px;
+    font-weight: 500;
+  }
+  .english-tutor .tutor-welcome p {
+    color: var(--site-secondary);
+  }
+  .english-tutor .tutor-welcome button {
+    @include surface;
+    border-radius: 8px;
+    box-shadow: none;
+    font-size: 14px;
+  }
+  .english-tutor .tutor-message {
+    @include surface;
+    border-radius: 12px;
+  }
+  .english-tutor .tutor-message.user {
+    @include quiet;
+    color: var(--site-ink);
+  }
+  .english-tutor .tutor-message strong {
+    color: var(--site-secondary);
+    font-size: 12px;
+    font-weight: 500;
+  }
+  .english-tutor .tutor-message p {
+    color: var(--site-ink);
+    font-size: 15px;
+    line-height: 1.7;
+  }
+  .english-tutor .tutor-composer {
+    @include surface;
+    border-radius: 12px;
+  }
+  .english-tutor .tutor-composer textarea {
+    background: transparent;
+    color: var(--site-ink);
+  }
+  .english-tutor .tutor-footnote {
+    font-size: 12px;
+    color: var(--site-muted);
+  }
+  /* Exam workspaces, grading and timer: neutral structure, semantic answers. */
+  .exam-workspace.exam-workspace {
+    background: var(--site-bg);
+    color: var(--site-ink);
+  }
+  .exam-workspace.exam-workspace
+    :is(
+      .exam-header,
+      .card,
+      .audio-card,
+      .question-card,
+      .sidebar-nav,
+      .content-area
+    ) {
+    background: var(--site-panel);
+    color: var(--site-ink);
+    border-color: var(--site-line);
+    box-shadow: none;
+  }
+  .exam-workspace.exam-workspace .card {
+    border-radius: 12px;
+  }
+  .exam-workspace.exam-workspace :is(.timer-box, .timer-badge) {
+    @include quiet;
+    font-size: 18px;
+    font-weight: 500;
+    border-radius: 8px;
+    font-variant-numeric: tabular-nums;
+  }
+  .exam-workspace.exam-workspace :is(.timer-box.danger, .timer-badge.urgent) {
+    background: var(--site-negative-bg);
+    color: var(--site-negative);
+    animation: none;
+  }
+  .exam-workspace.exam-workspace .question-badge {
+    @include quiet;
+    border-radius: 6px;
+    font-size: 13px;
+    font-weight: 500;
+  }
+  .exam-workspace.exam-workspace
+    :is(.option-item, .option-btn, .answer-option) {
+    @include surface;
+    border-radius: 8px;
+    font-size: 15px;
+    transition:
+      background-color 160ms var(--ease-out),
+      border-color 160ms var(--ease-out);
+  }
+  .exam-workspace.exam-workspace
+    :is(.option-item.selected, .option-btn.selected, .answer-option.selected) {
+    background: var(--site-raised);
+    border-color: var(--site-accent);
+    color: var(--site-ink);
+    box-shadow: none;
+  }
+  .exam-workspace.exam-workspace :is(.btn-submit, .btn-primary-submit) {
+    background: var(--site-accent);
+    border-color: var(--site-accent);
+    color: var(--site-on-accent);
+    @include control;
+    box-shadow: none;
+  }
+  .exam-workspace.exam-workspace :is(h5, h6, .question-text) {
+    color: var(--site-ink);
+    font-weight: 500;
+  }
+  .exam-workspace.exam-workspace .exam-draft-notice {
+    background: var(--site-raised);
+    color: var(--site-secondary);
+    border-color: var(--site-line);
+  }
+  .exam-workspace.exam-workspace .exam-draft-notice.warning {
+    background: var(--site-warning-bg);
+    color: var(--site-warning);
+  }
+  .quiz-result-page :is(.stat-card, .answer-card, .details-section) {
+    @include surface;
+    border-radius: 12px;
+    box-shadow: none;
+  }
+  .quiz-result-page :is(.stat-card .value, .result-header h1) {
+    color: var(--site-ink);
+    font-weight: 500;
+    font-variant-numeric: tabular-nums;
+  }
+  .quiz-result-page :is(.stat-card .label, .result-date, .selection-label) {
+    color: var(--site-secondary);
+    font-size: 13px;
+    text-transform: none;
+    letter-spacing: 0;
+  }
+  .quiz-result-page .answer-card .card-header {
+    @include quiet;
+  }
+  .quiz-result-page .answer-card .question-preview {
+    color: var(--site-ink) !important;
+    font-style: normal !important;
+  }
+  .quiz-result-page .answer-card.correct {
+    border-left: 3px solid var(--site-positive);
+  }
+  .quiz-result-page .answer-card.wrong {
+    border-left: 3px solid var(--site-negative);
+  }
+  .quiz-result-page :is(.status-badge.success, .correct-answer-box) {
+    background: var(--site-positive-bg);
+    color: var(--site-positive);
+  }
+  .quiz-result-page .status-badge.danger {
+    background: var(--site-negative-bg);
+    color: var(--site-negative);
+  }
+  .quiz-result-page .ai-explanation-box {
+    @include quiet;
+    color: var(--site-ink);
+    border-radius: 8px;
+  }
+  /* Legacy vocabulary/skill/Part routes receive the same system. */
+  :is(.course-detail-page, .vocab-page-container, .toeic-page)
+    :is(.lesson-card, .course-card, .word-card, .level-card) {
+    @include surface;
+    border-radius: 12px;
+    transform: none;
+    box-shadow: none;
+  }
+  .vocab-page-container :is(.page-header, .progress-badge, .card-icon) {
+    @include quiet;
+  }
+  .vocab-page-container
+    :is(.word-text, .card-meaning, .header-text h1, .header-text h2) {
+    color: var(--site-ink);
+    font-weight: 500;
+  }
+  .vocab-page-container .progress-badge {
+    font-variant-numeric: tabular-nums;
+  }
+  .page .skill-card {
+    @include surface;
+    border-radius: 16px !important;
+    padding: 32px !important;
+    border-top: 1px solid var(--site-line) !important;
+  }
+  .page .skill-card :is(h1, h3) {
+    color: var(--site-ink) !important;
+    font-weight: 500 !important;
+  }
+  .page .skill-card :is(p, li) {
+    color: var(--site-secondary) !important;
+    background: transparent;
+    border-color: var(--site-line);
+    line-height: 1.8;
+  }
+  :is(
+    .part1-page,
+    .part2-page,
+    .part3-page,
+    .part4-page,
+    .part5-page,
+    .part6-page,
+    .part7-page,
+    .test-full-page,
+    .page
+  ) {
+    background: var(--site-bg);
+    color: var(--site-ink);
+  }
+  :is(
+      .part1-page,
+      .part2-page,
+      .part3-page,
+      .part4-page,
+      .part5-page,
+      .part6-page,
+      .part7-page,
+      .test-full-page
+    )
+    :is(.lesson-card, .test-card) {
+    @include surface;
+    border-radius: 12px;
+    transform: none;
+  }
+  :is(
+      .part1-page,
+      .part2-page,
+      .part3-page,
+      .part4-page,
+      .part5-page,
+      .part6-page,
+      .part7-page,
+      .test-full-page
+    )
+    :is(.header-content, .lesson-name, .test-name, .header-title) {
+    color: var(--site-ink);
+    background: none;
+  }
+  :is(
+    .quiz-page,
+    .part2-detail-page,
+    .part3-detail-page,
+    .part4-detail-page,
+    .part5-detail-page,
+    .part6-detail-page,
+    .part7-detail-page,
+    .fulltest-detail-page
+  ) {
+    background: var(--site-bg);
+    color: var(--site-ink);
+  }
+  :is(
+      .quiz-page,
+      .part2-detail-page,
+      .part3-detail-page,
+      .part4-detail-page,
+      .part5-detail-page,
+      .part6-detail-page,
+      .part7-detail-page,
+      .fulltest-detail-page
+    )
+    :is(
+      .quiz-header,
+      .column-image,
+      .column-question,
+      .panel-header,
+      .card-header,
+      .question-card-single,
+      .group-card,
+      .left-panel-passage,
+      .right-panel-questions,
+      .passage-panel,
+      .question-panel
+    ) {
+    @include surface;
+    box-shadow: none;
+  }
+  /* 7. Shared controls and semantic states — no filters on images or QR. */
+  :is(.admin-container, .exam-workspace, .quiz-result-page, .forum-page-wrapper)
+    :is(.btn-primary, .btn-success) {
+    background: var(--site-accent);
+    color: var(--site-on-accent);
+    border-color: var(--site-accent);
+    @include control;
+  }
+  :is(.admin-container, .exam-workspace, .quiz-result-page)
+    :is(
+      .btn-secondary,
+      .btn-outline-primary,
+      .btn-outline-secondary,
+      .btn-outline-dark,
+      .btn-outline-warning
+    ) {
+    @include quiet;
+    @include control;
+  }
+  :is(.forum-page-wrapper, .english-tutor, .ths-auth, .admin-container)
+    :is(input:not([type="checkbox"]):not([type="radio"]), textarea, select) {
+    background: var(--site-panel);
+    color: var(--site-ink);
+    border-color: var(--site-line);
+    border-radius: 8px;
+  }
+  :is(.forum-page-wrapper, .english-tutor, .ths-auth, .admin-container)
+    :is(input, textarea)::placeholder {
+    color: var(--site-muted);
+    opacity: 1;
+  }
+  :is(.admin-container, .exam-workspace, .quiz-result-page) .bg-white {
+    background: var(--site-panel) !important;
+    color: var(--site-ink);
+  }
+  :is(.admin-container, .exam-workspace, .quiz-result-page) .bg-light {
+    background: var(--site-raised) !important;
+    color: var(--site-ink);
+  }
+  :is(.admin-container, .exam-workspace, .quiz-result-page) .text-dark {
+    color: var(--site-ink) !important;
+  }
+  :is(.admin-container, .exam-workspace, .quiz-result-page) .text-muted {
+    color: var(--site-secondary) !important;
+  }
+  :is(.admin-container, .exam-workspace, .quiz-result-page) .text-primary {
+    color: var(--site-ink) !important;
+  }
+  :is(.admin-container, .exam-workspace, .quiz-result-page) .text-success {
+    color: var(--site-positive) !important;
+  }
+  :is(.admin-container, .exam-workspace, .quiz-result-page) .text-danger {
+    color: var(--site-negative) !important;
+  }
+  .theme-toggle {
+    color: var(--site-secondary);
+    border-color: var(--site-line);
+  }
+  .theme-toggle[aria-checked="true"] > i {
+    background: var(--site-accent);
+  }
+  .theme-toggle[aria-checked="true"] > i::after {
+    background: var(--site-on-accent);
+  }
+  /* Administrator shell and every CRUD/form route. */
+  .unslop-admin.admin-container {
+    height: 100dvh;
+    overflow: hidden;
+  }
+  .unslop-admin .admin-content {
+    min-width: 0;
+    background: var(--site-bg);
+  }
+  .unslop-admin .admin-main {
+    background: var(--site-bg);
+    color: var(--site-ink);
+    padding: 32px;
+    overflow: auto;
+    min-width: 0;
+  }
+  .unslop-admin .admin-header {
+    height: 64px;
+    min-height: 64px;
+    padding: 12px 24px;
+    gap: 16px;
+    background: var(--site-panel);
+    border-bottom: 1px solid var(--site-line);
+    box-shadow: none;
+    color: var(--site-secondary);
+    font-size: 14px;
+  }
+  .unslop-admin .admin-header-actions {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    margin-left: auto;
+  }
+  .unslop-admin .admin-header-actions > a {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 13px;
+    color: var(--site-secondary);
+    text-decoration: none;
+  }
+  .unslop-admin .admin-nav-toggle {
+    width: 36px;
+    height: 36px;
+    padding: 0;
+    border: 1px solid var(--site-line);
+    border-radius: 8px;
+    display: grid;
+    place-items: center;
+    background: var(--site-panel);
+    color: var(--site-ink);
+  }
+  .unslop-admin .sidebar {
+    width: 248px;
+    height: 100dvh;
+    background: var(--site-panel);
+    color: var(--site-ink);
+    border-right: 1px solid var(--site-line);
+    border-radius: 0;
+    box-shadow: none;
+    transition: none;
+  }
+  .unslop-admin .sidebar.collapsed {
+    width: 80px;
+  }
+  .unslop-admin .sidebar-header {
+    padding: 24px 16px;
+    border-bottom: 1px solid var(--site-line);
+  }
+  .unslop-admin .sidebar-header p {
+    font-size: 12px;
+    margin: 16px 8px 0;
+    color: var(--site-muted);
+  }
+  .unslop-admin .sidebar-content {
+    padding: 24px 0;
+  }
+  .unslop-admin .sidebar-nav {
+    gap: 4px;
+    padding: 0 12px;
+  }
+  .unslop-admin .sidebar .nav-item {
+    min-height: 40px;
+    padding: 8px 12px;
+    gap: 12px;
+    border-radius: 8px;
+    font-size: 14px;
+    font-weight: 400;
+    color: var(--site-secondary);
+    background: transparent;
+    border: 0;
+    transform: none;
+  }
+  .unslop-admin .sidebar .nav-item.active {
+    background: var(--site-raised);
+    color: var(--site-ink);
+  }
+  .unslop-admin .sidebar .nav-icon {
+    width: 18px;
+    height: 18px;
+    flex-shrink: 0;
+  }
+  .unslop-admin .sidebar .nav-item::before {
+    display: none;
+  }
+  .unslop-admin .sidebar-footer {
+    border-top: 1px solid var(--site-line);
+    padding: 16px;
+  }
+  .unslop-admin .admin-identity {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 16px;
+    min-width: 0;
+  }
+  .unslop-admin .admin-identity > span {
+    display: grid;
+    gap: 4px;
+    min-width: 0;
+  }
+  .unslop-admin .admin-identity strong {
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--site-ink);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .unslop-admin .admin-identity small {
+    font-size: 12px;
+    color: var(--site-muted);
+  }
+  .unslop-admin .footer-btn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    gap: 8px;
+    border: 1px solid var(--site-line);
+    border-radius: 8px;
+    min-height: 36px;
+    font-size: 13px;
+    background: transparent;
+    color: var(--site-secondary);
+  }
+  .unslop-admin
+    .collapsed
+    :is(
+      .ths-brand__wordmark,
+      .sidebar-header p,
+      .nav-item span,
+      .admin-identity > span,
+      .footer-btn span
+    ) {
+    display: none;
+  }
+  .unslop-admin .collapsed .sidebar-header {
+    padding-inline: 20px;
+  }
+  .unslop-admin .collapsed .sidebar-nav {
+    padding-inline: 16px;
+  }
+  .unslop-admin .collapsed .nav-item {
+    padding: 8px;
+    justify-content: center;
+  }
+  .unslop-admin .collapsed .sidebar-footer {
+    padding-inline: 20px;
+  }
+  .admin-container
+    :is(
+      .admin-dashboard-container,
+      .manage-user-container,
+      .manage-quiz-container
+    ) {
+    background: transparent;
+    padding: 0;
+    color: var(--site-ink);
+  }
+  .admin-container :is(.dashboard-header h2, .title, .page-title) {
+    @include heading;
+    font-size: 30px;
+    margin-bottom: 12px;
+  }
+  .admin-container :is(.dashboard-header p, .card-subtext) {
+    color: var(--site-secondary);
+  }
+  .admin-container .kpi-cards-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 16px;
+  }
+  .admin-container .kpi-card {
+    @include surface;
+    padding: 24px;
+    min-height: 148px;
+    border-radius: 12px;
+    transform: none;
+  }
+  .admin-container .kpi-card .card-icon-wrapper {
+    display: none;
+  }
+  .admin-container .kpi-card .card-title {
+    font-size: 12px;
+    color: var(--site-secondary);
+    letter-spacing: 0;
+    text-transform: none;
+    font-weight: 400;
+    margin-bottom: 12px;
+  }
+  .admin-container .kpi-card .card-value {
+    font-size: 32px;
+    font-weight: 500;
+    color: var(--site-ink);
+    font-variant-numeric: tabular-nums;
+  }
+  .admin-container
+    :is(
+      .chart-card,
+      .activities-card,
+      .quick-actions-section,
+      .table-users-container,
+      .card
+    ) {
+    @include surface;
+    border-radius: 12px;
+  }
+  .admin-container :is(.card-header, .group-header) {
+    background: var(--site-raised) !important;
+    color: var(--site-ink) !important;
+    border-color: var(--site-line);
+    font-weight: 500;
+  }
+  .admin-container :is(.chart-card, .activities-card, .quick-actions-section) {
+    padding: 24px;
+  }
+  .admin-container :is(.chart-title, .section-title, h3, h4) {
+    color: var(--site-ink);
+    font-weight: 500;
+    letter-spacing: 0;
+  }
+  .admin-container :is(.chart-bar, .progress-bar, .bar-fill) {
+    background: var(--site-accent);
+    border-radius: 4px;
+  }
+  .admin-container .quiz-card {
+    @include surface;
+    border-radius: 12px;
+    transform: none;
+    min-height: 120px;
+  }
+  .admin-container .quiz-card .action-btn {
+    background: var(--site-raised) !important;
+    color: var(--site-ink);
+    border-radius: 8px;
+    box-shadow: none;
+  }
+  .admin-container .quiz-card .part-title {
+    font-size: 22px;
+    font-weight: 500;
+    color: var(--site-ink);
+  }
+  .admin-container table {
+    --bs-table-color: var(--site-ink);
+    --bs-table-bg: var(--site-panel);
+    --bs-table-border-color: var(--site-line);
+    --bs-table-hover-bg: var(--site-raised);
+    --bs-table-hover-color: var(--site-ink);
+    --bs-table-striped-bg: var(--site-raised);
+    --bs-table-striped-color: var(--site-ink);
+    color: var(--site-ink);
+    font-size: 14px;
+    font-variant-numeric: tabular-nums;
+    margin-bottom: 0;
+  }
+  .admin-container table :is(td, th) {
+    padding: 16px;
+    border-color: var(--site-line);
+    vertical-align: middle;
+    background: var(--site-panel);
+    color: var(--site-ink);
+  }
+  .admin-container table th {
+    background: var(--site-raised);
+    color: var(--site-secondary);
+    font-size: 12px;
+    font-weight: 500;
+    text-transform: none;
+    letter-spacing: 0;
+  }
+  .admin-container
+    :is(.user-name, .user-email, .user-id, .level-badge, .xp-text) {
+    color: var(--site-secondary);
+    background: none;
+    font-weight: 400;
+    font-size: 13px;
+  }
+  .admin-container .user-name {
+    color: var(--site-ink);
+    font-weight: 500;
+    font-size: 14px;
+  }
+  .admin-container .table-users-container {
+    overflow-x: auto;
+  }
+  .admin-container .form-control,
+  .admin-container .form-select {
+    min-height: 40px;
+    color: var(--site-ink);
+    background: var(--site-panel);
+    border-color: var(--site-line);
+    border-radius: 8px;
+    font-size: 14px;
+  }
+  .admin-container .form-label {
+    font-weight: 500 !important;
+    font-size: 13px;
+    color: var(--site-secondary);
+  }
+  .admin-container .btn-refresh {
+    @include surface;
+    @include control;
+    padding: 8px 12px;
+  }
+  .admin-container :is(.btn-action, .btn-page, .quick-action-btn) {
+    @include quiet;
+    border-radius: 8px;
+    box-shadow: none;
+    transform: none;
+  }
+  .admin-container .quick-action-btn {
+    font-size: 14px;
+    min-height: 44px;
+  }
+  .admin-container .btn-delete {
+    color: var(--site-negative);
+    background: var(--site-negative-bg);
+  }
+  .admin-auth.auth-container {
+    display: block;
+    min-height: 100dvh;
+    padding: 24px;
+  }
+  .admin-auth .admin-auth-top {
+    max-width: 1184px;
+    margin: auto;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .admin-auth .auth-card {
+    @include surface;
+    max-width: 440px;
+    width: 100%;
+    margin: 48px auto;
+    padding: 32px;
+    border-radius: 16px;
+    text-align: left;
+    animation: none;
+  }
+  .admin-auth .admin-auth-kicker {
+    font-size: 12px;
+    color: var(--site-muted);
+    margin: 0 0 16px;
+  }
+  .admin-auth .auth-card h1 {
+    font-size: 28px;
+    font-weight: 500;
+    color: var(--site-ink);
+    margin: 0 0 12px;
+  }
+  .admin-auth .auth-subtitle {
+    font-size: 14px;
+    line-height: 1.6;
+    color: var(--site-secondary);
+    margin: 0 0 32px;
+  }
+  .admin-auth .admin-auth-field {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin-bottom: 20px;
+  }
+  .admin-auth .admin-auth-field label {
+    position: static;
+    font-size: 13px;
+    color: var(--site-secondary);
+  }
+  .admin-auth .admin-auth-field input {
+    width: 100%;
+    min-height: 44px;
+    padding: 12px;
+    border: 1px solid var(--site-line);
+    border-radius: 8px;
+    background: var(--site-bg);
+    color: var(--site-ink);
+    font-size: 14px;
+    box-shadow: none;
+  }
+  .admin-auth .admin-password-field {
+    position: relative;
+  }
+  .admin-auth .admin-password-field input {
+    padding-right: 44px;
+  }
+  .admin-auth .admin-password-field button {
+    position: absolute;
+    right: 4px;
+    top: 4px;
+    width: 36px;
+    height: 36px;
+    border: 0;
+    border-radius: 6px;
+    color: var(--site-secondary);
+    background: transparent;
+    display: grid;
+    place-items: center;
+  }
+  .admin-auth .auth-btn {
+    @include control;
+    width: 100%;
+    min-height: 44px;
+    padding: 12px;
+    margin-top: 4px;
+    background: var(--site-accent);
+    color: var(--site-on-accent);
+    border: 1px solid var(--site-accent);
+    box-shadow: none;
+    transform: none;
+  }
+  .admin-auth .auth-switch {
+    font-size: 13px;
+    color: var(--site-secondary);
+    margin: 24px 0 16px;
+    text-align: left;
+  }
+  .admin-auth :is(.auth-switch a, .admin-auth-back) {
+    color: var(--site-ink);
+    font-size: 13px;
+  }
+  .admin-auth .admin-auth-error {
+    padding: 12px;
+    background: var(--site-negative-bg);
+    color: var(--site-negative);
+    border-radius: 8px;
+    font-size: 13px;
+  }
+  .payment-callback-container .callback-card {
+    @include surface;
+    border-radius: 16px;
+  }
+  .payment-callback-container .callback-card p {
+    color: var(--site-secondary);
+  }
+  /* 8. Existing TOEIC artwork retained. No new filler images. 9. Quiet motion. */
+  :is(
+      .admin-container,
+      .exam-library,
+      .ths-profile,
+      .course-detail-page,
+      .forum-page-wrapper
+    )
+    :is(
+      .kpi-card,
+      .quiz-card,
+      .lesson-card,
+      .library-card,
+      .post-card,
+      .sidebar-card
+    ):hover {
+    transform: none;
+    box-shadow: none;
+  }
+  :is(.admin-container, .exam-library, .ths-profile, .forum-page-wrapper)
+    button {
+    transition-property: background-color, border-color, color, opacity;
+    transition-duration: 160ms;
+    transition-timing-function: var(--ease-out);
+  }
+  .admin-container :is(.kpi-card, .quiz-card, .sidebar, .quick-action-btn),
+  .exam-workspace .animate-check {
+    animation: none;
+  }
+  @media (max-width: 1100px) {
+    .admin-container .kpi-cards-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+  @media (max-width: 800px) {
+    .unslop-admin .admin-sidebar {
+      position: fixed;
+      z-index: 1050;
+      top: 64px;
+      left: 0;
+      bottom: 0;
+    }
+    .unslop-admin .sidebar {
+      height: calc(100dvh - 64px);
+      width: 248px;
+    }
+    .unslop-admin.is-collapsed .admin-sidebar {
+      display: none;
+    }
+    .unslop-admin .admin-main {
+      padding: 24px 16px;
+    }
+    .unslop-admin .admin-header {
+      padding-inline: 16px;
+      gap: 12px;
+    }
+    .unslop-admin .admin-header-actions {
+      gap: 12px;
+    }
+    .unslop-admin .admin-header-actions > a {
+      font-size: 12px;
+    }
+    .unslop-admin .admin-main .container {
+      padding-inline: 0;
+    }
+    .admin-container .dashboard-header {
+      flex-wrap: wrap;
+      gap: 16px;
+    }
+    .admin-container :is(.dashboard-header h2, .title, .page-title) {
+      font-size: 26px;
+    }
+    .admin-container .kpi-card {
+      padding: 16px;
+    }
+    .admin-container .kpi-card .card-value {
+      font-size: 28px;
+    }
+    .admin-auth .auth-card {
+      margin-block: 32px;
+      padding: 24px;
+    }
+  }
+  @media (max-width: 767px) {
+    .learner-dashboard .dashboard-heading,
+    .revision-profile .profile-member-cover {
+      padding: 24px;
+    }
+    .ths-home :is(.ths-paths, .ths-contact) {
+      padding-block: 40px;
+    }
+    .library-heading h1 {
+      font-size: 28px;
+    }
+  }
+}
+/* Bootstrap portals sit outside #root. Keep readable fields and explicit states. */
+html[data-theme] .modal-content {
+  background: var(--site-panel);
+  color: var(--site-ink);
+  border: 1px solid var(--site-line);
+  border-radius: 16px;
+  box-shadow: 0 8px 24px #00000014;
+}
+html[data-theme] .modal-content :is(.modal-header, .modal-footer) {
+  border-color: var(--site-line);
+  background: transparent;
+}
+html[data-theme] .modal-content :is(h2, h3, .modal-title) {
+  color: var(--site-ink);
+  font-weight: 500;
+}
+html[data-theme]
+  .modal-content
+  :is(input:not([type="radio"]):not([type="checkbox"]), textarea, select) {
+  background: var(--site-bg);
+  color: var(--site-ink);
+  border: 1px solid var(--site-line);
+  border-radius: 8px;
+}
+html[data-theme] .modal-content :is(label, .text-muted) {
+  color: var(--site-secondary);
+}
+html[data-theme] .payment-dialog .payment-qr {
+  background: #fff;
+}
+html[data-theme] .word-detail-modal .word-detail-eyebrow {
+  letter-spacing: 0;
+  text-transform: none;
+  font-size: 12px;
+  font-weight: 500;
+}
+@media (prefers-reduced-motion: reduce) {
+  html[data-theme] .unslop-admin * {
+    scroll-behavior: auto;
+  }
+}
+
+/* Completes legacy panels, all exam types and CRUD screens. */
+html[data-theme] body #root {
+  .unslop-admin .sidebar .nav-item.active {
+    box-shadow: none;
+  }
+  .admin-container .dashboard-main-grid {
+    grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
+    gap: 24px;
+  }
+  .admin-container :is(.section-card, .quick-actions-bar) {
+    background: var(--site-panel);
+    color: var(--site-ink);
+    border: 1px solid var(--site-line);
+    border-radius: 12px;
+    box-shadow: none;
+    padding: 24px;
+  }
+  .admin-container .section-card :is(.bar-label-row, .u-name) {
+    color: var(--site-ink);
+  }
+  .admin-container
+    .section-card
+    :is(.badge-tag, .u-email, .bar-label-row span:last-child) {
+    color: var(--site-secondary);
+    font-size: 12px;
+    background: none;
+  }
+  .admin-container .section-card .bar-track {
+    background: var(--site-raised);
+  }
+  .admin-container .quick-actions-bar :is(p, h4) {
+    color: var(--site-ink);
+  }
+  .admin-container .quick-actions-bar .btn-qa {
+    min-height: 40px;
+    border-radius: 8px;
+    padding: 8px 12px;
+    background: var(--site-raised);
+    color: var(--site-ink);
+    border: 1px solid var(--site-line);
+    box-shadow: none;
+    font-size: 13px;
+    transform: none;
+  }
+  .admin-container .quick-actions-bar .btn-qa.primary {
+    background: var(--site-accent);
+    color: var(--site-on-accent);
+  }
+  .admin-container .admin-page-description {
+    font-size: 14px;
+    color: var(--site-secondary);
+    margin-bottom: 32px;
+  }
+  .admin-container .quiz-card {
+    text-align: left;
+    font: inherit;
+    padding: 24px;
+  }
+  .admin-container .quiz-card .card-content {
+    padding: 0;
+    align-items: flex-start;
+    color: var(--site-secondary);
+  }
+  .admin-container .quiz-card p {
+    color: var(--site-secondary);
+    margin: 8px 0 16px;
+    font-size: 14px;
+  }
+  .admin-container .admin-part-action {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 13px;
+    color: var(--site-ink);
+  }
+  .admin-container .quiz-grid {
+    gap: 16px;
+  }
+  .course-detail-page .vocab-card {
+    background: var(--site-panel);
+    color: var(--site-ink);
+    border: 1px solid var(--site-line);
+    border-radius: 12px;
+    box-shadow: none;
+    transform: none;
+  }
+  .course-detail-page .vocab-card :is(h2, h3, p) {
+    color: var(--site-ink);
+    font-weight: 500;
+  }
+  .course-detail-page .course-header {
+    background: var(--site-panel);
+    color: var(--site-ink);
+    border: 1px solid var(--site-line);
+    border-radius: 16px;
+  }
+  .course-detail-page .course-header :is(p, h1, h2) {
+    color: var(--site-ink);
+  }
+  .vocab-page-container .word-card {
+    background: var(--site-panel);
+    color: var(--site-ink);
+    border: 1px solid var(--site-line);
+    border-radius: 12px;
+    box-shadow: none;
+    transform: none;
+  }
+  .vocab-page-container .page-header {
+    background: var(--site-panel);
+    color: var(--site-ink);
+    border-color: var(--site-line);
+  }
+  .vocab-page-container .word-card :is(.word-text, .meaning-text, .card-type) {
+    color: var(--site-ink);
+  }
+  .vocab-page-container .word-card :is(.save-btn, .listen-btn) {
+    color: var(--site-ink);
+    background: var(--site-raised);
+    border-color: var(--site-line);
+  }
+  :is(.practice-modal, .modal-box, .update-profile-modal) {
+    background: var(--site-panel);
+    color: var(--site-ink);
+    border: 1px solid var(--site-line);
+    border-radius: 16px;
+    box-shadow: none;
+  }
+  :is(.practice-modal, .modal-box)
+    :is(
+      .practice-header,
+      .modal-top-bar,
+      .practice-content,
+      .result-screen,
+      .meaning-section,
+      .definition-section,
+      .examples-section
+    ) {
+    background: var(--site-panel);
+    color: var(--site-ink);
+    border-color: var(--site-line);
+  }
+  :is(.practice-modal, .modal-box)
+    :is(
+      h1,
+      h2,
+      h3,
+      h4,
+      p,
+      label,
+      .question-text,
+      .modal-word-title,
+      .word-meaning
+    ) {
+    color: var(--site-ink);
+    font-weight: 400;
+  }
+  :is(.practice-modal, .modal-box) :is(input, textarea) {
+    background: var(--site-bg);
+    border-color: var(--site-line);
+    color: var(--site-ink);
+    border-radius: 8px;
+  }
+  :is(.practice-modal, .modal-box) .correct-feedback {
+    background: var(--site-positive-bg);
+    color: var(--site-positive);
+  }
+  :is(.practice-modal, .modal-box) .incorrect-feedback {
+    background: var(--site-negative-bg);
+    color: var(--site-negative);
+  }
+  :is(
+      .part1-page,
+      .part2-page,
+      .part3-page,
+      .part4-page,
+      .part5-page,
+      .part6-page,
+      .part7-page,
+      .test-full-page
+    )
+    :is(
+      .part1-header,
+      .part2-header,
+      .part3-header,
+      .part4-header,
+      .part5-header,
+      .part6-header,
+      .part7-header,
+      .test-header
+    ) {
+    background: var(--site-panel);
+    color: var(--site-ink);
+    border-bottom: 1px solid var(--site-line);
+    box-shadow: none;
+  }
+  :is(
+      .part1-page,
+      .part2-page,
+      .part3-page,
+      .part4-page,
+      .part5-page,
+      .part6-page,
+      .part7-page,
+      .test-full-page
+    )
+    .lesson-meta {
+    color: var(--site-secondary);
+  }
+  :is(
+      .part1-page,
+      .part2-page,
+      .part3-page,
+      .part4-page,
+      .part5-page,
+      .part6-page,
+      .part7-page,
+      .test-full-page
+    )
+    .card-top {
+    background: none;
+    color: var(--site-ink);
+  }
+  :is(
+      .quiz-page,
+      .part2-detail-page,
+      .part3-detail-page,
+      .part4-detail-page,
+      .part5-detail-page,
+      .part6-detail-page,
+      .part7-detail-page,
+      .full-test-page
+    )
+    :is(
+      .question-block,
+      .passage-content,
+      .question-box,
+      .image-box,
+      .answers-list,
+      .question-item-block,
+      .test-header,
+      .test-footer,
+      .question-palette
+    ) {
+    background: var(--site-panel);
+    color: var(--site-ink);
+    border-color: var(--site-line);
+    box-shadow: none;
+  }
+  .full-test-page {
+    background: var(--site-bg);
+    color: var(--site-ink);
+  }
+  .quiz-result-page .stat-card .icon-wrapper {
+    background: none;
+    color: var(--site-muted);
+    box-shadow: none;
+  }
+  .quiz-result-page .details-section {
+    padding: 24px;
+  }
+  .quiz-result-page .selected-option {
+    background: var(--site-raised);
+    color: var(--site-ink);
+    border-color: var(--site-line);
+  }
+  .quiz-result-page .result-filters button {
+    background: var(--site-panel);
+    color: var(--site-secondary);
+    border-color: var(--site-line);
+    border-radius: 8px;
+    font-size: 13px;
+  }
+  .quiz-result-page .result-filters button.active {
+    background: var(--site-raised);
+    color: var(--site-ink);
+    border-color: var(--site-accent);
+  }
+  .forum-page-wrapper
+    :is(.post-composer input, .post-composer textarea, .comment-input) {
+    background: var(--site-bg);
+    color: var(--site-ink);
+    border-color: var(--site-line);
+  }
+  .forum-page-wrapper .post-composer h2 {
+    color: var(--site-ink);
+    font-weight: 500;
+  }
+  .forum-page-wrapper .friends-sidebar {
+    background: transparent;
+  }
+  .revision-profile .profile-member-copy :is(span, small) {
+    color: var(--site-secondary);
+  }
+  .learner-dashboard .dashboard-ai :is(.ths-eyebrow, .dashboard-ai__icon) {
+    color: var(--site-muted);
+    background: none;
+  }
+  .learner-dashboard .dashboard-start > a {
+    background: var(--site-accent);
+    color: var(--site-on-accent);
+  }
+  .english-tutor .tutor-heading p {
+    color: var(--site-secondary);
+  }
+  @media (max-width: 1000px) {
+    .admin-container .dashboard-main-grid {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+  @media (max-width: 600px) {
+    .admin-container .quick-actions-bar {
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 16px;
+    }
+    .admin-container .qa-buttons {
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .admin-container .quiz-grid {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+}
+html[data-theme]
+  .payment-dialog
+  :is(
+    .checkout-aside,
+    .checkout-panel,
+    .checkout-summary,
+    .payment-summary,
+    .payment-option
+  ) {
+  background: var(--site-raised);
+  color: var(--site-ink);
+  border-color: var(--site-line);
+}
+html[data-theme] .payment-dialog :is(.checkout-label, .payment-description) {
+  color: var(--site-secondary);
+  font-size: 13px;
+  letter-spacing: 0;
+  text-transform: none;
+}
+html[data-theme] .payment-dialog img {
+  background: white;
+}
+
+/* Final theme boundary: intentional priority over legacy hard-coded backgrounds.
+   Answer states, status indicators, media, QR and message content are excluded. */
+html[data-theme] body #root {
+  :is(
+    .ths-auth,
+    .learner-dashboard,
+    .exam-library,
+    .revision-profile,
+    .english-tutor-layout,
+    .forum-page-wrapper,
+    .chat-page-wrapper,
+    .course-detail-page,
+    .vocab-page-container,
+    .quiz-result-page
+  ) {
+    background: var(--site-bg) !important;
+  }
+  .forum-page-wrapper :is(.forum-hero, .post-item, .sidebar-card),
+  .exam-library
+    :is(
+      .library-heading,
+      .library-card,
+      .library-history-card,
+      .library-sidebar
+    ),
+  .revision-profile
+    :is(.profile-member-cover, .profile-xp, .profile-completed, .profile-level),
+  .revision-profile .profile-information > div,
+  .quiz-result-page :is(.stat-card, .answer-card, .details-section),
+  .learner-dashboard
+    :is(
+      .dashboard-heading,
+      .dashboard-start,
+      .dashboard-ai,
+      .dashboard-activity,
+      .dashboard-stats > div
+    ),
+  .english-tutor :is(.tutor-conversation, .tutor-welcome),
+  .vocab2-page :is(.common-card, .lesson-item),
+  .course-detail-page .vocab-card {
+    background: var(--site-panel) !important;
+    color: var(--site-ink);
+    border-color: var(--site-line);
+    box-shadow: none;
+  }
+  .forum-page-wrapper
+    :is(.tag, .tag-item, .trending-tag, .friend-count, .member-count) {
+    background: var(--site-raised);
+    color: var(--site-secondary);
+    box-shadow: none;
+    border-color: var(--site-line);
+  }
+  .forum-page-wrapper .post-item {
+    border-radius: 12px;
+  }
+  .exam-library .library-card button,
+  .revision-profile .profile-checkout-banner .ths-button,
+  .learner-dashboard .dashboard-start .ths-button {
+    background: var(--site-accent);
+    color: var(--site-on-accent);
+    border-color: var(--site-accent);
+    font-weight: 500;
+    box-shadow: none;
+  }
+  .exam-library
+    .library-card
+    :is(
+      .library-card-icon,
+      .library-access-tag,
+      .library-status,
+      .library-card-badge
+    ) {
+    background: var(--site-raised);
+    color: var(--site-secondary);
+    border-color: var(--site-line);
+    box-shadow: none;
+  }
+  .exam-library .library-heading-icon {
+    background: transparent;
+  }
+  .learner-sidebar .learner-sidebar__tip {
+    background: var(--site-raised);
+    border: 1px solid var(--site-line);
+    color: var(--site-ink);
+    box-shadow: none;
+    border-radius: 12px;
+  }
+  .learner-sidebar .learner-sidebar__tip :is(p, a) {
+    color: var(--site-secondary);
+  }
+  .learner-sidebar nav a.active {
+    background: var(--site-raised);
+    color: var(--site-ink);
+    box-shadow: none;
+  }
+  .revision-profile .profile-achievements article {
+    border-radius: 12px;
+  }
+  .revision-profile .profile-information {
+    background: transparent;
+    border: 0;
+  }
+  .revision-profile .profile-information > div {
+    border: 1px solid var(--site-line);
+    border-radius: 12px;
+  }
+  .quiz-result-page .answers-grid .answer-card .card-header {
+    background: var(--site-raised);
+    color: var(--site-ink);
+    border-color: var(--site-line);
+  }
+  .quiz-result-page .result-header h1 {
+    font-size: 32px;
+    font-weight: 500;
+  }
+  .quiz-result-page .stat-card .value {
+    font-size: 32px;
+    font-weight: 500;
+  }
+  .exam-workspace.exam-workspace .exam-progress {
+    background: var(--site-panel);
+    color: var(--site-ink);
+    border-color: var(--site-line);
+  }
+  .exam-workspace.exam-workspace .exam-progress :is(strong, span) {
+    color: var(--site-secondary);
+    font-weight: 400;
+  }
+  .exam-workspace.exam-workspace .exam-progress__numbers button {
+    background: var(--site-raised);
+    color: var(--site-secondary);
+    border-color: var(--site-line);
+    font-weight: 500;
+  }
+  .exam-workspace.exam-workspace .exam-progress__numbers button.answered {
+    background: var(--site-accent);
+    color: var(--site-on-accent);
+    border-color: var(--site-accent);
+  }
+  .exam-workspace.exam-workspace .exam-progress__numbers button.current {
+    outline: 2px solid var(--site-accent);
+    outline-offset: 2px;
+  }
+  .exam-workspace.exam-workspace .exam-progress__legend {
+    color: var(--site-secondary);
+  }
+  .chat-page-wrapper .chat-app .chat-header {
+    background: var(--site-panel);
+  }
+}
+
+html[data-theme] body #root {
+  .unslop-admin .admin-nav-scrim {
+    display: none;
+  }
+  .chat-page-wrapper .chat-item.active {
+    background: var(--site-raised);
+    border-color: var(--site-line);
+    color: var(--site-ink);
+    box-shadow: none;
+  }
+  .chat-page-wrapper .chat-search {
+    background: var(--site-bg);
+    border-color: var(--site-line);
+    color: var(--site-secondary);
+  }
+  .chat-page-wrapper .chat-search input {
+    background: transparent;
+    color: var(--site-ink);
+  }
+  .chat-page-wrapper .chat-list__heading h2 span {
+    background: none;
+    color: var(--site-secondary);
+    font-size: 13px;
+    font-variant-numeric: tabular-nums;
+  }
+  .attachment-picker .attachment-pick {
+    background: var(--site-raised);
+    color: var(--site-ink);
+    border-color: var(--site-line);
+    border-radius: 8px;
+    box-shadow: none;
+    font-size: 13px;
+  }
+  .attachment-list .attachment-card {
+    background: var(--site-raised);
+    color: var(--site-ink);
+    border-color: var(--site-line);
+    border-radius: 8px;
+  }
+  .attachment-card .attachment-download {
+    color: var(--site-ink);
+  }
+  @media (max-width: 800px) {
+    .unslop-admin .admin-nav-scrim:not([hidden]) {
+      display: block;
+      position: fixed;
+      z-index: 1040;
+      inset: 64px 0 0;
+      border: 0;
+      background: #0006;
+    }
+  }
+}
+html[data-theme] body #root .exam-workspace.exam-workspace {
+  .nav-part-item {
+    background: var(--site-panel);
+    color: var(--site-secondary);
+    border: 1px solid var(--site-line);
+    box-shadow: none;
+    border-radius: 8px;
+  }
+  .nav-part-item.active {
+    background: var(--site-raised);
+    color: var(--site-ink);
+    border-color: var(--site-accent);
+  }
+  .nav-part-item :is(.badge, .progress) {
+    background: var(--site-bg);
+    color: var(--site-secondary);
+  }
+  .nav-part-item .progress-bar {
+    background: var(--site-accent);
+  }
+  .exam-progress__numbers {
+    scrollbar-color: var(--site-raised) var(--site-panel);
+  }
+  .exam-progress__numbers::-webkit-scrollbar-track {
+    background: var(--site-panel);
+  }
+  .exam-progress__numbers::-webkit-scrollbar-thumb {
+    background: var(--site-raised);
+  }
+}
+
+html[data-theme] body #root .toeic-art__label small {
+  font-size: 11px;
+}
+html[data-theme] body #root .toeic-art figcaption {
+  font-size: 11px;
+  letter-spacing: 0;
+}
+html[data-theme] body #root .payment-callback-container .btn-primary {
+  background: var(--site-accent);
+  color: var(--site-on-accent);
+  border-color: var(--site-accent);
+}
+html[data-theme] body #root .admin-container button,
+html[data-theme] body #root .exam-workspace button {
+  text-transform: none;
+  letter-spacing: 0;
+}
+html[data-theme] body #root .admin-container {
+  :is(
+    .card-group-conversation,
+    .question-card,
+    .group-body,
+    .group-card,
+    .q-body,
+    .question-item,
+    .passage-card,
+    .group-panel,
+    .config-panel,
+    .part-panel,
+    .question-editor
+  ) {
+    background: var(--site-panel) !important;
+    color: var(--site-ink);
+    border-color: var(--site-line);
+    box-shadow: none;
+    border-radius: 12px;
+  }
+  :is(
+    .q-header,
+    .question-header,
+    .passage-header,
+    .nav-tabs .nav-link.active
+  ) {
+    background: var(--site-raised);
+    color: var(--site-ink);
+    border-color: var(--site-line);
+    font-weight: 500;
+  }
+  .nav-tabs .nav-link {
+    color: var(--site-secondary);
+    font-size: 13px;
+    border-radius: 8px 8px 0 0;
+  }
+  .btn-option-label {
+    background: var(--site-raised);
+    color: var(--site-secondary);
+    border: 1px solid var(--site-line);
+    border-radius: 6px;
+  }
+  .btn-option-label.active {
+    background: var(--site-accent);
+    color: var(--site-on-accent);
+    border-color: var(--site-accent);
+  }
+}

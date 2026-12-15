@@ -1,3 +1,4 @@
+import InterfaceIcon from "../Forum/ForumIcon";
 import React, { useCallback, useEffect, useState } from "react";
 import "./VocabularyPage.scss";
 import VocabularyModal from "./VocabularyModal";
@@ -6,17 +7,15 @@ import { useVoc } from "../../hooks/useVoc";
 import { toast } from "react-toastify";
 import PracticePage from "./learnVocal/PracticePage";
 // 1. Thêm useNavigate vào import
-import { useLocation, useNavigate } from "react-router-dom"; 
+import { useLocation, useNavigate } from "react-router-dom";
 
 const VocabularyPage = () => {
-
   const { voc, loading, error, getAllVoc } = useVoc();
   const [selectedWord, setSelectedWord] = useState(null);
   const [showPractice, setShowPractice] = useState(false);
 
-
   // 2. Khởi tạo navigate
-  const navigate = useNavigate(); 
+  const navigate = useNavigate();
   const location = useLocation();
   const { level, lesson } = location.state || {};
 
@@ -26,11 +25,13 @@ const VocabularyPage = () => {
     const result = await getAllVoc();
     if (!result.success && result.error) toast.error(result.error);
   }, [getAllVoc]);
-  useEffect(() => {loadVocabularies();}, [loadVocabularies]);
+  useEffect(() => {
+    loadVocabularies();
+  }, [loadVocabularies]);
 
   useEffect(() => {
     if (voc.length > 0 && level) {
-      const filtered = voc.filter(item => item.level === level);
+      const filtered = voc.filter((item) => item.level === level);
       setFilteredVoc(filtered);
     } else {
       setFilteredVoc(voc);
@@ -42,18 +43,21 @@ const VocabularyPage = () => {
       {/* HEADER */}
       <header className="page-header">
         {/* 3. Thêm sự kiện onClick để quay lại trang trước */}
-        <button className="btn-back" onClick={() => navigate(-1)}>❮</button>
-        
+        <button className="btn-back" onClick={() => navigate(-1)}>
+          ❮
+        </button>
+
         <div className="header-info">
-          <div className="icon-header">📚</div>
+          <div className="icon-header"></div>
           <div className="header-text">
             <h2>Từ Vựng </h2>
             <div className="progress-badge">
               <span>
-                ✔ {filteredVoc.filter(item => item.isLearned).length}/{filteredVoc.length} từ
+                {filteredVoc.filter((item) => item.isLearned).length}/
+                {filteredVoc.length} từ
               </span>
               <span>
-                ◐ {filteredVoc.filter(item => !item.isLearned).length} cần học
+                ◐ {filteredVoc.filter((item) => !item.isLearned).length} cần học
               </span>
             </div>
           </div>
@@ -63,7 +67,7 @@ const VocabularyPage = () => {
       {/* Thông báo lỗi */}
       {error && (
         <div className="error-alert">
-          <i className="fa-solid fa-triangle-exclamation"></i>
+          <InterfaceIcon className="fa-solid fa-triangle-exclamation" />
           <span>{error}</span>
         </div>
       )}
@@ -73,7 +77,7 @@ const VocabularyPage = () => {
         {/* Loading Skeleton */}
         {loading && voc.length === 0 && (
           <div className="loading-skeleton">
-            {[1, 2, 3, 4, 5, 6].map(i => (
+            {[1, 2, 3, 4, 5, 6].map((i) => (
               <div key={i} className="skeleton-word-card">
                 <div className="sk-icon"></div>
                 <div className="sk-content">
@@ -93,21 +97,24 @@ const VocabularyPage = () => {
             </div>
           ) : (
             filteredVoc.map((item) => (
-              <div 
-                key={item._id} 
-                className="word-card" 
+              <div
+                key={item._id}
+                className="word-card"
                 onClick={() => setSelectedWord(item)}
               >
                 <div className="card-icon">
                   <div className="inner-icon">
-                    <img 
-                      src={item.image || `https://source.unsplash.com/featured/150x150/?${item.word}`} 
+                    <img
+                      src={
+                        item.image ||
+                        `https://source.unsplash.com/featured/150x150/?${item.word}`
+                      }
                       alt={item.word}
                       className="word-image"
                       onError={(e) => {
                         e.target.onerror = null;
-                        e.target.style.display = 'none';
-                        e.target.parentElement.innerHTML = '📚';
+                        e.target.style.display = "none";
+                        e.target.parentElement.innerHTML = "";
                       }}
                     />
                   </div>
@@ -118,15 +125,13 @@ const VocabularyPage = () => {
                   </div>
                 </div>
                 <div className="card-action">
-                  <button 
+                  <button
                     className="btn-save"
                     onClick={(e) => {
                       e.stopPropagation();
                       toast.success(`Đã lưu từ "${item.word}"`);
                     }}
-                  >
-                    💾
-                  </button>
+                  ></button>
                 </div>
               </div>
             ))
@@ -135,32 +140,32 @@ const VocabularyPage = () => {
 
         {/* NÚT DƯỚI CÙNG */}
         <div className="bottom-action-bar">
-          <button 
+          <button
             className="btn-large btn-practice"
             onClick={() => setShowPractice(true)}
           >
-            🔥 Luyện tập
+            Luyện tập
           </button>
         </div>
       </div>
 
       {/* POPUP */}
       {selectedWord && (
-        <VocabularyModal 
-          word={selectedWord} 
-          wordId={selectedWord._id} 
-          onClose={() => setSelectedWord(null)} 
+        <VocabularyModal
+          word={selectedWord}
+          wordId={selectedWord._id}
+          onClose={() => setSelectedWord(null)}
         />
       )}
 
       {showPractice && (
         <PracticePage
-          words={filteredVoc}     
+          words={filteredVoc}
           level={level}
           lesson={lesson}
           onClose={() => setShowPractice(false)}
         />
-      )}   
+      )}
     </div>
   );
 };

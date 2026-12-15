@@ -6,7 +6,7 @@ import {
   BookOpen,
   CheckCircle2,
   Clock3,
-  Sparkles,
+  MessageSquareText as Sparkles,
   Headphones,
   ArrowRight,
 } from "lucide-react";
@@ -49,7 +49,7 @@ export default function HomePage() {
       <SideBar />
       <main>
         <div className="dashboard-topline">
-          <span>GÓC HỌC TẬP</span>
+          <span>Góc học tập</span>
           <Link to="/userprofile">
             Hồ sơ của tôi <ArrowUpRight size={15} />
           </Link>
@@ -58,8 +58,9 @@ export default function HomePage() {
           <LearningArt />
           <p className="ths-eyebrow">Hành trình luyện TOEIC</p>
           <h1>
-            Chào {user?.name || "bạn"},<br />
-            <span>hôm nay luyện TOEIC nhé?</span>
+            Góc luyện TOEIC
+            <br />
+            <span>{user?.name || "Học viên"}</span>
           </h1>
           <p>
             Luyện Listening, Reading theo từng Part và nhìn lại kết quả sau mỗi
@@ -103,7 +104,7 @@ export default function HomePage() {
             <span className="dashboard-start__icon">
               <Headphones size={28} />
             </span>
-            <p className="ths-eyebrow">SẴN SÀNG CHO BÀI LUYỆN TIẾP THEO?</p>
+            <p className="ths-eyebrow">Luyện Listening & Reading</p>
             <h2>
               Mỗi lần luyện,
               <br />
@@ -119,7 +120,7 @@ export default function HomePage() {
           </section>
           <section className="dashboard-ai">
             <Sparkles size={27} />
-            <p className="ths-eyebrow">BẠN ĐỒNG HÀNH AI</p>
+            <p className="ths-eyebrow">Trợ lý học tập</p>
             <h2>
               Còn điều gì
               <br />
@@ -136,7 +137,7 @@ export default function HomePage() {
         <section className="dashboard-history">
           <div className="dashboard-section-head">
             <div>
-              <p className="ths-eyebrow">NHÌN LẠI ĐỂ TIẾN XA HƠN</p>
+              <p className="ths-eyebrow">Kết quả luyện tập</p>
               <h2>Bài luyện gần đây</h2>
             </div>
             <Link to="/exams">

@@ -1,8 +1,14 @@
-import { useState } from 'react';
-import Button from 'react-bootstrap/Button';
-import Modal from 'react-bootstrap/Modal';
-import { FaUser, FaEnvelope, FaLock, FaUserShield, FaImage } from 'react-icons/fa';
-import './ModalCreateUser.scss';
+import { useState } from "react";
+import Button from "react-bootstrap/Button";
+import Modal from "react-bootstrap/Modal";
+import {
+  FaUser,
+  FaEnvelope,
+  FaLock,
+  FaUserShield,
+  FaImage,
+} from "../../UI/Icons";
+import "./ModalCreateUser.scss";
 
 const ModalCreateUser = () => {
   const [show, setShow] = useState(false);
@@ -17,11 +23,11 @@ const ModalCreateUser = () => {
         Add New User
       </Button>
 
-      <Modal 
-        show={show} 
-        onHide={handleClose} 
-        size='lg' 
-        backdrop='static'
+      <Modal
+        show={show}
+        onHide={handleClose}
+        size="lg"
+        backdrop="static"
         centered
         className="modern-modal"
       >
@@ -31,7 +37,7 @@ const ModalCreateUser = () => {
             Add New User
           </Modal.Title>
         </Modal.Header>
-        
+
         <Modal.Body>
           <form className="modern-form">
             <div className="form-row">
@@ -40,9 +46,9 @@ const ModalCreateUser = () => {
                   <FaEnvelope className="label-icon" />
                   Email Address
                 </label>
-                <input 
-                  type="email" 
-                  className="form-control" 
+                <input
+                  type="email"
+                  className="form-control"
                   placeholder="example@email.com"
                 />
               </div>
@@ -52,9 +58,9 @@ const ModalCreateUser = () => {
                   <FaLock className="label-icon" />
                   Password
                 </label>
-                <input 
-                  type="password" 
-                  className="form-control" 
+                <input
+                  type="password"
+                  className="form-control"
                   placeholder="Enter password"
                 />
               </div>
@@ -66,9 +72,9 @@ const ModalCreateUser = () => {
                   <FaUser className="label-icon" />
                   Username
                 </label>
-                <input 
-                  type="text" 
-                  className="form-control" 
+                <input
+                  type="text"
+                  className="form-control"
                   placeholder="Enter username"
                 />
               </div>
@@ -79,8 +85,8 @@ const ModalCreateUser = () => {
                   Role
                 </label>
                 <select className="form-select">
-                  <option value='USER'>User</option>
-                  <option value='ADMIN'>Admin</option>
+                  <option value="USER">User</option>
+                  <option value="ADMIN">Admin</option>
                 </select>
               </div>
             </div>
@@ -91,13 +97,9 @@ const ModalCreateUser = () => {
                 Profile Image
               </label>
               <div className="file-input-wrapper">
-                <input 
-                  type='file' 
-                  className="file-input"
-                  accept="image/*"
-                />
+                <input type="file" className="file-input" accept="image/*" />
                 <div className="file-input-placeholder">
-                  <span className="upload-icon">📁</span>
+                  <span className="upload-icon"></span>
                   <span>Click to upload or drag and drop</span>
                   <span className="file-hint">PNG, JPG or JPEG (max. 2MB)</span>
                 </div>
@@ -105,9 +107,13 @@ const ModalCreateUser = () => {
             </div>
           </form>
         </Modal.Body>
-        
+
         <Modal.Footer>
-          <Button variant="secondary" onClick={handleClose} className="btn-cancel">
+          <Button
+            variant="secondary"
+            onClick={handleClose}
+            className="btn-cancel"
+          >
             Cancel
           </Button>
           <Button variant="primary" onClick={handleClose} className="btn-save">
@@ -117,6 +123,6 @@ const ModalCreateUser = () => {
       </Modal>
     </>
   );
-}
+};
 
 export default ModalCreateUser;

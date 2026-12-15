@@ -1,85 +1,101 @@
-import React, { useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
-// import axiosInstance from '../../utils/axios.config'; // <-- KHÔNG DÙNG CÁI NÀY NỮA
-import { useAuth } from '../../hooks/useAuth'; // Dùng hook useAuth để đồng bộ State
-import './AuthForm.scss'; 
-
-const AdminLogin = () => {
-  const [email, setEmail] = useState('');
-  const [password, setPassword] = useState('');
-  
-  // Lấy hàm login từ AuthContext
-  const { login, logout } = useAuth(); 
-  const navigate = useNavigate();
-
-  const handleSubmit = async (e) => {
-    e.preventDefault();
+import { useState } from "react";
+import { Link, useNavigate } from "react-router-dom";
+import { Eye, EyeOff } from "lucide-react";
+import { useAuth } from "../../hooks/useAuth";
+import Brand from "../UI/Brand";
+import ThemeToggle from "../UI/ThemeToggle";
+import "./AuthForm.scss";
+export default function AdminLogin() {
+  const [email, setEmail] = useState(""),
+    [password, setPassword] = useState(""),
+    [show, setShow] = useState(false),
+    [busy, setBusy] = useState(false),
+    [error, setError] = useState("");
+  const { login, logout } = useAuth(),
+    navigate = useNavigate();
+  async function submit(event) {
+    event.preventDefault();
+    if (busy) return;
+    setBusy(true);
+    setError("");
     try {
-        // 1. Gọi hàm login của Context (Nó sẽ tự gọi API + Tự cập nhật State isAuthenticated = true)
-        const res = await login({ email, password });
-
-        if (res.success) {
-            // res.data chứa { token, user } do AuthContext trả về
-            const user = res.data.user;
-
-            // 2. CHECK QUYỀN ADMIN
-            if (user && user.role === 'admin') {
-                console.log("Login Success: Admin");
-                // Chuyển hướng
-                navigate('/admin');
-            } else {
-                alert("Truy cập bị từ chối! Tài khoản này không phải là Admin.");
-                // Đăng xuất ngay để xóa token rác
-                logout();
-            }
-        } else {
-            // Nếu login thất bại (do sai pass hoặc lỗi server)
-            alert("Đăng nhập thất bại: " + res.error);
-        }
-
-    } catch (error) {
-        console.error(error);
-        alert("Có lỗi xảy ra khi đăng nhập");
+      const res = await login({ email: email.trim(), password });
+      if (!res.success)
+        setError(res.error || "Chưa đăng nhập được, hãy thử lại.");
+      else if (res.data.user?.role === "admin") navigate("/admin");
+      else {
+        logout();
+        setError("Tài khoản này không có quyền quản trị.");
+      }
+    } catch {
+      setError("Chưa kết nối được máy chủ, hãy thử lại.");
+    } finally {
+      setBusy(false);
     }
-  };
-
+  }
   return (
-    <div className="auth-container">
-      <div className="auth-card">
-        <div className="auth-logo">
-          <img src="/logo-admin.png" alt="Admin Logo" />
-        </div>
-        <h2>Đăng nhập Admin</h2>
-        <p className="auth-subtitle">Chào mừng quay lại! Vui lòng nhập thông tin của bạn.</p>
-
-        <form onSubmit={handleSubmit} className="auth-form">
-          <div className="input-group">
-            <input type="email" placeholder=" " value={email} onChange={(e) => setEmail(e.target.value)} required />
-            <label>Email</label>
-          </div>
-
-          <div className="input-group">
-            <input type="password" placeholder=" " value={password} onChange={(e) => setPassword(e.target.value)} required />
-            <label>Mật khẩu</label>
-          </div>
-
-          <div className="auth-options">
-            <label className="checkbox">
-              <input type="checkbox" />
-              <span>Ghi nhớ đăng nhập</span>
-            </label>
-            <Link to="/admin/forgot-password" className="forgot-link">Quên mật khẩu?</Link>
-          </div>
-
-          <button type="submit" className="auth-btn">Đăng nhập</button>
-        </form>
-
-        <p className="auth-switch">
-          Chưa có tài khoản? <Link to="/adminregister">Đăng ký ngay</Link>
-        </p>
+    <main className="auth-container admin-auth">
+      <div className="admin-auth-top">
+        <Brand />
+        <ThemeToggle compact />
       </div>
-    </div>
+      <section className="auth-card">
+        <p className="admin-auth-kicker">THS English / Quản trị</p>
+        <h1>Đăng nhập quản trị</h1>
+        <p className="auth-subtitle">
+          Quản lý đề thi TOEIC, học viên và phản hồi.
+        </p>
+        <form onSubmit={submit} className="auth-form" aria-busy={busy}>
+          <div className="admin-auth-field">
+            <label htmlFor="admin-email">Email</label>
+            <input
+              id="admin-email"
+              type="email"
+              autoComplete="username"
+              required
+              value={email}
+              disabled={busy}
+              onChange={(e) => setEmail(e.target.value)}
+            />
+          </div>
+          <div className="admin-auth-field">
+            <label htmlFor="admin-password">Mật khẩu</label>
+            <div className="admin-password-field">
+              <input
+                id="admin-password"
+                type={show ? "text" : "password"}
+                autoComplete="current-password"
+                required
+                value={password}
+                disabled={busy}
+                onChange={(e) => setPassword(e.target.value)}
+              />
+              <button
+                type="button"
+                aria-label={show ? "Ẩn mật khẩu" : "Hiện mật khẩu"}
+                aria-pressed={show}
+                onClick={() => setShow((v) => !v)}
+              >
+                {show ? <EyeOff size={18} /> : <Eye size={18} />}
+              </button>
+            </div>
+          </div>
+          {error && (
+            <p role="alert" className="admin-auth-error">
+              {error}
+            </p>
+          )}
+          <button type="submit" className="auth-btn" disabled={busy}>
+            {busy ? "Đang đăng nhập…" : "Đăng nhập"}
+          </button>
+        </form>
+        <p className="auth-switch">
+          Thêm quản trị viên? <Link to="/adminregister">Tạo tài khoản</Link>
+        </p>
+        <Link className="admin-auth-back" to="/login">
+          Về đăng nhập học viên
+        </Link>
+      </section>
+    </main>
   );
-};
-
-export default AdminLogin;
+}

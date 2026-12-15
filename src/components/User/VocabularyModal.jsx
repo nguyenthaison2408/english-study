@@ -1,5 +1,5 @@
 import React from "react";
-import "./VocabularyPage.scss"; 
+import "./VocabularyPage.scss";
 
 const VocabularyModal = ({ word, onClose }) => {
   if (!word) return null;
@@ -7,25 +7,25 @@ const VocabularyModal = ({ word, onClose }) => {
   // Lấy dữ liệu từ word object
   const getPhonetics = () => {
     if (!word.phonetic || !Array.isArray(word.phonetic)) return null;
-    
-    const usPhonetic = word.phonetic.find(p => p.us)?.us;
-    const ukPhonetic = word.phonetic.find(p => p.uk)?.uk;
-    
+
+    const usPhonetic = word.phonetic.find((p) => p.us)?.us;
+    const ukPhonetic = word.phonetic.find((p) => p.uk)?.uk;
+
     return { usPhonetic, ukPhonetic };
   };
 
   const getAudioUrls = () => {
     if (!word.phonetic || !Array.isArray(word.phonetic)) return {};
-    
-    const usAudio = word.phonetic.find(p => p.audio_us)?.audio_us;
-    const ukAudio = word.phonetic.find(p => p.audio_uk)?.audio_uk;
+
+    const usAudio = word.phonetic.find((p) => p.audio_us)?.audio_us;
+    const ukAudio = word.phonetic.find((p) => p.audio_uk)?.audio_uk;
     const mainAudio = word.voice;
-    
+
     return { usAudio, ukAudio, mainAudio };
   };
 
-  const speakText = (text, lang = 'en-US') => {
-    if ('speechSynthesis' in window && text) {
+  const speakText = (text, lang = "en-US") => {
+    if ("speechSynthesis" in window && text) {
       window.speechSynthesis.cancel();
       const utterance = new SpeechSynthesisUtterance(text);
       utterance.lang = lang;
@@ -34,10 +34,10 @@ const VocabularyModal = ({ word, onClose }) => {
     }
   };
 
-  const playAudio = (audioUrl, lang = 'en-US') => {
+  const playAudio = (audioUrl, lang = "en-US") => {
     if (audioUrl) {
       const audio = new Audio(audioUrl);
-      audio.play().catch(e => {
+      audio.play().catch((e) => {
         console.log("Audio play failed, falling back to Web Speech:", e);
         speakText(word.word, lang);
       });
@@ -57,17 +57,18 @@ const VocabularyModal = ({ word, onClose }) => {
           <div className="modal-title-group">
             <div className="big-icon-circle">
               {word.image ? (
-                <img 
-                  src={word.image} 
+                <img
+                  src={word.image}
                   alt={word.word}
                   className="modal-word-image"
                   onError={(e) => {
-                    e.target.style.display = 'none';
-                    e.target.parentElement.textContent = word.word?.charAt(0)?.toUpperCase() || '📚';
+                    e.target.style.display = "none";
+                    e.target.parentElement.textContent =
+                      word.word?.charAt(0)?.toUpperCase() || "";
                   }}
                 />
               ) : (
-                word.word?.charAt(0)?.toUpperCase() || '📚'
+                word.word?.charAt(0)?.toUpperCase() || ""
               )}
             </div>
             <div>
@@ -78,112 +79,120 @@ const VocabularyModal = ({ word, onClose }) => {
             </div>
           </div>
           <div className="modal-controls">
-            <button className="icon-btn save" title="Lưu từ">
-              💾
-            </button>
-            <button className="icon-btn close" onClick={onClose} title="Đóng">
-              ✖
-            </button>
+            <button className="icon-btn save" title="Lưu từ"></button>
+            <button
+              className="icon-btn close"
+              onClick={onClose}
+              title="Đóng"
+            ></button>
           </div>
         </div>
 
         {/* Phát âm và audio */}
         <div className="pronunciation-section">
           {phonetics?.usPhonetic ? (
-            <div className="pron-item" onClick={() => playAudio(usAudio || mainAudio, 'en-US')}>
-              🔊 US /{phonetics.usPhonetic}/
+            <div
+              className="pron-item"
+              onClick={() => playAudio(usAudio || mainAudio, "en-US")}
+            >
+              US /{phonetics.usPhonetic}/
             </div>
           ) : (
-            <div className="pron-item" onClick={() => speakText(word.word, 'en-US')}>
-              🔊 Phát âm US
+            <div
+              className="pron-item"
+              onClick={() => speakText(word.word, "en-US")}
+            >
+              Phát âm US
             </div>
           )}
-          
+
           {phonetics?.ukPhonetic ? (
-            <div className="pron-item" onClick={() => playAudio(ukAudio || mainAudio, 'en-GB')}>
-              🔊 UK /{phonetics.ukPhonetic}/
+            <div
+              className="pron-item"
+              onClick={() => playAudio(ukAudio || mainAudio, "en-GB")}
+            >
+              UK /{phonetics.ukPhonetic}/
             </div>
           ) : (
-            <div className="pron-item" onClick={() => speakText(word.word, 'en-GB')}>
-              🔊 Phát âm UK
+            <div
+              className="pron-item"
+              onClick={() => speakText(word.word, "en-GB")}
+            >
+              Phát âm UK
             </div>
           )}
         </div>
 
         <div className="modal-scroll-content">
           {/* Action buttons */}
-        
 
           {/* Ảnh minh họa - chỉ hiển thị nếu có ảnh hợp lệ */}
-          {word.image && word.image !== 'https://example.com/images/beautiful.jpg' && (
-            <div className="image-wrapper">
-              <img 
-                src={word.image} 
-                alt={word.word} 
-                onError={(e) => {
-                  e.target.style.display = 'none';
-                  e.target.parentElement.style.display = 'none';
-                }}
-              />
-            </div>
-          )}
+          {word.image &&
+            word.image !== "https://example.com/images/beautiful.jpg" && (
+              <div className="image-wrapper">
+                <img
+                  src={word.image}
+                  alt={word.word}
+                  onError={(e) => {
+                    e.target.style.display = "none";
+                    e.target.parentElement.style.display = "none";
+                  }}
+                />
+              </div>
+            )}
 
           {/* Nội dung chi tiết */}
           <div className="definition-block">
             {/* Hiển thị từng meaning */}
-            {word.meanings && word.meanings.map((meaning, index) => (
-              <div key={meaning._id || index}>
-                {meaning.partOfSpeech && (
-                  <div className="pos-label">{meaning.partOfSpeech}</div>
-                )}
-                
-                {meaning.meaning_vi && (
-                  <p className="vn-mean">{meaning.meaning_vi}</p>
-                )}
-                
-                {meaning.definition_en && (
-                  <div className="eng-def-row">
-                    <span className="number">{index + 1}.</span>
-                    <span className="eng-text">{meaning.definition_en}</span>
-                  </div>
-                )}
+            {word.meanings &&
+              word.meanings.map((meaning, index) => (
+                <div key={meaning._id || index}>
+                  {meaning.partOfSpeech && (
+                    <div className="pos-label">{meaning.partOfSpeech}</div>
+                  )}
 
-                {/* Hiển thị examples */}
-                {meaning.examples && meaning.examples.length > 0 && (
-                  meaning.examples.map((example, exIndex) => (
-                    <div key={exIndex} className="example-box">
-                      <div className="ex-label">Ví dụ:</div>
-                      <p className="ex-en">
-                        {example.en
-                        }
-                      </p>
-                      {example.vi && (
-                        <p className="ex-vn">{example.vi}</p>
-                      )}
+                  {meaning.meaning_vi && (
+                    <p className="vn-mean">{meaning.meaning_vi}</p>
+                  )}
+
+                  {meaning.definition_en && (
+                    <div className="eng-def-row">
+                      <span className="number">{index + 1}.</span>
+                      <span className="eng-text">{meaning.definition_en}</span>
                     </div>
-                  ))
-                )}
+                  )}
 
-                {/* Hiển thị synonyms */}
-                {meaning.synonyms && meaning.synonyms.length > 0 && (
-                  <div className="synonyms-section">
-                    <div className="ex-label">Từ đồng nghĩa:</div>
-                    <div className="synonyms-tags">
-                      {meaning.synonyms.map((synonym, synIndex) => (
-                        <span key={synIndex} className="synonym-tag">
-                          {synonym}
-                        </span>
-                      ))}
+                  {/* Hiển thị examples */}
+                  {meaning.examples &&
+                    meaning.examples.length > 0 &&
+                    meaning.examples.map((example, exIndex) => (
+                      <div key={exIndex} className="example-box">
+                        <div className="ex-label">Ví dụ:</div>
+                        <p className="ex-en">{example.en}</p>
+                        {example.vi && <p className="ex-vn">{example.vi}</p>}
+                      </div>
+                    ))}
+
+                  {/* Hiển thị synonyms */}
+                  {meaning.synonyms && meaning.synonyms.length > 0 && (
+                    <div className="synonyms-section">
+                      <div className="ex-label">Từ đồng nghĩa:</div>
+                      <div className="synonyms-tags">
+                        {meaning.synonyms.map((synonym, synIndex) => (
+                          <span key={synIndex} className="synonym-tag">
+                            {synonym}
+                          </span>
+                        ))}
+                      </div>
                     </div>
-                  </div>
-                )}
+                  )}
 
-                {/* Chỉ thêm divider nếu không phải là meaning cuối cùng */}
-                {index < word.meanings.length - 1 && (
-                  <div className="divider"></div>
-                )}
-              </div>
-            ))}
+                  {/* Chỉ thêm divider nếu không phải là meaning cuối cùng */}
+                  {index < word.meanings.length - 1 && (
+                    <div className="divider"></div>
+                  )}
+                </div>
+              ))}
 
             {/* Fallback nếu không có meanings */}
             {(!word.meanings || word.meanings.length === 0) && (

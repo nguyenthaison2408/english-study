@@ -89,6 +89,7 @@ import "./styles/redesign.scss";
 import "./styles/revision.scss";
 import "./styles/theme.scss";
 import "./styles/unslop.scss";
+import "./styles/unslop-all.scss";
 
 const root = ReactDOM.createRoot(document.getElementById("root"));
 

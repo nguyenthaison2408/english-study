@@ -1,94 +1,70 @@
-import './SideBar.scss';
-// Đã xóa FaGithub ra khỏi dòng import này
-import { FaUsers, FaBook, FaQuestionCircle, FaTachometerAlt, FaSignOutAlt } from 'react-icons/fa';
-import { Link, useNavigate } from 'react-router-dom';
-import { useAuth } from '../../hooks/useAuth';
-
-const SideBar = (props) => {
-    const { collapsed } = props;
-    
-    // Lấy thông tin user và hàm logout từ Context
-    const { user, logout } = useAuth();
-    const navigate = useNavigate();
-
-    // Hàm xử lý đăng xuất
-    const handleLogout = () => {
-        logout();
-        navigate('/adminlogin');
-    };
-
-    return (
-        <div className={`sidebar ${collapsed ? 'collapsed' : ''}`}>
-            <div className="sidebar-header">
-                <div className="logo-container">
-                    {/* Hiển thị Avatar */}
-                    {user && user.avatar ? (
-                        <img 
-                            src={user.avatar} 
-                            alt="Avatar" 
-                            className="logo-img" 
-                            style={{ 
-                                width: '40px', 
-                                height: '40px', 
-                                borderRadius: '50%', 
-                                objectFit: 'cover'
-                            }} 
-                        />
-                    ) : (
-                        <div className="logo-circle">
-                            {user?.name ? user.name.charAt(0).toUpperCase() : 'A'}
-                        </div>
-                    )}
-                    
-                    {/* Hiển thị Tên Admin */}
-                    {!collapsed && (
-                        <span className="logo-text">
-                            {user?.name || user?.email || "Admin"}
-                        </span>
-                    )}
-                </div>
-            </div>
-
-            <div className="sidebar-content">
-                <nav className="sidebar-nav">
-                    <Link to="/admin" className="nav-item">
-                        <FaTachometerAlt className="nav-icon" />
-                        {!collapsed && <span>Dashboard</span>}
-                    </Link>
-                    
-                    <div className="nav-divider"></div>
-                    
-                    <Link to="/admin/manage-users" className="nav-item">
-                        <FaUsers className="nav-icon" />
-                        {!collapsed && <span>Quản lý Users</span>}
-                    </Link>
-                    
-                    <Link to="/admin/manage-quiz" className="nav-item">
-                        <FaBook className="nav-icon" />
-                        {!collapsed && <span>Quản lý Bài Quiz</span>}
-                    </Link>
-                    
-                    <Link to="/admin/manage-contacts" className="nav-item"><FaQuestionCircle className="nav-icon" />{!collapsed && <span>Phản hồi học viên</span>}</Link>
-                    <Link to="/admin/manage-pay" className="nav-item">
-                        <FaQuestionCircle className="nav-icon" />
-                        {!collapsed && <span>Lịch sử thanh toán</span>}
-                    </Link>
-                </nav>
-            </div>
-
-            <div className="sidebar-footer">
-                {/* Nút đăng xuất */}
-                <div 
-                    className="footer-btn" 
-                    onClick={handleLogout} 
-                    style={{cursor: 'pointer'}}
-                >
-                    <FaSignOutAlt className="footer-icon" />
-                    {!collapsed && <span>Đăng xuất</span>}
-                </div>
-            </div>
+import { NavLink, useNavigate } from "react-router-dom";
+import {
+  LayoutDashboard,
+  Users,
+  BookOpen,
+  MessageSquare,
+  CreditCard,
+  LogOut,
+} from "lucide-react";
+import { useAuth } from "../../hooks/useAuth";
+import Brand from "../UI/Brand";
+import Avatar from "../UI/Avatar";
+import "./SideBar.scss";
+const links = [
+  ["/admin", "Tổng quan", LayoutDashboard],
+  ["/admin/manage-users", "Học viên", Users],
+  ["/admin/manage-quiz", "Đề thi TOEIC", BookOpen],
+  ["/admin/manage-contacts", "Phản hồi học viên", MessageSquare],
+  ["/admin/manage-pay", "Lịch sử thanh toán", CreditCard],
+];
+export default function SideBar({ collapsed, onNavigate }) {
+  const { user, logout } = useAuth();
+  const navigate = useNavigate();
+  return (
+    <aside className={"sidebar" + (collapsed ? " collapsed" : "")}>
+      <div className="sidebar-header">
+        <Brand />
+        <p>Quản trị nội dung</p>
+      </div>
+      <div className="sidebar-content">
+        <nav className="sidebar-nav" aria-label="Điều hướng quản trị">
+          {links.map(([to, label, Icon]) => (
+            <NavLink
+              end={to === "/admin"}
+              key={to}
+              to={to}
+              className="nav-item"
+              onClick={onNavigate}
+              title={collapsed ? label : undefined}
+            >
+              <Icon className="nav-icon" size={18} strokeWidth={1.5} />
+              <span>{label}</span>
+            </NavLink>
+          ))}
+        </nav>
+      </div>
+      <footer className="sidebar-footer">
+        <div className="admin-identity">
+          <Avatar user={user} />
+          <span>
+            <strong>{user?.name || "Quản trị viên"}</strong>
+            <small>Quản trị viên</small>
+          </span>
         </div>
-    );
+        <button
+          type="button"
+          className="footer-btn"
+          onClick={() => {
+            logout();
+            navigate("/adminlogin");
+          }}
+          aria-label="Đăng xuất quản trị"
+        >
+          <LogOut size={18} strokeWidth={1.5} />
+          <span>Đăng xuất</span>
+        </button>
+      </footer>
+    </aside>
+  );
 }
-
-export default SideBar;

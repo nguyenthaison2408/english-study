@@ -18,7 +18,7 @@ export default function ChatList({
   return (
     <section className="chat-list" aria-label="Bạn bè">
       <div className="chat-list__heading">
-        <p className="ths-eyebrow">CÙNG HỌC, CÙNG TIẾN BỘ</p>
+        <p className="ths-eyebrow">Bạn học TOEIC</p>
         <h2>
           Trò chuyện<span>{users.length}</span>
         </h2>
@@ -75,4 +75,3 @@ export default function ChatList({
     </section>
   );
 }
-

@@ -1,111 +1,73 @@
-import React from 'react';
-import { useNavigate } from 'react-router-dom';
-import './ManageQuiz.scss';
-import { 
-    FaImage, FaQuestionCircle, FaComments, FaMicrophone, 
-    FaPenFancy, FaFileAlt, FaBookOpen, FaLayerGroup // [NEW] Icon cho Full Test
-} from 'react-icons/fa';
-
-const ManageQuiz = () => {
-    const navigate = useNavigate();
-
-    // [NEW] Dữ liệu Full Test (ID = 0)
-    const fullTestPart = { 
-        id: 0, 
-        title: "Full Test", 
-        label: "Mô Phỏng Thi Thật (2H)", 
-        icon: <FaLayerGroup />, 
-        color: "#28a745" // Màu xanh lá nổi bật
-    };
-
-    const listeningParts = [
-        { id: 1, title: "Part 1", label: "Mô Tả Hình Ảnh", icon: <FaImage />, color: "#f0ad4e" },
-        { id: 2, title: "Part 2", label: "Hỏi & Trả Lời", icon: <FaQuestionCircle />, color: "#f0ad4e" },
-        { id: 3, title: "Part 3", label: "Đoạn Hội Thoại", icon: <FaComments />, color: "#f0ad4e" },
-        { id: 4, title: "Part 4", label: "Bài Nói Chuyện", icon: <FaMicrophone />, color: "#f0ad4e" }
-    ];
-
-    const readingParts = [
-        { id: 5, title: "Part 5", label: "Hoàn Thành Câu", icon: <FaPenFancy />, color: "#f0ad4e" },
-        { id: 6, title: "Part 6", label: "Hoàn Thành Đoạn", icon: <FaFileAlt />, color: "#f0ad4e" },
-        { id: 7, title: "Part 7", label: "Đọc Hiểu", icon: <FaBookOpen />, color: "#f0ad4e" }
-    ];
-
-    const handleSelectPart = (partNumber) => {
-        // Nếu partNumber = 0 -> URL là /admin/manage-quiz/part/0
-        navigate(`/admin/manage-quiz/part/${partNumber}`, { 
-            state: { part: partNumber } 
-        });
-    };
-
-    return (
-        <div className="manage-quiz-container">
-            <h2 className="page-title">Quản lý Bài Quiz</h2>
-            
-            {/* [NEW] Section Full Test */}
-            <div className="quiz-section">
-                <h3 className="section-title text-success">Thi Thử (Simulation)</h3>
-                <div className="quiz-grid">
-                    <div 
-                        className="quiz-card full-test-card" // Thêm class riêng nếu muốn CSS to hơn
-                        onClick={() => handleSelectPart(fullTestPart.id)}
-                    >
-                        <div className="card-content">
-                            <h4 className="part-title">{fullTestPart.title}</h4>
-                            <div className="action-btn" style={{ backgroundColor: fullTestPart.color }}>
-                                <span className="icon">{fullTestPart.icon}</span>
-                                <span className="text">{fullTestPart.label}</span>
-                            </div>
-                        </div>
-                    </div>
+import { useNavigate } from "react-router-dom";
+import {
+  Layers,
+  Image,
+  CircleHelp,
+  MessagesSquare,
+  Mic,
+  PenLine,
+  FileText,
+  BookOpen,
+  ArrowUpRight,
+} from "lucide-react";
+import "./ManageQuiz.scss";
+const groups = [
+  ["Bài thi đầy đủ", [[0, "Full Test", "Listening & Reading", Layers]]],
+  [
+    "Listening",
+    [
+      [1, "Part 1", "Mô tả hình ảnh", Image],
+      [2, "Part 2", "Hỏi và trả lời", CircleHelp],
+      [3, "Part 3", "Hội thoại ngắn", MessagesSquare],
+      [4, "Part 4", "Bài nói ngắn", Mic],
+    ],
+  ],
+  [
+    "Reading",
+    [
+      [5, "Part 5", "Hoàn thành câu", PenLine],
+      [6, "Part 6", "Hoàn thành đoạn", FileText],
+      [7, "Part 7", "Đọc hiểu", BookOpen],
+    ],
+  ],
+];
+export default function ManageQuiz() {
+  const navigate = useNavigate();
+  return (
+    <section className="manage-quiz-container">
+      <h1 className="page-title">Quản lý đề TOEIC</h1>
+      <p className="admin-page-description">
+        Chọn một Part để xem, tạo và chỉnh sửa đề luyện.
+      </p>
+      {groups.map(([label, parts]) => (
+        <section className="quiz-section" key={label}>
+          <h2 className="section-title">{label}</h2>
+          <div className="quiz-grid">
+            {parts.map(([part, title, description, Icon]) => (
+              <button
+                type="button"
+                key={part}
+                className={"quiz-card" + (part === 0 ? " full-test-card" : "")}
+                onClick={() =>
+                  navigate("/admin/manage-quiz/part/" + part, {
+                    state: { part },
+                  })
+                }
+              >
+                <div className="card-content">
+                  <Icon size={20} strokeWidth={1.5} />
+                  <h3 className="part-title">{title}</h3>
+                  <p>{description}</p>
+                  <span className="admin-part-action">
+                    Xem danh sách
+                    <ArrowUpRight size={16} />
+                  </span>
                 </div>
-            </div>
-
-            {/* Section Luyện Nghe */}
-            <div className="quiz-section">
-                <h3 className="section-title">Luyện Nghe (Listening)</h3>
-                <div className="quiz-grid">
-                    {listeningParts.map((item) => (
-                        <div 
-                            key={item.id} 
-                            className="quiz-card"
-                            onClick={() => handleSelectPart(item.id)}
-                        >
-                            <div className="card-content">
-                                <h4 className="part-title">Luyện {item.title}</h4>
-                                <div className="action-btn" style={{ backgroundColor: item.color }}>
-                                    <span className="icon">{item.icon}</span>
-                                    <span className="text">{item.label}</span>
-                                </div>
-                            </div>
-                        </div>
-                    ))}
-                </div>
-            </div>
-
-            {/* Section Luyện Đọc */}
-            <div className="quiz-section">
-                <h3 className="section-title">Luyện Đọc (Reading)</h3>
-                <div className="quiz-grid">
-                    {readingParts.map((item) => (
-                        <div 
-                            key={item.id} 
-                            className="quiz-card"
-                            onClick={() => handleSelectPart(item.id)}
-                        >
-                            <div className="card-content">
-                                <h4 className="part-title">Luyện {item.title}</h4>
-                                <div className="action-btn" style={{ backgroundColor: item.color }}>
-                                    <span className="icon">{item.icon}</span>
-                                    <span className="text">{item.label}</span>
-                                </div>
-                            </div>
-                        </div>
-                    ))}
-                </div>
-            </div>
-        </div>
-    );
-};
-
-export default ManageQuiz;
+              </button>
+            ))}
+          </div>
+        </section>
+      ))}
+    </section>
+  );
+}

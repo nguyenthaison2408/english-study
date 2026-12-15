@@ -14,7 +14,7 @@ export default function VocabModal({ word, onClose }) {
     >
       <Modal.Header closeButton>
         <div>
-          <span className="ths-eyebrow">WORD EXPLORER</span>
+          <span className="ths-eyebrow">Chi tiết từ vựng</span>
           <h2 id="word-detail-heading">{word.word}</h2>
         </div>
         <SpeechButton text={word.word} />

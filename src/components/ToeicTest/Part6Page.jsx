@@ -1,7 +1,7 @@
-import React from 'react';
-import { FaArrowLeft, FaClock, FaListUl, FaCrown } from 'react-icons/fa'; 
-import { Link, useNavigate } from 'react-router-dom';
-import './Part6Page.scss'; // Link tới file SCSS của Part 6
+import React from "react";
+import { FaArrowLeft, FaClock, FaListUl, FaCrown } from "../UI/Icons";
+import { Link, useNavigate } from "react-router-dom";
+import "./Part6Page.scss"; // Link tới file SCSS của Part 6
 
 const Part6Page = () => {
   const navigate = useNavigate();
@@ -12,10 +12,10 @@ const Part6Page = () => {
     return {
       id: id,
       // Đổi tên thành Text Completion
-      name: `Text Completion ${String(id).padStart(2, '0')}`,
-      isPro: id >= 4, 
+      name: `Text Completion ${String(id).padStart(2, "0")}`,
+      isPro: id >= 4,
       format: "2025 Format",
-      status: "Chưa làm"
+      status: "Chưa làm",
     };
   });
 
@@ -39,16 +39,18 @@ const Part6Page = () => {
       <div className="part6-container">
         <div className="part6-grid">
           {lessons.map((lesson) => (
-            <div 
-                key={lesson.id} 
-                className="lesson-card"
-                onClick={() => handleLessonClick(lesson.id)}
-                style={{ cursor: 'pointer' }}
+            <div
+              key={lesson.id}
+              className="lesson-card"
+              onClick={() => handleLessonClick(lesson.id)}
+              style={{ cursor: "pointer" }}
             >
               <div className="card-top">
                 <h3 className="lesson-name">
                   {lesson.name}
-                  {lesson.isPro && <FaCrown className="icon-crown" title="Premium" />}
+                  {lesson.isPro && (
+                    <FaCrown className="icon-crown" title="Premium" />
+                  )}
                 </h3>
                 <FaClock className="icon-history" />
               </div>

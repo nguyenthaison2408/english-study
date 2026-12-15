@@ -1,7 +1,7 @@
-import React from 'react';
-import { FaArrowLeft, FaClock, FaListUl, FaCrown } from 'react-icons/fa'; 
-import { Link, useNavigate } from 'react-router-dom'; // Thêm useNavigate
-import './Part2Page.scss';
+import React from "react";
+import { FaArrowLeft, FaClock, FaListUl, FaCrown } from "../UI/Icons";
+import { Link, useNavigate } from "react-router-dom"; // Thêm useNavigate
+import "./Part2Page.scss";
 
 const Part2Page = () => {
   const navigate = useNavigate(); // Hook chuyển trang
@@ -10,10 +10,10 @@ const Part2Page = () => {
     const id = i + 1;
     return {
       id: id,
-      name: `Question & Response ${String(id).padStart(2, '0')}`,
-      isPro: id >= 4, 
+      name: `Question & Response ${String(id).padStart(2, "0")}`,
+      isPro: id >= 4,
       format: "2025 Format",
-      status: "Chưa làm"
+      status: "Chưa làm",
     };
   });
 
@@ -38,20 +38,22 @@ const Part2Page = () => {
       <div className="part2-container">
         <div className="part2-grid">
           {lessons.map((lesson) => (
-            <div 
-                key={lesson.id} 
-                className="lesson-card"
-                onClick={() => handleLessonClick(lesson.id)} // Sự kiện Click
-                style={{ cursor: 'pointer' }}
+            <div
+              key={lesson.id}
+              className="lesson-card"
+              onClick={() => handleLessonClick(lesson.id)} // Sự kiện Click
+              style={{ cursor: "pointer" }}
             >
               <div className="card-top">
                 <h3 className="lesson-name">
                   {lesson.name}
-                  {lesson.isPro && <FaCrown className="icon-crown" title="Premium" />}
+                  {lesson.isPro && (
+                    <FaCrown className="icon-crown" title="Premium" />
+                  )}
                 </h3>
                 <FaClock className="icon-history" />
               </div>
-              
+
               <div className="card-bottom">
                 <span className="tag-format">{lesson.format}</span>
                 <div className="status">

@@ -55,7 +55,7 @@ const Forum = () => {
   const [friendRequests, setFriendRequests] = useState([]);
   const [requestsLoading, setRequestsLoading] = useState(false);
 
-  // --- STATE MỚI: QUẢN LÝ VIỆC MỞ RỘNG DANH SÁCH THÀNH VIÊN ---
+  // --- STATE MỚI: QUẢN LÝ VIỆC MỞ RỘNG DANH SÁCH Thành viên ---
   const [isMembersExpanded, setIsMembersExpanded] = useState(false);
 
   // Hiệu ứng scroll cho header
@@ -65,7 +65,7 @@ const Forum = () => {
     return () => window.removeEventListener("scroll", handleScroll);
   }, []);
 
-  // 🔥 LOAD LỜI MỜI KẾT BẠN TỪ API
+  //  LOAD LỜI MỜI KẾT BẠN TỪ API
   const loadPendingRequests = useCallback(async () => {
     if (!isAuthenticated) return;
 
@@ -106,13 +106,13 @@ const Forum = () => {
     }
   }, [getFriend]);
 
-  // 🔥 LẮNG NGHE SOCKET EVENTS CHO FRIEND REQUESTS
+  //  LẮNG NGHE SOCKET EVENTS CHO FRIEND REQUESTS
   useEffect(() => {
     if (!socket || !connected || !isAuthenticated || !user?.userId) return;
 
     // Khi nhận được lời mời kết bạn mới
     const handleFriendRequestReceived = (data) => {
-      console.log("🔔 Nhận được lời mời kết bạn:", data);
+      console.log(" Nhận được lời mời kết bạn:", data);
 
       // Thêm vào danh sách requests
       setFriendRequests((prev) => [data, ...prev]);
@@ -123,7 +123,7 @@ const Forum = () => {
 
     // Khi lời mời được chấp nhận
     const handleFriendRequestAccepted = (data) => {
-      console.log("✅ Lời mời kết bạn được chấp nhận:", data);
+      console.log(" Lời mời kết bạn được chấp nhận:", data);
       toast.success(`${data.name} đã chấp nhận lời mời kết bạn của bạn!`);
 
       // Reload danh sách bạn bè
@@ -132,13 +132,13 @@ const Forum = () => {
 
     // Khi lời mời bị từ chối
     const handleFriendRequestRejected = (data) => {
-      console.log("❌ Lời mời kết bạn bị từ chối:", data);
+      console.log(" Lời mời kết bạn bị từ chối:", data);
       // Có thể hiển thị thông báo nếu cần
     };
 
     // Khi lời mời bị hủy
     const handleFriendRequestCancelled = (data) => {
-      console.log("🚫 Lời mời kết bạn bị hủy:", data);
+      console.log(" Lời mời kết bạn bị hủy:", data);
 
       // Xóa khỏi danh sách requests
       setFriendRequests((prev) =>
@@ -148,7 +148,7 @@ const Forum = () => {
 
     // Khi bị xóa khỏi danh sách bạn bè
     const handleFriendRemoved = (data) => {
-      console.log("💔 Bị xóa khỏi danh sách bạn bè:", data);
+      console.log(" Bị xóa khỏi danh sách bạn bè:", data);
       toast.warning("Bạn đã bị xóa khỏi danh sách bạn bè");
 
       // Reload danh sách bạn bè

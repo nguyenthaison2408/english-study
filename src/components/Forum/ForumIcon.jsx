@@ -23,6 +23,7 @@ import {
   ChevronUp,
   ChevronsRight,
   ArrowRight,
+  ArrowLeft,
   Mail,
   CalendarDays,
   Trophy,
@@ -68,6 +69,10 @@ const icons = {
   "angle-up": ChevronUp,
   "angles-right": ChevronsRight,
   "arrow-right": ArrowRight,
+  "arrow-left": ArrowLeft,
+  plus: PlusCircle,
+  pencil: Pencil,
+  "folder-open": FileText,
   envelope: Mail,
   calendar: CalendarDays,
   trophy: Trophy,
@@ -89,7 +94,7 @@ export default function ForumIcon({ className = "", ...props }) {
   return (
     <Icon
       size={16}
-      strokeWidth={1.8}
+      strokeWidth={1.5}
       className={"forum-icon " + className}
       aria-hidden="true"
       {...props}

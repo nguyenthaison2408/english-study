@@ -115,7 +115,7 @@ export default function PaymentDialog({ initialQuizId, onClose }) {
     >
       <Modal.Header closeButton={!busy}>
         <div>
-          <p className="ths-eyebrow">THS ENGLISH · MỞ KHÓA BÀI LUYỆN</p>
+          <p className="ths-eyebrow">THS English / Thanh toán</p>
           <h2 id="checkout-title">
             <QrCode size={24} /> Thanh toán QR
           </h2>
@@ -197,9 +197,7 @@ export default function PaymentDialog({ initialQuizId, onClose }) {
                     MÔ PHỎNG · KHÔNG CHUYỂN TIỀN
                   </div>
                 ) : (
-                  <div className="checkout-mode real">
-                    VNPAY · CỔNG THANH TOÁN
-                  </div>
+                  <div className="checkout-mode real">VNPay / Thanh toán</div>
                 )}
                 {qr ? (
                   <>

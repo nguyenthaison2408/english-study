@@ -67,7 +67,7 @@ export default function PostComposer({
     <section className="post-form-container revision-composer">
       <header>
         <div>
-          <span>CHIA SẺ ĐỂ CÙNG TIẾN BỘ</span>
+          <span>Chia sẻ trong cộng đồng</span>
           <h2>
             {mode === "edit"
               ? "Chỉnh sửa bài viết"

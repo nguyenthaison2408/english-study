@@ -1,3 +1,4 @@
+import { Eye, EyeOff } from "lucide-react";
 import React, { useEffect, useState } from "react";
 import { Modal } from "react-bootstrap";
 import Avatar from "../UI/Avatar";
@@ -184,9 +185,11 @@ const UpdateProfileModal = ({ isOpen, onClose, currentUser, onUpdate }) => {
                 aria-label={
                   showPassword ? "Ẩn mật khẩu mới" : "Hiện mật khẩu mới"
                 }
+                aria-label={showPassword ? "Ẩn mật khẩu" : "Hiện mật khẩu"}
+                aria-pressed={showPassword}
                 onClick={() => setShowPassword(!showPassword)}
               >
-                👁
+                {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
               </button>
             </div>
             {errors.password && (

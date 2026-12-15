@@ -1,7 +1,7 @@
-import React from 'react';
-import { FaArrowLeft, FaClock, FaListUl, FaCrown } from 'react-icons/fa'; 
-import { Link, useNavigate } from 'react-router-dom'; // 1. Import useNavigate
-import './Part4Page.scss'; 
+import React from "react";
+import { FaArrowLeft, FaClock, FaListUl, FaCrown } from "../UI/Icons";
+import { Link, useNavigate } from "react-router-dom"; // 1. Import useNavigate
+import "./Part4Page.scss";
 
 const Part4Page = () => {
   const navigate = useNavigate(); // 2. Khai báo hook chuyển trang
@@ -12,11 +12,11 @@ const Part4Page = () => {
     return {
       id: id,
       // Tên bài: "Short Talks 01", "Short Talks 02"...
-      name: `Short Talks ${String(id).padStart(2, '0')}`,
+      name: `Short Talks ${String(id).padStart(2, "0")}`,
       // Các bài từ 4 trở đi là bài Premium
-      isPro: id >= 4, 
+      isPro: id >= 4,
       format: "2025 Format",
-      status: "Chưa làm"
+      status: "Chưa làm",
     };
   });
 
@@ -42,21 +42,23 @@ const Part4Page = () => {
       <div className="part4-container">
         <div className="part4-grid">
           {lessons.map((lesson) => (
-            <div 
-                key={lesson.id} 
-                className="lesson-card"
-                // 4. Thêm sự kiện click
-                onClick={() => handleLessonClick(lesson.id)}
-                style={{ cursor: 'pointer' }}
+            <div
+              key={lesson.id}
+              className="lesson-card"
+              // 4. Thêm sự kiện click
+              onClick={() => handleLessonClick(lesson.id)}
+              style={{ cursor: "pointer" }}
             >
               <div className="card-top">
                 <h3 className="lesson-name">
                   {lesson.name}
-                  {lesson.isPro && <FaCrown className="icon-crown" title="Premium" />}
+                  {lesson.isPro && (
+                    <FaCrown className="icon-crown" title="Premium" />
+                  )}
                 </h3>
                 <FaClock className="icon-history" />
               </div>
-              
+
               <div className="card-bottom">
                 <span className="tag-format">{lesson.format}</span>
                 <div className="status">

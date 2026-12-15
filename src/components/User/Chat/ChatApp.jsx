@@ -3,7 +3,7 @@ import React, { useEffect, useState, useCallback, useRef } from "react";
 import { useNavigate, useLocation } from "react-router-dom";
 import ChatList from "./ChatList";
 import ChatWindow from "./ChatWindow";
-import { FaArrowLeft } from "react-icons/fa";
+import { FaArrowLeft } from "../../UI/Icons";
 import "./ChatApp.scss";
 
 import { useAuth } from "../../../hooks/useAuth";

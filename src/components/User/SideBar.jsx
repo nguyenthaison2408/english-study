@@ -9,7 +9,7 @@ import {
   Users,
   UserRound,
   ClipboardList,
-  Sparkles,
+  MessageSquareText as Sparkles,
   Menu,
   ArrowUpRight,
 } from "lucide-react";
@@ -43,7 +43,7 @@ export default function SideBar() {
       </nav>
       <div className="learner-sidebar__tip">
         <Sparkles size={22} />
-        <strong>Tiến bộ từng chút một.</strong>
+        <strong>Luyện TOEIC theo Part</strong>
         <p>Một bài luyện hôm nay là một bước tiến cho ngày mai.</p>
         <Link to="/exams">
           Chọn bài luyện <ArrowUpRight size={14} />

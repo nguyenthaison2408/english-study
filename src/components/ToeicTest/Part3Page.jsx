@@ -1,7 +1,7 @@
-import React from 'react';
-import { FaArrowLeft, FaClock, FaListUl, FaCrown } from 'react-icons/fa'; 
-import { Link, useNavigate } from 'react-router-dom'; // 1. Import useNavigate
-import './Part3Page.scss'; 
+import React from "react";
+import { FaArrowLeft, FaClock, FaListUl, FaCrown } from "../UI/Icons";
+import { Link, useNavigate } from "react-router-dom"; // 1. Import useNavigate
+import "./Part3Page.scss";
 
 const Part3Page = () => {
   const navigate = useNavigate(); // 2. Khai báo hook
@@ -11,10 +11,10 @@ const Part3Page = () => {
     const id = i + 1;
     return {
       id: id,
-      name: `Short Conversations ${String(id).padStart(2, '0')}`, // Tên chuẩn Lingoland
-      isPro: id >= 4, 
+      name: `Short Conversations ${String(id).padStart(2, "0")}`, // Tên chuẩn Lingoland
+      isPro: id >= 4,
       format: "2025 Format",
-      status: "Chưa làm"
+      status: "Chưa làm",
     };
   });
 
@@ -39,21 +39,23 @@ const Part3Page = () => {
       <div className="part3-container">
         <div className="part3-grid">
           {lessons.map((lesson) => (
-            <div 
-                key={lesson.id} 
-                className="lesson-card"
-                // 4. Thêm sự kiện onClick vào đây
-                onClick={() => handleLessonClick(lesson.id)}
-                style={{ cursor: 'pointer' }} // Thêm con trỏ chuột
+            <div
+              key={lesson.id}
+              className="lesson-card"
+              // 4. Thêm sự kiện onClick vào đây
+              onClick={() => handleLessonClick(lesson.id)}
+              style={{ cursor: "pointer" }} // Thêm con trỏ chuột
             >
               <div className="card-top">
                 <h3 className="lesson-name">
                   {lesson.name}
-                  {lesson.isPro && <FaCrown className="icon-crown" title="Premium" />}
+                  {lesson.isPro && (
+                    <FaCrown className="icon-crown" title="Premium" />
+                  )}
                 </h3>
                 <FaClock className="icon-history" />
               </div>
-              
+
               <div className="card-bottom">
                 <span className="tag-format">{lesson.format}</span>
                 <div className="status">

@@ -7,7 +7,7 @@ import {
   ArrowRight,
   Headphones,
   BookOpen,
-  Sparkles,
+  MessageSquareText as Sparkles,
   Check,
   CheckCircle2,
 } from "lucide-react";
@@ -182,7 +182,7 @@ export default function Home() {
         <div className="ths-resume">
           <div>
             <span className="ths-eyebrow">Tiếp tục luyện TOEIC</span>
-            <h2>{user?.name || "Bạn"} ơi, cùng học tiếp nhé.</h2>
+            <h2>Bài luyện tiếp theo của {user?.name || "bạn"}</h2>
           </div>
           <Link className="ths-button ths-button--light" to="/homepage">
             Góc học tập của tôi <ArrowUpRight size={17} />

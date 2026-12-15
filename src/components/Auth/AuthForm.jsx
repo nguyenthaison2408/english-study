@@ -83,7 +83,7 @@ export default function AuthForm({ registering = false }) {
         </ul>
         <div className="ths-auth__decoration" aria-hidden="true">
           <span>TOEIC.</span>
-          <span>Listening & Reading ↗</span>
+          <span>Listening & Reading </span>
         </div>
       </aside>
       <div className="ths-auth__form">
