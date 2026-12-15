@@ -275,3 +275,30 @@ body {
   box-shadow: none;
   border: 1px solid var(--learn-line);
 }
+
+// These legacy selectors are deliberately scoped to the vocabulary website section.
+#root .vocab2-page .section-title h2 {
+  background: none;
+  -webkit-text-fill-color: currentColor;
+  color: var(--learn-ink);
+  font-weight: 550;
+}
+#root .vocab2-page .common-card .card-title {
+  color: var(--learn-ink);
+  font-weight: 550;
+  text-shadow: none;
+}
+#root .vocab2-page .common-card .card-icon { color: var(--learn-brand); }
+#root .vocab2-page .lesson-item .icon-circle {
+  width: 72px;
+  height: 72px;
+  border: 1px solid #dce6cf;
+  background: #eff4e7;
+  box-shadow: none;
+  margin-bottom: 20px;
+}
+#root .vocab2-page .lesson-item .emoji-icon { font-size: 30px; }
+#root .vocab2-page .lesson-item:hover .icon-circle { transform: none; box-shadow: none; }
+#root .vocab2-page .lessons-grid { gap: 20px; }
+#root .vocab2-page .vocab-detail-container .back-link { color: var(--learn-brand); }
+.exam-workspace.exam-workspace .option-item.selected .option-text { color: var(--learn-brand-dark); }

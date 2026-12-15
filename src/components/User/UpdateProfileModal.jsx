@@ -35,8 +35,8 @@ const UpdateProfileModal = ({ isOpen, onClose, currentUser, onUpdate }) => {
 
   const isValidUrl = (url) => {
     try {
-      new URL(url);
-      return true;
+      const parsed = new URL(url, window.location.origin);
+      return ["https:", "http:"].includes(parsed.protocol);
     } catch {
       return false;
     }
