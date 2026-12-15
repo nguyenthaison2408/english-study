@@ -18,7 +18,7 @@ Vercel CLI hỗ trợ `vercel deploy --temporary` không cần tài khoản. Lin
 
 ## Bản online hiện tại
 
-- Frontend: https://ths-english-doan4.vercel.app
+- Frontend: https://ths-english-vn.vercel.app
 - Backend: https://ths-english-api.onrender.com
 - Health: https://ths-english-api.onrender.com/healthz
 
@@ -27,3 +27,5 @@ Production dùng hai URL công khai trong `.env.production` và Environment củ
 Backend chạy gói Render Free; yêu cầu đầu tiên sau khi ngủ có thể mất khoảng 50 giây hoặc hơn. Frontend chờ tối đa 70 giây cho API thông thường, 90 giây cho AI để tránh báo lỗi quá sớm khi backend đang khởi động.
 
 Bộ đề minh họa được nạp vào database riêng `doan4_demo_render`. Đã kiểm thử đăng ký, đăng nhập, lưu/nộp bài, quyền xem kết quả, kết bạn, chat Socket.IO/lịch sử chat và Gemini qua các endpoint online.
+
+Địa chỉ chính hiện tại: https://ths-english-vn.vercel.app. Domain đã thêm vào project Vercel để theo production; link cũ vẫn được giữ. Render FRONTEND_URL dùng địa chỉ mới, CORS_ORIGINS cho phép chính xác cả địa chỉ mới và cũ. Ví nạp/mua trong bản demo là mô phỏng, không chuyển tiền thật.
