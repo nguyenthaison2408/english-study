@@ -1,3 +1,4 @@
+import Brand from '../UI/Brand';
 import React, { useEffect, useState } from 'react';
 import { ArrowLeft, ArrowUpRight, BookOpen, CheckCircle, Clock, Headphones, History, Loader, Lock, Search } from 'lucide-react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
@@ -76,8 +77,8 @@ const ExamPage = () => {
 
   return <div className="exam-library">
     <aside className="library-sidebar">
-      <Link className="library-brand" to="/"><span>THS</span> English</Link>
-      <Link className="library-home" to={isAuthenticated ? '/userprofile' : '/'}><ArrowLeft size={16}/> {isAuthenticated ? 'Góc học tập của bạn' : 'Về trang chủ'}</Link>
+      <Brand/>
+      <Link className="library-home" to={isAuthenticated ? '/homepage' : '/'}><ArrowLeft size={16}/> {isAuthenticated ? 'Góc học tập của bạn' : 'Về trang chủ'}</Link>
       <p className="sidebar-eyebrow">LUYỆN THI TOEIC</p>
       <nav aria-label="Lọc phần thi">
         <button className={`library-part ${selectedPart === null ? 'active' : ''}`} aria-pressed={selectedPart === null} onClick={() => {setSelectedPart(null);setActiveTab('exams');}}><BookOpen size={18}/><span>Tất cả đề thi</span><small>{exams.length}</small></button>

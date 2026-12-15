@@ -1,61 +1,81 @@
-// src/components/User/SideBar.js
-import React from "react";
-import "./SideBar.scss";
-import { Home, MessageCircle, BookOpen, Globe, User } from "lucide-react";
-import { useNavigate, useLocation } from "react-router-dom";
+import { useState } from "react";
+import { NavLink, Link } from "react-router-dom";
+import { Offcanvas } from "react-bootstrap";
+import {
+  LayoutDashboard,
+  MessageCircle,
+  BookOpen,
+  Users,
+  UserRound,
+  ClipboardList,
+  Sparkles,
+  Menu,
+  ArrowUpRight,
+} from "lucide-react";
 import { useAuth } from "../../hooks/useAuth";
-
-const SideBar = () => {
-  const navigate = useNavigate();
-  const location = useLocation();
-
+import Brand from "../UI/Brand";
+import Avatar from "../UI/Avatar";
+import "./SideBar.scss";
+const items = [
+  ["/homepage", "Tổng quan", LayoutDashboard],
+  ["/exams", "Luyện thi TOEIC", ClipboardList],
+  ["/vocab2", "Từ vựng của tôi", BookOpen],
+  ["/chatpage", "Trợ lý AI", Sparkles],
+  ["/chatapp", "Trò chuyện", MessageCircle],
+  ["/forum", "Cộng đồng", Users],
+  ["/userprofile", "Tài khoản", UserRound],
+];
+export default function SideBar() {
   const { user } = useAuth();
-
-   const displayName = user?.name || "User";
-   const avatarUrl = user?.avatar || "https://hinhnenpowerpoint.app/wp-content/uploads/2025/07/avatar-con-gian-cute.jpg";
-
-  const menuItems = [
-    { icon: <MessageCircle size={18} />, text: "Trợ lý AI", path: "/chatpage" },
-    { icon: <Home size={18} />, text: "Trang chủ", path: "/homepage" },
-    { icon: <MessageCircle size={18} />, text: "Trò chuyện", path: "/chatapp" }, // Đổi thành chatapp
-    { icon: <BookOpen size={18} />, text: "Từ vựng", path: "/vocab2" },
-    { icon: <Globe size={18} />, text: "Thế giới thực", path: "/forum" },
-    { icon: <User size={18} />, text: "Tài khoản", path: "/userprofile" },
-     { icon: <User size={18} />, text: "Bài thi", path: "/exams" },
-    { icon: <User size={18} />, text: "Home", path: "/" },
-  ];
-
-  return (
-    <aside className="sidebar">
-      <div className="user-info">
-        <img
-          src={avatarUrl}
-          alt="avatar"
-          className="avatar"
-        />
-        <p className="greeting">Xin chào</p>
-        <h3 className="username">{displayName}</h3>
-        <span className="upgrade">👑 Nâng cấp</span>
-      </div>
-
-      <nav className="menu">
-        {menuItems.map((item, i) => {
-          const isActive = location.pathname === item.path;
-          return (
-            <button
-              key={i}
-              className={`menu-btn ${isActive ? "active" : ""}`}
-              onClick={() => navigate(item.path)}
-            >
-              {item.icon}
-              <span>{item.text}</span>
-            </button>
-          );
-        })}
+  const [open, setOpen] = useState(false);
+  const content = (
+    <>
+      <Brand />
+      <p className="learner-sidebar__eyebrow">KHÔNG GIAN CỦA BẠN</p>
+      <nav aria-label="Điều hướng học tập">
+        {items.map(([to, label, Icon]) => (
+          <NavLink key={to} to={to} onClick={() => setOpen(false)}>
+            <Icon size={18} />
+            <span>{label}</span>
+          </NavLink>
+        ))}
       </nav>
-
-    </aside>
+      <div className="learner-sidebar__tip">
+        <Sparkles size={22} />
+        <strong>Tiến bộ từng chút một.</strong>
+        <p>Một bài luyện hôm nay là một bước tiến cho ngày mai.</p>
+        <Link to="/exams">
+          Chọn bài luyện <ArrowUpRight size={14} />
+        </Link>
+      </div>
+      <Link className="learner-sidebar__user" to="/userprofile">
+        <Avatar user={user} />
+        <span>
+          <strong>{user?.name || "Học viên"}</strong>
+          <small>Hồ sơ học tập</small>
+        </span>
+      </Link>
+    </>
   );
-};
-
-export default SideBar;
+  return (
+    <>
+      <aside className="learner-sidebar">{content}</aside>
+      <div className="learner-mobile-bar">
+        <Brand />
+        <button onClick={() => setOpen(true)} aria-label="Mở menu học tập">
+          <Menu size={22} />
+        </button>
+      </div>
+      <Offcanvas
+        className="learner-drawer"
+        show={open}
+        onHide={() => setOpen(false)}
+      >
+        <Offcanvas.Header closeButton>
+          <Offcanvas.Title>Menu học tập</Offcanvas.Title>
+        </Offcanvas.Header>
+        <Offcanvas.Body>{content}</Offcanvas.Body>
+      </Offcanvas>
+    </>
+  );
+}

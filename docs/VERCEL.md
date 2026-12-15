@@ -14,3 +14,16 @@ Cập nhật backend `FRONTEND_URL` và `CORS_ORIGINS` bằng URL Vercel thực 
 Nếu chưa cấu hình backend online, trang giao diện tĩnh vẫn hiển thị, còn đăng nhập, bài thi, chat và gửi góp ý chưa hoạt động trên Internet. Đây chưa phải bản demo đầy đủ chức năng.
 
 Vercel CLI hỗ trợ `vercel deploy --temporary` không cần tài khoản. Link tạm có hạn dùng do Vercel thông báo lúc triển khai. Claim URL là liên kết quản lý riêng: chủ dự án mở và đăng nhập để nhận dự án, giữ bản deploy. Không đăng claim URL lên Git hoặc chia sẻ cho người xem website. Xem [tài liệu chính thức](https://vercel.com/docs/deployments/deploy-without-logging-in).
+
+
+## Bản online hiện tại
+
+- Frontend: https://ths-english-doan4.vercel.app
+- Backend: https://ths-english-api.onrender.com
+- Health: https://ths-english-api.onrender.com/healthz
+
+Production dùng hai URL công khai trong `.env.production` và Environment của Vercel. `.env` dành cho phát triển local vẫn có thể trỏ localhost. Không đưa khóa Gemini/JWT/MongoDB vào frontend.
+
+Backend chạy gói Render Free; yêu cầu đầu tiên sau khi ngủ có thể mất khoảng 50 giây hoặc hơn. Frontend chờ tối đa 70 giây cho API thông thường, 90 giây cho AI để tránh báo lỗi quá sớm khi backend đang khởi động.
+
+Bộ đề minh họa được nạp vào database riêng `doan4_demo_render`. Đã kiểm thử đăng ký, đăng nhập, lưu/nộp bài, quyền xem kết quả, kết bạn, chat Socket.IO/lịch sử chat và Gemini qua các endpoint online.

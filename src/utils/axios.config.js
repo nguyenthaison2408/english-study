@@ -3,7 +3,8 @@ import axios from 'axios';
 
 const axiosInstance = axios.create({
   baseURL: process.env.REACT_APP_API_URL || 'http://localhost:5000/api',
-  timeout: 10000,
+  // Allow a free Render instance to wake up before treating the request as failed.
+  timeout: 70000,
   headers: {
     'Content-Type': 'application/json',
   },

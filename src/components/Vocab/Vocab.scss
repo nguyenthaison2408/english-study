@@ -1,5 +1,6 @@
+.vocab-page-custom {
 /* === BẢNG MÀU === */
-:root {
+& {
   --primary-color: #ff7e5f;
   --secondary-color: #feb47b;
   --text-main: #5d4037;
@@ -230,4 +231,5 @@
 .page-info {
   font-weight: 700;
   color: var(--primary-color);
+}
 }

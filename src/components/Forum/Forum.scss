@@ -3,13 +3,13 @@
    ============================================ */
 
 // ---------- 1. VARIABLES & PALETTE ----------
-$primary: #6366f1;       
-$primary-dark: #4f46e5;
-$primary-soft: #EEF2FF;  
-$secondary: #ec4899;     
-$accent: #8b5cf6;        
+$primary: #295c46;       
+$primary-dark: #1a3e2f;
+$primary-soft: #edf4e9;  
+$secondary: #76904f;     
+$accent: #7d9360;        
 
-$bg-body: #F3F4F6;       
+$bg-body: #f7f8f3;       
 $bg-white: #FFFFFF;
 $bg-hover: #F9FAFB;
 
@@ -17,7 +17,7 @@ $text-main: #1F2937;
 $text-sec: #6B7280;      
 $text-light: #9CA3AF;    
 
-$border-color: #E5E7EB;  
+$border-color: #e1e6dc;  
 $radius-btn: 12px;       
 
 $shadow-sm: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
@@ -510,7 +510,7 @@ $anim-speed: 0.25s cubic-bezier(0.4, 0, 0.2, 1);
         background: #fff;
         border-radius: 12px;
         box-shadow: 0 10px 30px rgba(0,0,0,0.15);
-        border: 1px solid #E5E7EB;
+        border: 1px solid #e1e6dc;
         z-index: 1000;
         overflow: hidden;
         animation: fadeInDown 0.25s ease-out;
@@ -518,7 +518,7 @@ $anim-speed: 0.25s cubic-bezier(0.4, 0, 0.2, 1);
     
         .notify-header {
             padding: 12px 16px;
-            border-bottom: 1px solid #F3F4F6;
+            border-bottom: 1px solid #f7f8f3;
             display: flex;
             align-items: center;
             justify-content: space-between;
@@ -531,7 +531,7 @@ $anim-speed: 0.25s cubic-bezier(0.4, 0, 0.2, 1);
             max-height: 350px;
             overflow-y: auto;
             &::-webkit-scrollbar { width: 4px; }
-            &::-webkit-scrollbar-thumb { background: #E5E7EB; border-radius: 4px; }
+            &::-webkit-scrollbar-thumb { background: #e1e6dc; border-radius: 4px; }
         }
     
         .empty-notify {
@@ -545,7 +545,7 @@ $anim-speed: 0.25s cubic-bezier(0.4, 0, 0.2, 1);
             &:hover { background: #F9FAFB; }
             .req-avatar { 
                 flex-shrink: 0;
-                img { width: 48px; height: 48px; border-radius: 50%; object-fit: cover; border: 1px solid #E5E7EB; } 
+                img { width: 48px; height: 48px; border-radius: 50%; object-fit: cover; border: 1px solid #e1e6dc; } 
             }
             .req-info {
                 flex: 1; display: flex; flex-direction: column; gap: 4px;
@@ -556,7 +556,7 @@ $anim-speed: 0.25s cubic-bezier(0.4, 0, 0.2, 1);
                     button {
                         padding: 6px 12px; border-radius: 6px; font-size: 0.8rem; font-weight: 600; border: none; cursor: pointer; transition: all 0.2s;
                         &.btn-confirm { background: $primary; color: white; &:hover { background: $primary-dark; } }
-                        &.btn-delete { background: #E5E7EB; color: #374151; &:hover { background: #D1D5DB; } }
+                        &.btn-delete { background: #e1e6dc; color: #374151; &:hover { background: #D1D5DB; } }
                     }
                 }
             }

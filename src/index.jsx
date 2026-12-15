@@ -1,5 +1,6 @@
+import ScrollToTop from './core/ScrollToTop';
 import React from 'react';
-import './styles/learning-system.scss';
+
 import ReactDOM from 'react-dom/client';
 import App from './App';
 import { Provider } from 'react-redux';
@@ -76,12 +77,15 @@ import { PaymentProvider } from './contexts/PaymentContext';
 import PaymentCallback from './components/payment/PaymentCallback';
 import PaymentFailed from './components/payment/PaymentFailed';
 import ManagePay from './components/Admin/adminPay/ManagePay';
-import './components/Header/HeaderTheme.scss';
-import './components/Home/HomeTheme.scss';
+
+
 import './components/User/ExamWorkspace.scss';
 import './components/User/ResultTheme.scss';
 
 // SỬA LẠI INDEX.JS NHƯ SAU:
+
+import './styles/learning-system.scss';
+import './styles/redesign.scss';
 
 const root = ReactDOM.createRoot(document.getElementById('root'));
 
@@ -94,7 +98,7 @@ root.render(
             <SocketProvider>
               <PaymentProvider>
             <React.StrictMode>
-              <BrowserRouter>
+              <BrowserRouter><ScrollToTop/>
                 <Routes>
 
                   {/* APP LAYOUT */}
@@ -204,3 +208,4 @@ root.render(
     </AuthProvider>
   </Provider>
 );
+

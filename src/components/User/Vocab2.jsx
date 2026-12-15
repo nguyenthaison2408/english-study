@@ -1,98 +1,10 @@
-import React, { useState } from "react";
-import SideBar from "./SideBar";
-import VocabDetail from "./VocabDetail";
-import "./Vocab2.scss";
-
-// Dữ liệu các bộ từ vựng (Trang chủ)
-const commonVocab = [
-  { 
-    id: 1,
-    title: "Tiếng Anh Cơ Bản", // Giả sử bộ này chứa các bài trong ảnh của bạn
-    progress: "0/...", 
-    gradient: "gradient-blue",
-    icon: "🎓",
-    isPlus: false
-  },
-  { 
-    id: 2,
-    title: "Tiếng Anh Toeic", 
-    progress: "0/..", 
-    gradient: "gradient-purple",
-    icon: "💼",
-    isPlus: false
-  },
-  { 
-    id: 3,
-    title: "IELTS Cơ bản", 
-    progress: "0/1995", 
-    gradient: "gradient-orange",
-    icon: "🏆",
-    isPlus: true
-  },
-  { 
-    id: 4,
-    title: "500 Danh từ", 
-    progress: "0/500", 
-    gradient: "gradient-green",
-    icon: "📝",
-    isPlus: false
-  },
-];
-
-export default function Vocab2() {
-  const [selectedTopic, setSelectedTopic] = useState(null);
-
-  return (
-    <div className="vocab2-page">
-      <SideBar active="Từ vựng" />
-
-      <main className="main-content">
-        {selectedTopic ? (
-          <VocabDetail 
-            topic={selectedTopic} 
-            onBack={() => setSelectedTopic(null)} 
-          />
-        ) : (
-          <>
-            <div className="common-section">
-              <div className="section-header">
-                <div className="section-title">
-                  <h2>Thư viện từ vựng</h2>
-                  <span className="count">4 thư mục</span>
-                </div>
-                <p className="section-description">Chọn bộ từ vựng để bắt đầu học theo chủ đề</p>
-              </div>
-
-              <div className="common-grid">
-                {commonVocab.map((item, index) => (
-                  <div 
-                    key={index} 
-                    className="common-card"
-                    onClick={() => setSelectedTopic(item)}
-                  >
-                    <div className={`card-gradient ${item.gradient}`}></div>
-                    <div className="pattern-overlay"></div>
-                    
-                    {item.isPlus && (
-                      <div className="plus-badge">PLUS</div>
-                    )}
-
-                    <div className="card-content">
-                      <div className="card-icon">{item.icon}</div>
-                      <div className="card-bottom">
-                        <h4 className="card-title">{item.title}</h4>
-                        <div className="card-progress">
-                          <span className="progress-text">{item.progress}</span>
-                        </div>
-                      </div>
-                    </div>
-                  </div>
-                ))}
-              </div>
-            </div>
-          </>
-        )}
-      </main>
-    </div>
-  );
-}
+import { useState } from 'react';
+import { BookOpen,BriefcaseBusiness,ArrowUpRight } from 'lucide-react';
+import SideBar from './SideBar';
+import VocabDetail from './VocabDetail';
+import vocabData from '../../data/toeic_vocab.json';
+import './Vocab2.scss';
+const basic=['Biển & Đại Dương','Trường Học & Giáo Dục','Động Vật & Tự Nhiên','Quần Áo & Thời Trang','Giao Thông & Đường Phố','Thể Thao & Thi Đấu','Cơ Thể & Sức Khỏe','Gia Đình & Mối Quan Hệ'];
+const business=['Hợp Đồng','Kế Hoạch Kinh Doanh','Các Quy Trình Trong Công Sở','Hội Nghị','Thị Trường','Sự Bảo Hành','Ẩm Thực & Ăn Uống','Công Nghệ Cho Công Sở','Nhà Cửa & Kiến Trúc','Máy Vi Tính','Chủ đề khác'];
+const topics=[{title:'Tiếng Anh Cơ Bản',description:'Từ những điều gần gũi trong cuộc sống hằng ngày.',Icon:BookOpen,groups:basic},{title:'Tiếng Anh Toeic',description:'Vốn từ cho môi trường công sở và bài luyện TOEIC.',Icon:BriefcaseBusiness,groups:business}];
+export default function Vocab2(){const[selected,setSelected]=useState(null);return <div className="vocab2-page"><SideBar/><main className="main-content">{selected?<VocabDetail topic={selected} onBack={()=>setSelected(null)}/>:<section className="common-section"><header className="section-header"><p className="ths-eyebrow">THÊM MỘT TỪ, MỞ MỘT GÓC NHÌN</p><div className="section-title"><h2>Thư viện từ vựng</h2></div><p className="section-description">Khám phá từ mới theo chủ đề và ngữ cảnh.</p></header><div className="common-grid">{topics.map(({Icon,...topic})=><button className="common-card" key={topic.title} onClick={()=>setSelected(topic)}><div className="card-content"><span className="card-icon"><Icon size={32}/></span><div className="card-bottom"><h3 className="card-title">{topic.title}</h3><p>{topic.description}</p><span className="card-progress">{vocabData.filter(w=>topic.groups.includes(w.topic||'Chủ đề khác')).length.toLocaleString('vi-VN')} từ có sẵn <ArrowUpRight size={18}/></span></div></div></button>)}</div><p className="vocab-library-note">Thư viện tra cứu theo chủ đề. Số từ đã học không được theo dõi trong phần này.</p></section>}</main></div>;}

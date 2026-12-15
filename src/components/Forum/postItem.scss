@@ -1,11 +1,11 @@
 // --- Variables (Đồng bộ với Forum.scss) ---
 $primary-color: #4F46E5;
-$primary-light: #EEF2FF;
+$primary-light: #edf4e9;
 $secondary-color: #EC4899; // Dùng cho Like
 $text-main: #1F2937;
 $text-secondary: #6B7280;
 $border-radius: 20px;
-$bg-comment: #F3F4F6;
+$bg-comment: #f7f8f3;
 
 // --- Post Item Styles ---
 .post-item {
@@ -146,7 +146,7 @@ $bg-comment: #F3F4F6;
     padding: 10px 25px;
     font-size: 0.9rem;
     color: $text-secondary;
-    border-bottom: 1px solid #F3F4F6; // Divider tích hợp
+    border-bottom: 1px solid #f7f8f3; // Divider tích hợp
 
     .post-stat-item {
       display: flex;
@@ -263,7 +263,7 @@ $bg-comment: #F3F4F6;
           &.btn-cancel {
             background: transparent;
             color: $text-secondary;
-            &:hover { background: #E5E7EB; }
+            &:hover { background: #e1e6dc; }
           }
 
           &.btn-submit {

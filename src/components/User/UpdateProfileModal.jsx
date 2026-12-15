@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from "react";
-import ReactDOM from "react-dom";
+import { Modal } from "react-bootstrap";
+import Avatar from "../UI/Avatar";
 import { toast } from "react-toastify";
 import "./UpdateProfileModal.scss";
 
@@ -72,7 +73,8 @@ const UpdateProfileModal = ({ isOpen, onClose, currentUser, onUpdate }) => {
     const updateData = {};
     if (formData.name !== currentUser.name) updateData.name = formData.name;
     if (formData.password) updateData.password = formData.password;
-    if (formData.avatar !== currentUser.avatar) updateData.avatar = formData.avatar;
+    if (formData.avatar !== currentUser.avatar)
+      updateData.avatar = formData.avatar;
 
     if (Object.keys(updateData).length === 0) {
       toast.info("Không có thay đổi nào");
@@ -103,13 +105,24 @@ const UpdateProfileModal = ({ isOpen, onClose, currentUser, onUpdate }) => {
 
   if (!isOpen) return null;
 
-  return ReactDOM.createPortal(
-    <div className="upm-overlay" onClick={handleClose}>
+  return (
+    <Modal
+      show={isOpen}
+      onHide={handleClose}
+      centered
+      scrollable
+      className="ths-profile-modal"
+      aria-labelledby="profile-edit-title"
+    >
       <div className="upm-content" onClick={(e) => e.stopPropagation()}>
         {/* HEADER */}
         <div className="upm-header">
-          <h2>Cập nhật thông tin</h2>
-          <button className="upm-close" onClick={handleClose}>
+          <h2 id="profile-edit-title">Cập nhật thông tin</h2>
+          <button
+            className="upm-close"
+            aria-label="Đóng chỉnh sửa hồ sơ"
+            onClick={handleClose}
+          >
             ✕
           </button>
         </div>
@@ -117,34 +130,38 @@ const UpdateProfileModal = ({ isOpen, onClose, currentUser, onUpdate }) => {
         {/* FORM */}
         <form className="upm-form" onSubmit={handleSubmit}>
           <div className="avatar-preview">
-            <img
-              src={formData.avatar || "https://via.placeholder.com/120"}
-              alt="avatar"
-              onError={(e) => (e.target.src = "https://via.placeholder.com/120")}
-            />
+            <Avatar user={formData} size={72} />
           </div>
 
           <div className="form-group">
-            <label>Tên hiển thị *</label>
+            <label htmlFor="profile-name">Tên hiển thị *</label>
             <input
+              id="profile-name"
               name="name"
               value={formData.name}
               onChange={handleChange}
               className={errors.name ? "error" : ""}
             />
-            {errors.name && <span className="error-message">{errors.name}</span>}
+            {errors.name && (
+              <span className="error-message">{errors.name}</span>
+            )}
           </div>
 
           <div className="form-group">
-            <label>URL Avatar</label>
+            <label htmlFor="profile-avatar">URL Avatar</label>
             <input
+              id="profile-avatar"
               name="avatar"
               value={formData.avatar}
               onChange={handleChange}
               className={errors.avatar ? "error" : ""}
             />
-            {errors.avatar && <span className="error-message">{errors.avatar}</span>}
-            <small className="form-hint">Để trống nếu không đổi avatar</small>
+            {errors.avatar && (
+              <span className="error-message">{errors.avatar}</span>
+            )}
+            <small className="form-hint">
+              Đường dẫn ảnh đại diện. Để trống để dùng chữ viết tắt.
+            </small>
           </div>
 
           <div className="form-divider">
@@ -152,27 +169,39 @@ const UpdateProfileModal = ({ isOpen, onClose, currentUser, onUpdate }) => {
           </div>
 
           <div className="form-group">
-            <label>Mật khẩu mới</label>
+            <label htmlFor="profile-password">Mật khẩu mới</label>
             <div className="password-input">
               <input
                 type={showPassword ? "text" : "password"}
+                id="profile-password"
                 name="password"
                 value={formData.password}
                 onChange={handleChange}
                 className={errors.password ? "error" : ""}
               />
-              <button type="button" onClick={() => setShowPassword(!showPassword)}>
+              <button
+                type="button"
+                aria-label={
+                  showPassword ? "Ẩn mật khẩu mới" : "Hiện mật khẩu mới"
+                }
+                onClick={() => setShowPassword(!showPassword)}
+              >
                 👁
               </button>
             </div>
-            {errors.password && <span className="error-message">{errors.password}</span>}
+            {errors.password && (
+              <span className="error-message">{errors.password}</span>
+            )}
           </div>
 
           {formData.password && (
             <div className="form-group">
-              <label>Xác nhận mật khẩu *</label>
+              <label htmlFor="profile-confirmPassword">
+                Xác nhận mật khẩu *
+              </label>
               <input
                 type={showPassword ? "text" : "password"}
+                id="profile-confirmPassword"
                 name="confirmPassword"
                 value={formData.confirmPassword}
                 onChange={handleChange}
@@ -194,8 +223,7 @@ const UpdateProfileModal = ({ isOpen, onClose, currentUser, onUpdate }) => {
           </div>
         </form>
       </div>
-    </div>,
-    document.body
+    </Modal>
   );
 };
 

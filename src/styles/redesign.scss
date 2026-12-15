@@ -1,0 +1,277 @@
+body {
+  background: var(--learn-bg);
+  color: var(--learn-ink);
+}
+.vocab-page-custom.vocab-page-custom {
+  --primary-color: #295c46;
+  --secondary-color: #8ca656;
+  --text-main: #18352d;
+  --text-light: #68776e;
+  --bg-color: #f7f8f3;
+  background: var(--learn-bg);
+  padding-top: 48px;
+  background-image: none;
+}
+.vocab-page-custom .page-title {
+  font-size: 38px;
+  font-weight: 550;
+  letter-spacing: -1.3px;
+  color: var(--learn-ink);
+  background: none;
+  -webkit-text-fill-color: currentColor;
+}
+.vocab-page-custom .vocab-card {
+  border-color: var(--learn-line);
+  border-radius: 16px;
+  box-shadow: none;
+  background: white;
+}
+.vocab-page-custom .vocab-card:hover {
+  transform: none;
+  box-shadow: none;
+}
+.vocab-page-custom .search-wrapper {
+  box-shadow: none;
+  border: 1px solid var(--learn-line);
+}
+.vocab2-page.vocab2-page {
+  padding-left: 260px;
+  background: var(--learn-bg);
+  color: var(--learn-ink);
+  height: auto;
+  min-height: 100dvh;
+  overflow: visible;
+}
+.vocab2-page > .main-content {
+  padding: 48px;
+  overflow: visible;
+  height: auto;
+  max-width: 1250px;
+  margin: auto;
+  display: block;
+}
+.vocab2-page .section-title h2 {
+  color: var(--learn-ink);
+  font-weight: 550;
+  letter-spacing: -1px;
+}
+.vocab2-page .section-description,
+.vocab2-page .section-title .count {
+  color: var(--learn-muted);
+}
+.vocab2-page .common-card {
+  background: #eaf0df;
+  border: 1px solid #d8e2cc;
+  border-radius: 18px;
+  box-shadow: none;
+  cursor: pointer;
+  min-height: 240px;
+}
+.vocab2-page .common-card:nth-child(2) {
+  background: #f3eee1;
+  border-color: #e5ddca;
+}
+.vocab2-page .card-gradient,
+.vocab2-page .pattern-overlay {
+  display: none;
+}
+.vocab2-page .card-content {
+  color: var(--learn-ink);
+}
+.vocab2-page .card-title {
+  color: var(--learn-ink);
+  font-weight: 550;
+  font-size: 23px;
+  letter-spacing: -0.7px;
+}
+.vocab2-page .common-card:hover {
+  transform: none;
+  box-shadow: none;
+}
+.vocab2-page .common-grid {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 22px;
+}
+.vocab2-page .card-progress {
+  color: var(--learn-muted);
+  background: transparent;
+}
+.exam-workspace.exam-workspace {
+  font-family: Inter, "Segoe UI", sans-serif;
+}
+.exam-workspace.exam-workspace .timer-box,
+.exam-workspace.exam-workspace .timer-badge {
+  background: #edf2e4;
+}
+.exam-workspace.exam-workspace .option-item:hover {
+  background: #f1f5e9;
+}
+.exam-workspace.exam-workspace .option-item {
+  transition: none;
+}
+.exam-workspace.exam-workspace .question-card.answered-card {
+  border-color: #a6bb8c !important;
+}
+.ths-button:active:not(:focus-visible) {
+  transition-duration: 80ms;
+}
+.ths-button:focus-visible,
+.warmup-options button:focus-visible {
+  transition: none;
+}
+.ths-mobile-nav.offcanvas,
+.learner-drawer.offcanvas {
+  transition: transform 300ms cubic-bezier(0.32, 0.72, 0, 1);
+}
+@media (max-width: 767px) {
+  .vocab2-page.vocab2-page {
+    padding: 72px 0 0;
+  }
+  .vocab2-page > .main-content {
+    padding: 30px 20px;
+  }
+  .vocab2-page .common-grid {
+    grid-template-columns: 1fr;
+  }
+  .vocab-page-custom.vocab-page-custom {
+    padding-top: 32px;
+  }
+  .vocab-page-custom .page-title {
+    font-size: 29px;
+  }
+  .ths-header__inner,
+  .learner-mobile-bar {
+    padding-left: max(20px, env(safe-area-inset-left));
+    padding-right: max(20px, env(safe-area-inset-right));
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ths-mobile-nav.offcanvas,
+  .learner-drawer.offcanvas {
+    transition: none;
+  }
+  .ths-button:active:not(:focus-visible) {
+    transform: none;
+  }
+}
+
+.vocab2-page .common-card {
+  text-align: left;
+  width: 100%;
+  font: inherit;
+  padding: 0;
+}
+.vocab2-page .card-content {
+  position: static;
+  min-height: 260px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 32px;
+}
+.vocab2-page .card-content p {
+  font-size: 13px;
+  color: var(--learn-muted);
+  line-height: 1.8;
+  margin: 14px 0 22px;
+}
+.vocab2-page .card-progress {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 12px;
+}
+.vocab-library-note {
+  font-size: 11px;
+  color: var(--learn-muted);
+  margin-top: 25px;
+}
+.vocab2-page .vocab-detail-container {
+  background: var(--learn-bg);
+  color: var(--learn-ink);
+  margin: 0;
+  padding: 0 0 100px;
+  min-height: 75vh;
+}
+.vocab2-page .lesson-item {
+  border: 1px solid var(--learn-line);
+  background: #fff;
+  border-radius: 16px;
+  padding: 24px 15px;
+  color: var(--learn-ink);
+}
+.vocab2-page .lesson-item .lesson-title {
+  color: var(--learn-ink);
+  font-size: 14px;
+}
+.vocab2-page .lesson-item .lesson-stats {
+  color: var(--learn-muted);
+  font-size: 11px;
+}
+.vocab2-page .lesson-item:hover {
+  transform: none;
+}
+.vocab2-page .vocab-detail-container .footer-action {
+  position: static;
+  background: none;
+  border: 0;
+  padding-top: 35px;
+}
+.vocab2-page .btn-learn-new {
+  background: var(--learn-brand);
+  color: #fff;
+  box-shadow: none;
+  border-radius: 10px;
+}
+.vocab2-page .words-view {
+  background: var(--learn-bg);
+  color: var(--learn-ink);
+  min-height: 75vh;
+}
+.vocab2-page .words-header {
+  background: var(--learn-brand);
+  border-radius: 15px;
+  box-shadow: none;
+}
+.vocab2-page .word-card {
+  background: #fff;
+  border: 1px solid var(--learn-line);
+  color: var(--learn-ink);
+  box-shadow: none;
+}
+.vocab2-page .word-card .word-title {
+  color: var(--learn-ink);
+}
+.vocab2-page .word-card .word-detail {
+  color: var(--learn-muted);
+}
+.forum-page-wrapper {
+  height: 100dvh;
+}
+.forum-page-wrapper > .ths-header {
+  flex-shrink: 0;
+}
+.forum-page-wrapper .forum-hero {
+  background: #e8efdd;
+  color: var(--learn-ink);
+  box-shadow: none;
+  border-radius: 0 0 0 24px;
+}
+.forum-page-wrapper .forum-hero .hero-title {
+  font-weight: 550;
+  text-shadow: none;
+  letter-spacing: -0.8px;
+}
+.forum-page-wrapper .forum-hero .hero-subtitle {
+  color: var(--learn-muted);
+}
+.forum-page-wrapper .btn-hero-create {
+  background: var(--learn-brand);
+  color: white;
+  border-radius: 10px;
+}
+.forum-page-wrapper .sidebar-card,
+.forum-page-wrapper .post-card {
+  box-shadow: none;
+  border: 1px solid var(--learn-line);
+}

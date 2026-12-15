@@ -1,3 +1,4 @@
+import SideBar from "../SideBar";
 import React, { useEffect, useState, useCallback, useRef } from "react";
 import { useNavigate } from "react-router-dom";
 import ChatList from "./ChatList";
@@ -6,7 +7,7 @@ import { FaArrowLeft } from "react-icons/fa";
 import "./ChatApp.scss";
 
 import { useAuth } from "../../../hooks/useAuth";
-import { useSocket } from "../../../contexts/SocketContext"; 
+import { useSocket } from "../../../contexts/SocketContext";
 import chatService from "../../../services/chatService";
 
 const ChatApp = () => {
@@ -19,7 +20,7 @@ const ChatApp = () => {
   const [selectedFriend, setSelectedFriend] = useState(null);
   const [chats, setChats] = useState([]);
   const [selectedChat, setSelectedChat] = useState(null);
-  
+
   const pollingIntervalRef = useRef(null);
 
   const loadFriends = useCallback(async () => {
@@ -29,9 +30,9 @@ const ChatApp = () => {
 
       if (result.success && Array.isArray(result.data)) {
         //  Gắn trạng thái online cho từng friend
-        const friendsWithStatus = result.data.map(friend => ({
+        const friendsWithStatus = result.data.map((friend) => ({
           ...friend,
-          isOnline: onlineUsers.includes(friend.userId)
+          isOnline: onlineUsers.includes(friend.userId),
         }));
         setFriends(friendsWithStatus);
       } else {
@@ -46,19 +47,24 @@ const ChatApp = () => {
   }, [getFriend, onlineUsers]);
 
   useEffect(() => {
-    setFriends(previous => previous.map(friend => ({...friend, isOnline: onlineUsers.includes(friend.userId)})));
+    setFriends((previous) =>
+      previous.map((friend) => ({
+        ...friend,
+        isOnline: onlineUsers.includes(friend.userId),
+      })),
+    );
   }, [onlineUsers]);
 
   const loadChats = useCallback(async () => {
     try {
       const data = await chatService.getChats();
       setChats(Array.isArray(data) ? data : []);
-      
+
       if (selectedFriend) {
         const updatedChat = (Array.isArray(data) ? data : []).find(
           (c) =>
             (c.user1 === user.userId && c.user2 === selectedFriend.userId) ||
-            (c.user2 === user.userId && c.user1 === selectedFriend.userId)
+            (c.user2 === user.userId && c.user1 === selectedFriend.userId),
         );
         setSelectedChat(updatedChat || null);
       }
@@ -69,9 +75,11 @@ const ChatApp = () => {
   }, [selectedFriend, user?.userId]);
 
   useEffect(() => {
-    const onMessage = () => {loadChats();};
-    window.addEventListener('new-message', onMessage);
-    return () => window.removeEventListener('new-message', onMessage);
+    const onMessage = () => {
+      loadChats();
+    };
+    window.addEventListener("new-message", onMessage);
+    return () => window.removeEventListener("new-message", onMessage);
   }, [loadChats]);
 
   const handleSelectFriend = (friend) => {
@@ -80,7 +88,7 @@ const ChatApp = () => {
     const chat = chats.find(
       (c) =>
         (c.user1 === user.userId && c.user2 === friend.userId) ||
-        (c.user2 === user.userId && c.user1 === friend.userId)
+        (c.user2 === user.userId && c.user1 === friend.userId),
     );
 
     setSelectedChat(chat || null);
@@ -113,13 +121,29 @@ const ChatApp = () => {
 
   if (!isAuthenticated) {
     return (
-      <div style={{ height: '100vh', display: 'flex', flexDirection: 'column', background: '#18191a' }}>
+      <div
+        style={{
+          height: "100vh",
+          display: "flex",
+          flexDirection: "column",
+          background: "#18191a",
+        }}
+      >
         <div className="nav-header">
           <button className="btn-back" onClick={handleGoBack}>
             <FaArrowLeft className="icon" /> Quay lại hồ sơ
           </button>
         </div>
-        <div className="chat-empty" style={{ flex: 1, display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#fff' }}>
+        <div
+          className="chat-empty"
+          style={{
+            flex: 1,
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "center",
+            color: "#fff",
+          }}
+        >
           Vui lòng đăng nhập để chat 💬
         </div>
       </div>
@@ -127,7 +151,10 @@ const ChatApp = () => {
   }
 
   return (
-    <div className="chat-page-wrapper" style={{ height: '100vh', display: 'flex', flexDirection: 'column' }}>
+    <div
+      className={"chat-page-wrapper " + (selectedFriend ? "has-selection" : "")}
+    >
+      <SideBar />
       <div className="nav-header">
         <button className="btn-back" onClick={handleGoBack}>
           <FaArrowLeft className="icon" /> Quay lại hồ sơ
@@ -140,7 +167,7 @@ const ChatApp = () => {
         )} */}
       </div>
 
-      <div className="chat-app" style={{ flex: 1, overflow: 'hidden' }}>
+      <div className="chat-app" style={{ flex: 1, overflow: "hidden" }}>
         <ChatList
           users={friends}
           loading={friendsLoading}
@@ -152,6 +179,7 @@ const ChatApp = () => {
           friend={selectedFriend}
           chat={selectedChat}
           currentUserId={user.userId}
+          onBack={() => setSelectedFriend(null)}
           onMessageSent={handleMessageSent}
         />
       </div>
