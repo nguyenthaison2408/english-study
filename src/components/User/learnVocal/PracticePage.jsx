@@ -1,3 +1,4 @@
+import UserName from "../../UI/UserName";
 import React, { useState, useRef, useEffect } from "react";
 import "./PracticePage.scss";
 import { useAuth } from "../../../hooks/useAuth";
@@ -166,7 +167,9 @@ const PracticePage = ({ onClose, words = [] }) => {
 
           {isAuthenticated && currentUserName && (
             <div className="user-info-header">
-              <span className="user-name">{currentUserName} </span>
+              <span className="user-name">
+                <UserName user={user} />{" "}
+              </span>
             </div>
           )}
 

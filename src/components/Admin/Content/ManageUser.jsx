@@ -1,3 +1,4 @@
+import UserName from "../../UI/UserName";
 import React, { useEffect, useState } from "react";
 import { getUserPaging, deleteUser } from "../../../services/user.service";
 import { toast } from "react-toastify";
@@ -138,7 +139,7 @@ const ManageUser = () => {
                         </div>
                         <div className="text-info">
                           <span className="user-name">
-                            {item.name || "No Name"}
+                            <UserName user={item} />
                           </span>
                           <span className="user-email">{item.email}</span>
                           <span className="user-id">ID: {item._id}</span>

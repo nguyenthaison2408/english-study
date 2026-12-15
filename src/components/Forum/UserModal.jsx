@@ -1,3 +1,4 @@
+import UserName from "../UI/UserName";
 import { Modal } from "react-bootstrap";
 import Avatar from "../UI/Avatar";
 import ForumIcon from "./ForumIcon";
@@ -169,7 +170,9 @@ const UserModal = ({ user, onClose, currentUserId, onViewPosts }) => {
 
         {/* Thông tin cơ bản */}
         <div className="user-modal-info">
-          <h2 className="user-modal-name">{user.name || user.username}</h2>
+          <h2 className="user-modal-name">
+            <UserName user={user} name={user.name || user.username} />
+          </h2>
 
           <div className="user-modal-stats">
             <div className="stat-item">

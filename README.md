@@ -51,7 +51,14 @@ Chỉ hai URL công khai trên được đưa vào frontend. Các giá trị nà
 - Đã chuyển các kiểm thử hiện có từ Jest sang Vitest, giữ nguyên các tình huống kiểm chứng.
 - Không dùng override ép dependency sang API khác phiên bản lớn. Chạy lại audit sau mỗi lần nâng dependency vì dữ liệu cảnh báo có thể thay đổi.
 
-
 ## Triển khai demo
 
 Xem [cấu hình Render](docs/RENDER.md). Trợ lý AI hoạt động ở `/chatpage`; góp ý được lưu vào hộp thư admin; Part 1–7 và Full Test có lưu nháp trên thiết bị.
+
+### Ví học tập, huy hiệu và hỗ trợ website
+
+Ví mô phỏng có số dư ở thanh điều hướng và hồ sơ, QR nạp có nhãn không chuyển tiền thật và lịch sử giao dịch. Kho đề có ba đề minh họa giá 10.000đ, 25.000đ, 50.000đ; backend kiểm tra số dư và giá, không tin số tiền từ trình duyệt. QR cũ vẫn được giữ.
+
+Thành phần UserName hiển thị huy hiệu trước tên, lấy cấp hiện tại từ danh bạ dùng chung. Bộ huy hiệu gồm 10 mốc từ cấp 20 đến 200, 100 XP/cấp. Hỗ trợ AI bật bằng icon trên cả trang chủ và góc học tập; cần GEMINI_API_KEY ở backend. Dashboard admin dùng dữ liệu thực, biểu đồ ngày và bảng số liệu có thể mở, tách ví demo khỏi doanh thu VNPay.
+
+Giao diện tiếp tục áp dụng **unslop**, Damir Sokolovsky (@heydamir), CC BY 4.0: https://github.com/heydamir/unslop. Giữ nhận diện TOEIC, dark mode mặc định, đính kèm và emoji chat.

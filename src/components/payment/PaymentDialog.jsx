@@ -1,3 +1,4 @@
+import { useWallet, formatMoney } from "../../contexts/WalletContext";
 import { useEffect, useState } from "react";
 import { Modal } from "react-bootstrap";
 import {
@@ -14,6 +15,7 @@ import paymentService from "../../services/paymentService";
 import api from "../../utils/axios.config";
 
 export default function PaymentDialog({ initialQuizId, onClose }) {
+  const wallet = useWallet();
   const [quizzes, setQuizzes] = useState([]);
   const [selected, setSelected] = useState(initialQuizId || "");
   const [loading, setLoading] = useState(true);
@@ -48,7 +50,24 @@ export default function PaymentDialog({ initialQuizId, onClose }) {
     };
   }, [retry]);
   const quiz = quizzes.find((q) => String(q._id) === selected);
+  const [walletKey, setWalletKey] = useState(crypto.randomUUID());
+  const payWallet = async () => {
+    if (!quiz || busy) return;
+    setBusy(true);
+    setError("");
+    try {
+      await wallet.purchase(selected, walletKey);
+      setComplete(true);
+    } catch (error) {
+      setError(
+        error.response?.data?.message || "Chưa thanh toán được bằng ví.",
+      );
+    } finally {
+      setBusy(false);
+    }
+  };
   const choose = (e) => {
+    setWalletKey(crypto.randomUUID());
     setSelected(e.target.value);
     setOrder(null);
     setQr("");
@@ -170,6 +189,33 @@ export default function PaymentDialog({ initialQuizId, onClose }) {
             </small>
           </section>
           <section className="checkout-qr">
+            {!complete && quiz?.demoPayment && wallet && (
+              <div className="checkout-wallet">
+                <p>
+                  Ví mô phỏng:{" "}
+                  <strong>
+                    {wallet.data
+                      ? formatMoney(wallet.data.balance)
+                      : "Đang tải…"}
+                  </strong>
+                </p>
+                <button
+                  type="button"
+                  disabled={busy || !wallet.data?.enabled}
+                  onClick={payWallet}
+                >
+                  Mua đề bằng ví mô phỏng
+                </button>
+                <button
+                  type="button"
+                  className="checkout-topup"
+                  disabled={busy}
+                  onClick={wallet.openWallet}
+                >
+                  Nạp thêm vào ví
+                </button>
+              </div>
+            )}
             {complete ? (
               <div className="checkout-success" role="status">
                 <CheckCircle2 size={54} />
@@ -199,7 +245,15 @@ export default function PaymentDialog({ initialQuizId, onClose }) {
                 ) : (
                   <div className="checkout-mode real">VNPay / Thanh toán</div>
                 )}
-                {qr ? (
+                {quiz?.walletOnly ? (
+                  <div className="checkout-wallet-intro">
+                    <h3>Mua đề bằng số dư ví</h3>
+                    <p>
+                      Nạp ví mô phỏng bằng QR, sau đó bấm mua đề. Số dư được máy
+                      chủ kiểm tra và chỉ trừ một lần khi giao dịch thành công.
+                    </p>
+                  </div>
+                ) : qr ? (
                   <>
                     <img
                       src={qr}

@@ -1,3 +1,5 @@
+import UserName from "../UI/UserName";
+import FloatingAssistant from "./FloatingAssistant";
 import ToeicArt from "../UI/ToeicArt";
 import "./ToeicIdentity.scss";
 import { useState } from "react";
@@ -134,6 +136,7 @@ export default function Home() {
   const { isAuthenticated, user } = useAuth();
   return (
     <div className="ths-home">
+      <FloatingAssistant />
       <section className="ths-hero ths-hero--toeic">
         <div className="ths-hero__copy">
           <p className="ths-eyebrow">
@@ -182,7 +185,9 @@ export default function Home() {
         <div className="ths-resume">
           <div>
             <span className="ths-eyebrow">Tiếp tục luyện TOEIC</span>
-            <h2>Bài luyện tiếp theo của {user?.name || "bạn"}</h2>
+            <h2>
+              Bài luyện tiếp theo của <UserName user={user} />
+            </h2>
           </div>
           <Link className="ths-button ths-button--light" to="/homepage">
             Góc học tập của tôi <ArrowUpRight size={17} />

@@ -1,3 +1,5 @@
+import UserName from "../UI/UserName";
+import { WalletButton } from "../../contexts/WalletContext";
 import ThemeToggle from "../UI/ThemeToggle";
 import { useState } from "react";
 import { Link, NavLink, useNavigate } from "react-router-dom";
@@ -47,6 +49,7 @@ export default function Header() {
         </nav>
         <div className="ths-header__actions">
           <ThemeToggle compact />
+          <WalletButton compact />
           {loading ? (
             <span role="status">Đang tải…</span>
           ) : isAuthenticated ? (
@@ -57,7 +60,9 @@ export default function Header() {
                 aria-label="Mở menu tài khoản"
               >
                 <Avatar user={user} />
-                <span>{user?.name || "Học viên"}</span>
+                <span>
+                  <UserName user={user} />
+                </span>
                 <ChevronDown size={14} />
               </Dropdown.Toggle>
               <Dropdown.Menu>

@@ -1,3 +1,4 @@
+import UserName from "../UI/UserName";
 import { NavLink, useNavigate } from "react-router-dom";
 import {
   LayoutDashboard,
@@ -48,7 +49,9 @@ export default function SideBar({ collapsed, onNavigate }) {
         <div className="admin-identity">
           <Avatar user={user} />
           <span>
-            <strong>{user?.name || "Quản trị viên"}</strong>
+            <strong>
+              <UserName user={user} name="Quản trị viên" />
+            </strong>
             <small>Quản trị viên</small>
           </span>
         </div>

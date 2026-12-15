@@ -34,6 +34,7 @@ const QuizResult = () => {
         // Xử lý linh hoạt: nếu res có data thì lấy res.data, nếu không thì lấy chính res
         const data = res.data || res;
         setResult(data);
+        window.dispatchEvent(new Event("progress:refresh"));
       } catch (error) {
         console.error(error);
       } finally {
@@ -156,6 +157,12 @@ const QuizResult = () => {
           </div>
         </header>
 
+        {result.awardedXP > 0 && (
+          <p className="xp-award">
+            Lượt làm bài này nhận {result.awardedXP} XP · mỗi đề chỉ thưởng một
+            lần
+          </p>
+        )}
         <section className="stats-grid">
           <div className={`stat-card score-card ${getScoreColor()}`}>
             <div className="icon-wrapper">

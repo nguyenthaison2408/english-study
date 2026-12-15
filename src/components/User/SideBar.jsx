@@ -1,3 +1,5 @@
+import UserName from "../UI/UserName";
+import { WalletButton } from "../../contexts/WalletContext";
 import ThemeToggle from "../UI/ThemeToggle";
 import { useState } from "react";
 import { NavLink, Link } from "react-router-dom";
@@ -49,11 +51,14 @@ export default function SideBar() {
           Chọn bài luyện <ArrowUpRight size={14} />
         </Link>
       </div>
+      <WalletButton />
       <ThemeToggle />
       <Link className="learner-sidebar__user" to="/userprofile">
         <Avatar user={user} />
         <span>
-          <strong>{user?.name || "Học viên"}</strong>
+          <strong>
+            <UserName user={user} />
+          </strong>
           <small>Hồ sơ học tập</small>
         </span>
       </Link>

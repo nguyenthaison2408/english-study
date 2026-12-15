@@ -1,3 +1,6 @@
+import UserName from "../UI/UserName";
+import { WalletButton } from "../../contexts/WalletContext";
+import { BadgeCollection } from "../UI/UserName";
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import {
@@ -45,8 +48,9 @@ export default function UserProfile() {
     return result;
   };
   const xp = Number(user?.xpPoints || 0),
-    level = Number(user?.level || 1),
-    progress = Math.min(100, Math.max(0, xp - (level - 1) * 100));
+    level = Math.min(200, Number(user?.level || 1)),
+    progress =
+      level === 200 ? 100 : Math.min(100, Math.max(0, xp - (level - 1) * 100));
   return (
     <div className="ths-profile revision-profile">
       <SideBar />
@@ -70,7 +74,9 @@ export default function UserProfile() {
                 <div className="profile-member-identity">
                   <Avatar user={user} size={76} />
                   <div>
-                    <h2>{user.name || "Học viên"}</h2>
+                    <h2>
+                      <UserName user={user} />
+                    </h2>
                     <span>
                       <Sparkles size={13} /> Level {level} · Cứ học, rồi sẽ tiến
                       bộ.
@@ -118,7 +124,9 @@ export default function UserProfile() {
                 <strong>
                   {xp.toLocaleString("vi-VN")} <small>XP</small>
                 </strong>
-                <small>Tích lũy khi hoàn thành từ vựng mới.</small>
+                <small>
+                  Tích lũy từ từ vựng mới và bài luyện đủ điều kiện.
+                </small>
               </article>
               <article className="profile-completed">
                 <span>
@@ -146,9 +154,17 @@ export default function UserProfile() {
                 >
                   <span style={{ width: progress + "%" }} />
                 </div>
-                <small>{100 - progress} XP nữa để tới cấp tiếp theo.</small>
+                <small>
+                  {level === 200
+                    ? "Đã đạt cấp tối đa"
+                    : 100 - progress + " XP nữa để tới cấp tiếp theo."}
+                </small>
               </article>
             </section>
+            <BadgeCollection level={level} />
+            <div className="profile-wallet">
+              <WalletButton />
+            </div>
             <section className="profile-checkout-banner">
               <div className="profile-qr-mark">
                 <QrCode size={37} />

@@ -1,3 +1,4 @@
+import UserName from "../../UI/UserName";
 import { useState } from "react";
 import { Search, Users } from "lucide-react";
 import { Link } from "react-router-dom";
@@ -63,7 +64,9 @@ export default function ChatList({
                 <Avatar user={user} size={42} />
               </span>
               <span className="chat-info">
-                <strong>{user.name || "Bạn học"}</strong>
+                <strong>
+                  <UserName user={user} name="Bạn học" />
+                </strong>
                 <small>
                   {user.isOnline ? "Đang trực tuyến" : "Nhấn để trò chuyện"}
                 </small>

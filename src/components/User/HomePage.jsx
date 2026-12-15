@@ -1,3 +1,5 @@
+import FloatingAssistant from "../Home/FloatingAssistant";
+import UserName from "../UI/UserName";
 import LearningArt from "../UI/LearningArt";
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
@@ -47,6 +49,7 @@ export default function HomePage() {
   return (
     <div className="learner-dashboard">
       <SideBar />
+      <FloatingAssistant />
       <main>
         <div className="dashboard-topline">
           <span>Góc học tập</span>
@@ -60,7 +63,9 @@ export default function HomePage() {
           <h1>
             Góc luyện TOEIC
             <br />
-            <span>{user?.name || "Học viên"}</span>
+            <span>
+              <UserName user={user} />
+            </span>
           </h1>
           <p>
             Luyện Listening, Reading theo từng Part và nhìn lại kết quả sau mỗi

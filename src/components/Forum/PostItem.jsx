@@ -1,3 +1,4 @@
+import UserName from "../UI/UserName";
 import Avatar from "../UI/Avatar";
 import ForumIcon from "./ForumIcon";
 import Attachments from "../UI/Attachments";
@@ -132,7 +133,9 @@ const PostItem = ({
     <div className="post-author">
       <Avatar user={{ name: post.name, avatar: post.avatar }} size={40} />
       <div className="post-author-info">
-        <div className="post-author-name">{post.name || "Người dùng"}</div>
+        <div className="post-author-name">
+          <UserName userId={post.user} name={post.name || "Người dùng"} />
+        </div>
         <div className="post-date">{formatDate(post.createdAt)}</div>
       </div>
     </div>
@@ -317,7 +320,10 @@ const PostItem = ({
         <div className="comment-content">
           <div className="comment-header">
             <span className="comment-author-name">
-              {commentAuthor?.name || "Người dùng"}
+              <UserName
+                userId={commentData.user || commentData.userId}
+                name={commentAuthor?.name || "Người dùng"}
+              />
             </span>
             <span className="comment-date">{formatDate(commentDate)}</span>
           </div>

@@ -1,292 +1,387 @@
-import React, { useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import axios from "../../../utils/axios.config";
 import {
+  ArrowUpRight,
+  RefreshCw,
+  BarChart3,
+  Wallet,
   Users,
   BookOpen,
-  Award,
-  DollarSign,
-  RefreshCw,
-  PlusCircle,
-  UserCheck,
+  ClipboardList,
   CreditCard,
-  Clock,
 } from "lucide-react";
+import api from "../../../utils/axios.config";
+import UserName from "../../UI/UserName";
+import { formatMoney } from "../../../contexts/WalletContext";
 import "./DashBoard.scss";
-
-const Dashboard = () => {
-  const navigate = useNavigate();
-  const [loading, setLoading] = useState(true);
-  const [refreshing, setRefreshing] = useState(false);
-  const [stats, setStats] = useState(null);
-
-  const fetchStats = async () => {
-    try {
-      setRefreshing(true);
-      const res = await axios.get("/dashboard/stats");
-      if (res.data?.success) {
-        setStats(res.data.data);
-      }
-    } catch (error) {
-      console.error("Lỗi khi tải dữ liệu dashboard:", error);
-    } finally {
-      setLoading(false);
-      setRefreshing(false);
-    }
-  };
-
-  useEffect(() => {
-    fetchStats();
-  }, []);
-
-  const formatDate = (dateStr) => {
-    if (!dateStr) return "Vừa xong";
-    const date = new Date(dateStr);
-    return date.toLocaleDateString("vi-VN", {
-      hour: "2-digit",
-      minute: "2-digit",
-      day: "2-digit",
-      month: "2-digit",
-    });
-  };
-
-  const getScoreBadgeClass = (score) => {
-    if (score >= 80 || score >= 8) return "high";
-    if (score >= 50 || score >= 5) return "medium";
-    return "low";
-  };
-
-  if (loading) {
-    return (
-      <div
-        className="admin-dashboard-container d-flex justify-content-center align-items-center"
-        style={{ minHeight: "60vh" }}
-      >
-        <div className="text-center">
-          <div className="spinner-border text-primary" role="status"></div>
-          <p className="mt-3 text-muted">Đang tải dữ liệu bảng điều khiển...</p>
-        </div>
-      </div>
-    );
-  }
-
-  const overview = stats?.overview || {};
-  const partDistribution = stats?.partDistribution || [];
-  const recentActivities = stats?.recentActivities || [];
-
-  // Tìm giá trị max để tính tỉ lệ phần trăm thanh bar
-  const maxPartCount = Math.max(...partDistribution.map((p) => p.count), 1);
-
+function ActivityChart({ series = [] }) {
+  const [table, setTable] = useState(false),
+    max = Math.max(1, ...series.map((d) => d.attempts)),
+    x = (i) => 44 + (i * 650) / Math.max(1, series.length - 1),
+    y = (v) => 180 - (v / max) * 140,
+    points = series.map((d, i) => `${x(i)},${y(d.attempts)}`).join(" ");
   return (
-    <div className="admin-dashboard-container">
-      {/* HEADER */}
-      <div className="dashboard-header">
-        <div className="header-left">
-          <h2>Tổng quan TOEIC</h2>
-          <p>Đề luyện, học viên và các giao dịch đã ghi nhận.</p>
-        </div>
-        <div className="header-right">
-          <button
-            className={`btn-refresh ${refreshing ? "loading" : ""}`}
-            onClick={fetchStats}
-            title="Làm mới số liệu"
-          >
-            <RefreshCw size={16} /> Làm mới
-          </button>
-        </div>
+    <>
+      <div className="growth-chart">
+        <svg
+          viewBox="0 0 720 220"
+          role="img"
+          aria-label="Số lượt làm bài đã nộp theo ngày"
+        >
+          {[0, 0.5, 1].map((t) => (
+            <g key={t}>
+              <line
+                x1="44"
+                x2="694"
+                y1={y(t * max)}
+                y2={y(t * max)}
+                stroke="var(--site-line)"
+              />
+              <text
+                x="32"
+                y={y(t * max) + 4}
+                textAnchor="end"
+                fill="var(--site-muted)"
+                fontSize="12"
+              >
+                {Number((t * max).toFixed(1))}
+              </text>
+            </g>
+          ))}
+          {series.length > 0 && (
+            <>
+              <polygon
+                points={`44,180 ${points} ${x(series.length - 1)},180`}
+                fill="var(--site-accent)"
+                opacity=".08"
+              />
+              <polyline
+                points={points}
+                fill="none"
+                stroke="var(--site-accent)"
+                strokeWidth="2.5"
+                strokeLinejoin="round"
+              />
+              {series.map((d, i) => (
+                <g key={d.date}>
+                  <circle
+                    cx={x(i)}
+                    cy={y(d.attempts)}
+                    r="4"
+                    fill="var(--site-accent)"
+                  >
+                    <title>
+                      {d.date}: {d.attempts} lượt làm bài
+                    </title>
+                  </circle>
+                  {(i === 0 ||
+                    i === series.length - 1 ||
+                    i % Math.ceil(series.length / 5) === 0) && (
+                    <text
+                      x={x(i)}
+                      y="208"
+                      textAnchor="middle"
+                      fill="var(--site-muted)"
+                      fontSize="11"
+                    >
+                      {d.date.slice(8)}/{d.date.slice(5, 7)}
+                    </text>
+                  )}
+                </g>
+              ))}
+            </>
+          )}
+        </svg>
       </div>
-
-      {/* KPI CARDS */}
-      <div className="kpi-cards-grid">
-        {/* Total Users */}
-        <div className="kpi-card">
-          <div className="card-info">
-            <div className="card-title">Tổng người dùng</div>
-            <div className="card-value">{overview.totalUsers || 0}</div>
-            <div className="card-subtext">
-              <span>{overview.totalStudents || 0}</span> học viên,{" "}
-              {overview.totalAdmins || 0} admin
-            </div>
-          </div>
-          <div className="card-icon-wrapper users">
-            <Users size={28} />
-          </div>
+      <button
+        type="button"
+        className="growth-table-toggle"
+        aria-expanded={table}
+        onClick={() => setTable((v) => !v)}
+      >
+        {table ? "Ẩn" : "Xem"} bảng số liệu
+      </button>
+      {table && (
+        <div className="table-responsive">
+          <table className="table">
+            <thead>
+              <tr>
+                <th>Ngày</th>
+                <th>Lượt làm bài</th>
+                <th>Học viên mới</th>
+                <th>Tỉ lệ đúng TB</th>
+              </tr>
+            </thead>
+            <tbody>
+              {series.map((d) => (
+                <tr key={d.date}>
+                  <td>{d.date}</td>
+                  <td>{d.attempts}</td>
+                  <td>{d.registrations}</td>
+                  <td>{d.accuracy == null ? "—" : d.accuracy + "%"}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
         </div>
-
-        {/* Total Quizzes */}
-        <div className="kpi-card">
-          <div className="card-info">
-            <div className="card-title">Kho đề TOEIC</div>
-            <div className="card-value">{overview.totalQuizzes || 0}</div>
-            <div className="card-subtext">Luyện tập theo từng Part</div>
-          </div>
-          <div className="card-icon-wrapper quizzes">
-            <BookOpen size={28} />
-          </div>
+      )}
+    </>
+  );
+}
+export default function Dashboard() {
+  const navigate = useNavigate(),
+    [days, setDays] = useState(14),
+    [stats, setStats] = useState(null),
+    [busy, setBusy] = useState(true),
+    [error, setError] = useState(""),
+    [retry, setRetry] = useState(0);
+  useEffect(() => {
+    let alive = true;
+    setBusy(true);
+    setError("");
+    api
+      .get("/dashboard/stats", { params: { days } })
+      .then((res) => {
+        if (alive) setStats(res.data.data);
+      })
+      .catch(() => {
+        if (alive) setError("Chưa tải được số liệu thống kê.");
+      })
+      .finally(() => {
+        if (alive) setBusy(false);
+      });
+    return () => {
+      alive = false;
+    };
+  }, [days, retry]);
+  const overview = stats?.overview || {},
+    growth = stats?.growth || {},
+    wallet = growth.walletDemo || {};
+  const totalParts = Math.max(1, overview.totalQuizzes || 0);
+  return (
+    <div className="admin-dashboard-container growth-dashboard">
+      <header className="growth-heading">
+        <div>
+          <p className="ths-eyebrow">THS English / Tổng quan</p>
+          <h1>Nhịp học TOEIC</h1>
+          <p>
+            Lượt luyện tập, học viên và ví mô phỏng trong cùng một góc nhìn.
+          </p>
         </div>
-
-        {/* Total Exam Results */}
-        <div className="kpi-card">
-          <div className="card-info">
-            <div className="card-title">Lượt thi đã nộp</div>
-            <div className="card-value">{overview.totalResults || 0}</div>
-            <div className="card-subtext">
-              <span>{overview.totalPosts || 0}</span> bài viết diễn đàn
-            </div>
-          </div>
-          <div className="card-icon-wrapper results">
-            <Award size={28} />
-          </div>
-        </div>
-
-        {/* Total Revenue */}
-        <div className="kpi-card">
-          <div className="card-info">
-            <div className="card-title">Doanh thu đề luyện</div>
-            <div className="card-value">
-              {(overview.totalRevenue || 0).toLocaleString("vi-VN")} đ
-            </div>
-            <div className="card-subtext">
-              <span>{overview.totalBuyers || 0}</span> lượt thanh toán VNPay
-            </div>
-          </div>
-          <div className="card-icon-wrapper revenue">
-            <DollarSign size={28} />
-          </div>
-        </div>
-      </div>
-
-      {/* MAIN CONTENT: DISTRIBUTION & RECENT ACTIVITIES */}
-      <div className="dashboard-main-grid">
-        {/* Cột Trái: Đề luyện theo Part */}
-        <div className="section-card">
-          <div className="card-header-inner">
-            <h3>Đề luyện theo Part</h3>
-            <span className="badge-tag">
-              {overview.totalQuizzes || 0} Đề Trong Hệ Thống
+        <button
+          className="growth-refresh"
+          type="button"
+          disabled={busy}
+          onClick={() => setRetry((v) => v + 1)}
+        >
+          <RefreshCw size={16} />
+          {busy ? "Đang tải…" : "Làm mới"}
+        </button>
+      </header>
+      {error && (
+        <p role="alert" className="wallet-error">
+          {error}
+        </p>
+      )}
+      <section className="growth-kpis" aria-label="Tổng quan hệ thống">
+        {[
+          [Users, "Học viên", overview.totalStudents],
+          [BookOpen, "Đề luyện TOEIC", overview.totalQuizzes],
+          [ClipboardList, "Lượt bài đã nộp", overview.totalResults],
+          [CreditCard, "Giao dịch VNPay", formatMoney(overview.totalRevenue)],
+        ].map(([Icon, label, value]) => (
+          <article key={label}>
+            <span>
+              <Icon size={17} strokeWidth={1.5} />
+              {label}
             </span>
-          </div>
-
-          <div className="part-bars-list">
-            {partDistribution.map((item, index) => {
-              const percent = Math.round((item.count / maxPartCount) * 100);
-              return (
-                <div className="bar-item" key={index}>
-                  <div className="bar-label-row">
-                    <span>{item.part}</span>
-                    <span>{item.count} đề</span>
-                  </div>
-                  <div className="bar-track">
-                    <div
-                      className="bar-fill"
-                      style={{
-                        width: `${item.count > 0 ? Math.max(percent, 8) : 0}%`,
-                      }}
-                    ></div>
-                  </div>
-                </div>
-              );
-            })}
-          </div>
-        </div>
-
-        {/* Cột Phải: Hoạt Động Thi Gần Đây */}
-        <div className="section-card">
-          <div className="card-header-inner">
-            <h3>Lượt thi gần đây</h3>
-            <span className="badge-tag">Thời gian thực</span>
-          </div>
-
+            <strong>
+              {stats
+                ? typeof value === "number"
+                  ? value.toLocaleString("vi-VN")
+                  : value
+                : "—"}
+            </strong>
+            <small>
+              {label === "Giao dịch VNPay"
+                ? "Không gồm ví mô phỏng"
+                : "Tổng tích lũy"}
+            </small>
+          </article>
+        ))}
+      </section>
+      <div className="growth-main-grid">
+        <section className="growth-panel growth-activity">
+          <header>
+            <div>
+              <h2>Luyện tập theo ngày</h2>
+              <p>
+                {growth.totals?.attempts || 0} lượt nộp bài ·{" "}
+                {growth.totals?.registrations || 0} học viên mới trong {days}{" "}
+                ngày
+              </p>
+            </div>
+            <div className="growth-ranges" aria-label="Khoảng thống kê">
+              {[7, 14, 30].map((value) => (
+                <button
+                  type="button"
+                  key={value}
+                  aria-pressed={days === value}
+                  onClick={() => setDays(value)}
+                >
+                  {value} ngày
+                </button>
+              ))}
+            </div>
+          </header>
+          <ActivityChart series={growth.series || []} />
+          <p className="growth-chart-note">
+            Dữ liệu thực từ lịch sử làm bài · múi giờ Việt Nam
+          </p>
+        </section>
+        <section className="growth-panel growth-wallet">
+          <header>
+            <Wallet size={22} strokeWidth={1.5} />
+            <h2>Ví mô phỏng</h2>
+          </header>
+          <p className="growth-demo-label">
+            Dữ liệu kiểm thử · không phải doanh thu tiền thật
+          </p>
+          <dl>
+            <div>
+              <dt>Số dư hiện tại</dt>
+              <dd>{formatMoney(wallet.currentBalance)}</dd>
+            </div>
+            <div>
+              <dt>Nạp trong {days} ngày</dt>
+              <dd>{formatMoney(wallet.topups)}</dd>
+            </div>
+            <div>
+              <dt>Mua đề trong {days} ngày</dt>
+              <dd>{formatMoney(wallet.spending)}</dd>
+            </div>
+          </dl>
+          <footer>
+            {wallet.topupCount || 0} lượt nạp · {wallet.purchaseCount || 0} lượt
+            mua · {wallet.accounts || 0} ví
+          </footer>
+        </section>
+        <section className="growth-panel growth-recent">
+          <header>
+            <h2>Lượt thi gần đây</h2>
+            <button
+              type="button"
+              onClick={() => navigate("/admin/manage-quiz")}
+            >
+              Quản lý đề
+              <ArrowUpRight size={16} />
+            </button>
+          </header>
           <div className="table-responsive">
-            <table className="recent-table">
+            <table className="table">
               <thead>
                 <tr>
                   <th>Học viên</th>
-                  <th>Bài thi</th>
+                  <th>Bài luyện</th>
                   <th>Điểm</th>
                   <th>Thời gian</th>
                 </tr>
               </thead>
               <tbody>
-                {recentActivities.length > 0 ? (
-                  recentActivities.map((act) => (
-                    <tr key={act.id}>
+                {!stats?.recentActivities?.length ? (
+                  <tr>
+                    <td colSpan={4}>Chưa có lượt làm bài</td>
+                  </tr>
+                ) : (
+                  stats.recentActivities.map((item) => (
+                    <tr key={item.id}>
                       <td>
-                        <div className="user-cell">
-                          <span className="u-name">{act.userName}</span>
-                          {act.userEmail && (
-                            <span className="u-email">{act.userEmail}</span>
-                          )}
-                        </div>
+                        <UserName
+                          userId={item.userId}
+                          name={item.userName}
+                          level={item.userLevel}
+                        />
                       </td>
                       <td>
-                        <strong>{act.quizTitle}</strong>
-                        <div
-                          className="text-muted"
-                          style={{ fontSize: "0.75rem" }}
-                        >
-                          {act.part}
-                        </div>
+                        <strong>{item.quizTitle}</strong>
+                        <small>{item.part}</small>
                       </td>
+                      <td>{item.score}</td>
                       <td>
-                        <span
-                          className={`badge-score ${getScoreBadgeClass(act.score)}`}
-                        >
-                          {act.score} đ
-                        </span>
-                      </td>
-                      <td>
-                        <div
-                          className="d-flex align-items-center gap-1 text-muted"
-                          style={{ fontSize: "0.8rem" }}
-                        >
-                          <Clock size={12} /> {formatDate(act.completedAt)}
-                        </div>
+                        {new Date(item.completedAt).toLocaleString("vi-VN", {
+                          day: "2-digit",
+                          month: "2-digit",
+                          hour: "2-digit",
+                          minute: "2-digit",
+                        })}
                       </td>
                     </tr>
                   ))
-                ) : (
-                  <tr>
-                    <td colSpan="4" className="text-center py-4 text-muted">
-                      Chưa có lượt nộp bài nào
-                    </td>
-                  </tr>
                 )}
               </tbody>
             </table>
           </div>
-        </div>
+        </section>
+        <section className="growth-panel growth-parts">
+          <header>
+            <BarChart3 size={20} />
+            <h2>Kho đề theo Part</h2>
+          </header>
+          <ol>
+            {stats?.partDistribution?.map((item) => (
+              <li key={item.part}>
+                <div>
+                  <span>{item.part}</span>
+                  <strong>{item.count} đề</strong>
+                </div>
+                <div className="growth-part-track">
+                  <span
+                    style={{ width: (item.count / totalParts) * 100 + "%" }}
+                  />
+                </div>
+              </li>
+            ))}
+          </ol>
+        </section>
       </div>
-
-      {/* QUICK ACTIONS BAR */}
-      <div className="quick-actions-bar">
-        <div className="qa-left">
-          <h4>Tác vụ quản trị</h4>
-          <p>Các tác vụ thường xuyên dành cho Quản trị viên hệ thống</p>
-        </div>
-        <div className="qa-buttons">
-          <button
-            className="btn-qa primary"
-            onClick={() => navigate("/admin/manage-quiz")}
-          >
-            <PlusCircle size={16} /> Quản lý đề thi
-          </button>
-          <button
-            className="btn-qa outline"
-            onClick={() => navigate("/admin/manage-users")}
-          >
-            <UserCheck size={16} /> Danh sách học viên
-          </button>
-          <button
-            className="btn-qa outline"
-            onClick={() => navigate("/admin/manage-pay")}
-          >
-            <CreditCard size={16} /> Lịch sử thanh toán
-          </button>
-        </div>
-      </div>
+      <section className="growth-panel growth-leaders">
+        <header>
+          <h2>Tiến độ học tập</h2>
+          <p>5 học viên có XP cao nhất</p>
+        </header>
+        <ol>
+          {growth.leaders?.map((person) => (
+            <li key={person.userId}>
+              <UserName user={person} />
+              <span>
+                Cấp {person.level} · {person.xpPoints.toLocaleString("vi-VN")}{" "}
+                XP
+              </span>
+            </li>
+          ))}
+        </ol>
+      </section>
+      <nav className="growth-quick" aria-label="Tác vụ quản trị">
+        <button type="button" onClick={() => navigate("/admin/manage-quiz")}>
+          Quản lý đề TOEIC
+          <ArrowUpRight size={17} />
+        </button>
+        <button type="button" onClick={() => navigate("/admin/manage-users")}>
+          Xem học viên
+          <ArrowUpRight size={17} />
+        </button>
+        <button type="button" onClick={() => navigate("/admin/manage-pay")}>
+          Lịch sử VNPay
+          <ArrowUpRight size={17} />
+        </button>
+        <button
+          type="button"
+          onClick={() => navigate("/admin/manage-contacts")}
+        >
+          Phản hồi học viên
+          <ArrowUpRight size={17} />
+        </button>
+      </nav>
     </div>
   );
-};
-
-export default Dashboard;
+}

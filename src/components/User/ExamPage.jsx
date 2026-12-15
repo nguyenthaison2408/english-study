@@ -1,3 +1,5 @@
+import { WalletButton } from "../../contexts/WalletContext";
+import UserName from "../UI/UserName";
 import ThemeToggle from "../UI/ThemeToggle";
 import Brand from "../UI/Brand";
 import React, { useEffect, useState } from "react";
@@ -207,9 +209,14 @@ const ExamPage = () => {
       <main className="library-main">
         <div className="library-topbar">
           <ThemeToggle compact />
+          <WalletButton compact />
           <span>Không gian luyện tập</span>
           <Link to={isAuthenticated ? "/userprofile" : "/login"}>
-            {isAuthenticated ? user?.name || "Tài khoản" : "Đăng nhập"}{" "}
+            {isAuthenticated ? (
+              <UserName user={user} name="Tài khoản" />
+            ) : (
+              "Đăng nhập"
+            )}{" "}
             <ArrowUpRight size={16} />
           </Link>
         </div>

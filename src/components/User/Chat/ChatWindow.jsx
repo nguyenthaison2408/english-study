@@ -1,3 +1,4 @@
+import UserName from "../../UI/UserName";
 import EmojiPicker, { quickEmojis } from "./EmojiPicker";
 import { useEffect, useRef, useState } from "react";
 import {
@@ -116,7 +117,9 @@ export default function ChatWindow({
         </button>
         <Avatar user={friend} size={39} />
         <div>
-          <h3>{friend.name}</h3>
+          <h3>
+            <UserName user={friend} />
+          </h3>
           <small>
             {friend.isOnline ? "Đang trực tuyến" : "Bạn học THS English"}
           </small>

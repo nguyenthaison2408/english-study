@@ -1,3 +1,4 @@
+import UserName from "../UI/UserName";
 import ForumIcon from "./ForumIcon";
 import Avatar from "../UI/Avatar";
 // src/components/Forum/Forum.jsx
@@ -366,7 +367,9 @@ const Forum = () => {
           <Avatar user={member} size={36} />
         </div>
         <div className="member-info">
-          <span className="member-name">{displayName}</span>
+          <span className="member-name">
+            <UserName user={member} name={displayName} />
+          </span>
           <div className="member-meta">
             <span className="member-level">Lv. {member.level || 1}</span>
             {member.role === "admin" && (
@@ -396,7 +399,9 @@ const Forum = () => {
                 <div className="avatar-circle">
                   <Avatar user={user} size={54} />
                 </div>
-                <h3>Xin chào, {user?.name}</h3>
+                <h3>
+                  <UserName user={user} />
+                </h3>
                 <p>
                   Level {user?.level || 1} • {user?.xpPoints || 0} XP
                 </p>
@@ -589,7 +594,10 @@ const Forum = () => {
                   {selectedAuthor && (
                     <div className="author-filter" role="status">
                       <span>
-                        Bài viết của <strong>{selectedAuthor.name}</strong>
+                        Bài viết của{" "}
+                        <strong>
+                          <UserName user={selectedAuthor} />
+                        </strong>
                       </span>
                       <button onClick={() => setSelectedAuthor(null)}>
                         Xem tất cả
@@ -729,7 +737,12 @@ const Forum = () => {
                                     />
                                   </div>
                                   <div className="req-info">
-                                    <span className="req-name">{req.name}</span>
+                                    <span className="req-name">
+                                      <UserName
+                                        user={req}
+                                        userId={req.userId || req.senderId}
+                                      />
+                                    </span>
                                     <span className="req-mutual">
                                       {req.mutual} bạn chung
                                     </span>
@@ -826,7 +839,9 @@ const Forum = () => {
                               />
                               <span className="online-dot"></span>
                             </div>
-                            <span className="online-name">{friend.name}</span>
+                            <span className="online-name">
+                              <UserName user={friend} />
+                            </span>
                           </div>
                         ))
                     ) : (
