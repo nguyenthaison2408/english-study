@@ -32,7 +32,7 @@ export default function SideBar() {
   const content = (
     <>
       <Brand />
-      <p className="learner-sidebar__eyebrow">GÓC LUYỆN TOEIC</p>
+      <p className="learner-sidebar__eyebrow">Góc luyện TOEIC</p>
       <nav aria-label="Điều hướng học tập">
         {items.map(([to, label, Icon]) => (
           <NavLink key={to} to={to} onClick={() => setOpen(false)}>

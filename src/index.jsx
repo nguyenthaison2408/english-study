@@ -88,6 +88,7 @@ import "./styles/learning-system.scss";
 import "./styles/redesign.scss";
 import "./styles/revision.scss";
 import "./styles/theme.scss";
+import "./styles/unslop.scss";
 
 const root = ReactDOM.createRoot(document.getElementById("root"));
 

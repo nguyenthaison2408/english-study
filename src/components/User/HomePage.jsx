@@ -56,7 +56,7 @@ export default function HomePage() {
         </div>
         <header className="dashboard-heading">
           <LearningArt />
-          <p className="ths-eyebrow">HÀNH TRÌNH LUYỆN TOEIC</p>
+          <p className="ths-eyebrow">Hành trình luyện TOEIC</p>
           <h1>
             Chào {user?.name || "bạn"},<br />
             <span>hôm nay luyện TOEIC nhé?</span>

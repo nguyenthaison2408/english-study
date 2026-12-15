@@ -1,113 +1,128 @@
-import React, { useState, useMemo, useEffect } from 'react';
-import VocabCard from './VocabCard';
-import VocabModal from './VocabModal';
-import vocabData from '../../data/toeic_vocab.json';
-import './Vocab.scss';
+import { useState, useMemo } from "react";
+import { Search, X, ArrowLeft, ArrowRight, BookOpen } from "lucide-react";
+import VocabCard from "./VocabCard";
+import VocabModal from "./VocabModal";
+import vocabData from "../../data/toeic_vocab.json";
+import "./Vocab.scss";
 
 const ITEMS_PER_PAGE = 12;
-
-const VocabPage = () => {
+const normalize = (value) =>
+  value
+    .toLowerCase()
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .replace(/đ/g, "d");
+export default function VocabPage() {
   const [selectedWord, setSelectedWord] = useState(null);
   const [currentPage, setCurrentPage] = useState(1);
-  const [searchTerm, setSearchTerm] = useState('');
-
-  const normalizeStr = (str) => {
-    return str.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
-  };
-
+  const [searchTerm, setSearchTerm] = useState("");
   const filteredWords = useMemo(() => {
-    if (!searchTerm.trim()) return vocabData;
-    const term = normalizeStr(searchTerm);
-    return vocabData.filter((item) => {
-      const wordMatch = normalizeStr(item.word).includes(term);
-      const meaningViMatch = item.meanings.some((m) =>
-        normalizeStr(m.meaning_vi || '').includes(term)
-      );
-      return wordMatch || meaningViMatch;
-    });
-  }, [searchTerm]); 
-
+    const term = normalize(searchTerm.trim());
+    return term
+      ? vocabData.filter(
+          (item) =>
+            normalize(item.word).includes(term) ||
+            item.meanings.some((m) =>
+              normalize(m.meaning_vi || "").includes(term),
+            ),
+        )
+      : vocabData;
+  }, [searchTerm]);
   const totalPages = Math.ceil(filteredWords.length / ITEMS_PER_PAGE);
   const startIndex = (currentPage - 1) * ITEMS_PER_PAGE;
-  const endIndex = startIndex + ITEMS_PER_PAGE;
-  const currentWords = filteredWords.slice(startIndex, endIndex);
-
-  useEffect(() => { setCurrentPage(1); }, [searchTerm]);
-
-  const goToPage = (page) => {
-    if (page >= 1 && page <= totalPages) setCurrentPage(page);
+  const updateSearch = (value) => {
+    setSearchTerm(value);
+    setCurrentPage(1);
   };
-
   return (
-    <div className="vocab-page-custom">
+    <main id="toeic-vocabulary" className="vocab-page-custom">
       <div className="vocab-container">
-        <h1 className="page-title">TOEIC Vocabulary</h1>
-
-        {/* --- Phần Tìm Kiếm Tự Code (Không Bootstrap) --- */}
-        <div className="search-wrapper">
-          <div className="search-box-custom">
-            <span className="search-icon">🔍</span>
+        <header className="vocabulary-heading">
+          <p className="vocabulary-kicker">
+            <BookOpen size={18} strokeWidth={1.5} /> Listening & Reading / Từ
+            vựng
+          </p>
+          <h1>Từ vựng TOEIC</h1>
+          <p>Tra nghĩa, nghe phát âm và xem cách dùng từ trong ngữ cảnh.</p>
+        </header>
+        <section className="vocabulary-toolbar" aria-label="Tra cứu từ vựng">
+          <div className="vocabulary-search">
+            <Search size={18} strokeWidth={1.5} aria-hidden="true" />
+            <label htmlFor="vocabulary-search" className="visually-hidden">
+              Tìm từ hoặc nghĩa tiếng Việt
+            </label>
             <input
-              type="text"
-              className="search-input"
-              placeholder="Tìm từ tiếng Anh hoặc nghĩa tiếng Việt..."
+              id="vocabulary-search"
+              type="search"
+              placeholder="Tìm từ hoặc nghĩa tiếng Việt"
               value={searchTerm}
-              onChange={(e) => setSearchTerm(e.target.value)}
+              onChange={(e) => updateSearch(e.target.value)}
             />
             {searchTerm && (
-              <button className="clear-btn" onClick={() => setSearchTerm('')}>✕</button>
+              <button
+                type="button"
+                onClick={() => updateSearch("")}
+                aria-label="Xóa tìm kiếm"
+              >
+                <X size={18} strokeWidth={1.5} />
+              </button>
             )}
           </div>
-        </div>
-
-        {searchTerm && (
-          <div className="search-result-count">
-            Tìm thấy <strong>{filteredWords.length}</strong> kết quả
-          </div>
-        )}
-
-        {/* --- Phần Grid Từ Vựng --- */}
-        {currentWords.length === 0 ? (
-          <div style={{ textAlign: 'center', color: '#888', fontSize: '1.2rem' }}>
-            <p>Không tìm thấy từ vựng nào.</p>
+          <p role="status" className="vocabulary-count">
+            {filteredWords.length.toLocaleString("vi-VN")}{" "}
+            {searchTerm ? "kết quả" : "từ trong thư viện"}
+          </p>
+        </section>
+        {filteredWords.length ? (
+          <div className="vocabulary-grid">
+            {filteredWords
+              .slice(startIndex, startIndex + ITEMS_PER_PAGE)
+              .map((word) => (
+                <VocabCard
+                  key={word.word}
+                  word={word}
+                  onClick={setSelectedWord}
+                />
+              ))}
           </div>
         ) : (
-          <div className="vocab-grid-custom">
-            {currentWords.map((word, i) => (
-              <VocabCard
-                key={startIndex + i}
-                word={word}
-                onClick={setSelectedWord}
-              />
-            ))}
-          </div>
+          <section className="vocabulary-empty">
+            <BookOpen size={28} strokeWidth={1.5} />
+            <h2>Chưa tìm thấy từ phù hợp</h2>
+            <p>Thử một từ tiếng Anh hoặc nghĩa tiếng Việt khác.</p>
+            <button type="button" onClick={() => updateSearch("")}>
+              Xem toàn bộ từ vựng
+            </button>
+          </section>
         )}
-
-        {/* --- Phần Phân Trang --- */}
-        {filteredWords.length > 0 && totalPages > 1 && (
-          <div className="pagination-custom">
+        {totalPages > 1 && (
+          <nav
+            className="vocabulary-pagination"
+            aria-label="Phân trang từ vựng"
+          >
             <button
-              className="page-btn"
-              onClick={() => goToPage(currentPage - 1)}
+              type="button"
+              onClick={() => setCurrentPage((p) => p - 1)}
               disabled={currentPage === 1}
             >
-              Previous
+              <ArrowLeft size={16} />
+              Trang trước
             </button>
-            <span className="page-info">Trang {currentPage} / {totalPages}</span>
+            <span aria-live="polite">
+              Trang {currentPage} / {totalPages}
+            </span>
             <button
-              className="page-btn"
-              onClick={() => goToPage(currentPage + 1)}
+              type="button"
+              onClick={() => setCurrentPage((p) => p + 1)}
               disabled={currentPage === totalPages}
             >
-              Next
+              Trang sau
+              <ArrowRight size={16} />
             </button>
-          </div>
+          </nav>
         )}
       </div>
-
       <VocabModal word={selectedWord} onClose={() => setSelectedWord(null)} />
-    </div>
+    </main>
   );
-};
-
-export default VocabPage;
+}

@@ -1,30 +1,49 @@
-import React from 'react';
-import './Vocab.scss';
+import { useState } from "react";
+import { BookOpen, ArrowUpRight } from "lucide-react";
+import SpeechButton from "../UI/SpeechButton";
 
-const VocabCard = ({ word, onClick }) => {
-  const { word: term, meanings } = word;
-  const shortMeaning = meanings[0]?.meaning_vi?.split(', ')[0] || '—';
-
+export default function VocabCard({ word, onClick }) {
+  const [imageFailed, setImageFailed] = useState(false);
+  const first = word.meanings?.[0];
   return (
-    <div 
-      className="vocab-card-custom" 
-      onClick={() => onClick(word)}
-    >
-      <div className="card-img-wrapper">
-        {word.image && word.image !== "logo" ? (
-          <img src={word.image} alt={term} />
-        ) : (
-          <span style={{ fontSize: '12px', color: '#e64a19' }}>IMG</span>
-        )}
+    <article className="vocabulary-entry">
+      <button
+        type="button"
+        className="vocabulary-entry__detail"
+        onClick={() => onClick(word)}
+        aria-label={"Xem từ " + word.word}
+      >
+        <span className="vocabulary-entry__image" aria-hidden="true">
+          {word.image && word.image !== "logo" && !imageFailed ? (
+            <img
+              src={word.image}
+              alt=""
+              width="56"
+              height="56"
+              loading="lazy"
+              onError={() => setImageFailed(true)}
+            />
+          ) : (
+            <BookOpen size={22} strokeWidth={1.5} />
+          )}
+        </span>
+        <span className="vocabulary-entry__copy">
+          <span className="vocabulary-entry__word">
+            {word.word}
+            <ArrowUpRight size={16} strokeWidth={1.5} />
+          </span>
+          <span className="vocabulary-entry__phonetic">
+            {word.phonetic?.us || word.phonetic?.uk || first?.partOfSpeech}
+          </span>
+          <span className="vocabulary-entry__meaning">
+            {first?.meaning_vi || "Chưa có nghĩa tiếng Việt"}
+          </span>
+        </span>
+      </button>
+      <div className="vocabulary-entry__footer">
+        <span>{first?.partOfSpeech || "Từ vựng"}</span>
+        <SpeechButton text={word.word} />
       </div>
-
-      <h3 className="card-word">{term}</h3>
-
-      <div className="card-meaning">
-        <span>{shortMeaning}</span>
-      </div>
-    </div>
+    </article>
   );
-};
-
-export default VocabCard;
+}

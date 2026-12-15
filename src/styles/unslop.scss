@@ -1,0 +1,151 @@
+/* Polish pass using unslop by Damir Sokolovsky (@heydamir), CC BY 4.0.
+   Keep the THS TOEIC brand, existing visual and requested chat emoji feature. */
+.ths-eyebrow,
+.ths-home .ths-eyebrow,
+.ths-hero__copy > .ths-eyebrow {
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: 0;
+  text-transform: none;
+  line-height: 1.5;
+}
+.ths-header__nav a {
+  font-weight: 500;
+  letter-spacing: 0;
+}
+.ths-hero--toeic {
+  padding-top: 64px;
+  padding-bottom: 64px;
+  gap: 48px;
+}
+.ths-hero--toeic h1 {
+  font-weight: 500;
+  line-height: 1.08;
+  letter-spacing: -0.03em;
+}
+.ths-hero--toeic .ths-hero__description {
+  font-size: 17px;
+  line-height: 1.7;
+}
+.ths-hero--toeic .ths-hero__proof {
+  font-size: 12px;
+  gap: 16px;
+}
+.ths-home .ths-path-label {
+  font-size: 12px;
+  letter-spacing: 0;
+  font-weight: 500;
+}
+.ths-home .ths-path-card h3,
+.ths-home .ths-section-heading h2,
+.ths-home .ths-method h2,
+.ths-home .ths-contact h2 {
+  font-weight: 500;
+}
+.ths-home .ths-path-card {
+  border-radius: 16px;
+  box-shadow: none;
+  transition:
+    background-color 160ms var(--ease-out),
+    border-color 160ms var(--ease-out);
+}
+.ths-home .ths-path-card:hover {
+  transform: none;
+  box-shadow: none;
+}
+.ths-home .ths-path-icon {
+  width: 40px;
+  height: 40px;
+  border-radius: 8px;
+}
+.ths-home .warmup-card {
+  border-radius: 16px;
+}
+.ths-home .warmup-card__top {
+  padding: 20px 24px;
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: 0;
+}
+.ths-home .warmup-part {
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: 0;
+}
+.ths-home .warmup-options button {
+  font-weight: 400;
+  border-radius: 8px;
+}
+.learner-sidebar__eyebrow {
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: 0;
+  margin: 32px 12px 8px;
+}
+.learner-sidebar nav a {
+  min-height: 40px;
+  padding: 8px 12px;
+  font-weight: 400;
+}
+.learner-sidebar nav {
+  gap: 4px;
+}
+.learner-sidebar nav svg {
+  width: 18px;
+  height: 18px;
+  stroke-width: 1.5;
+}
+.vocab2-page .section-title h2 {
+  font-weight: 500;
+}
+.vocab2-page .lesson-title {
+  font-weight: 500;
+}
+.vocab2-page .icon-circle {
+  display: grid;
+  place-items: center;
+}
+.revision-words .header-icon {
+  display: grid;
+  place-items: center;
+}
+.revision-words .header-info > p {
+  font-size: 12px;
+  letter-spacing: 0;
+  text-transform: none;
+}
+.learner-dashboard .dashboard-stats > div {
+  border-radius: 12px;
+}
+.learner-dashboard .dashboard-stats strong {
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+}
+:root[data-theme="dark"] .ths-button:not(.ths-button--light) {
+  background: #cfddc1;
+  color: #18231a;
+  border-color: #cfddc1;
+}
+:root[data-theme="dark"] .ths-button:not(.ths-button--light):hover {
+  background: #e0e9d6;
+  color: #18231a;
+}
+@media (max-width: 767px) {
+  .ths-hero--toeic {
+    padding-top: 40px;
+    padding-bottom: 40px;
+    gap: 32px;
+  }
+  .ths-hero--toeic h1 {
+    font-size: 44px;
+  }
+  .ths-hero--toeic .ths-hero__copy > .ths-eyebrow {
+    font-size: 12px;
+  }
+  .ths-hero--toeic .ths-hero__description {
+    font-size: 16px;
+  }
+  .ths-hero--toeic .ths-hero__proof {
+    gap: 12px;
+  }
+}

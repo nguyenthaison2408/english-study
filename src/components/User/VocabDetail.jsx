@@ -1,6 +1,7 @@
+import TopicIcon from "../UI/TopicIcon";
 import React, { useState, useMemo } from "react";
 import WordsList from "./WordsList";
-import vocabData from '../../data/toeic_vocab.json'; // Đảm bảo đường dẫn đúng tới file json của bạn
+import vocabData from "../../data/toeic_vocab.json"; // Đảm bảo đường dẫn đúng tới file json của bạn
 import "./VocabDetail.scss";
 
 // --- KHAI BÁO DANH SÁCH CHỦ ĐỀ (STATIC DATA) ---
@@ -12,7 +13,7 @@ const BASIC_TOPICS = [
   "Giao Thông & Đường Phố",
   "Thể Thao & Thi Đấu",
   "Cơ Thể & Sức Khỏe",
-  "Gia Đình & Mối Quan Hệ"
+  "Gia Đình & Mối Quan Hệ",
 ];
 
 const TOEIC_TOPICS = [
@@ -26,7 +27,7 @@ const TOEIC_TOPICS = [
   "Công Nghệ Cho Công Sở",
   "Nhà Cửa & Kiến Trúc",
   "Máy Vi Tính",
-  "Chủ đề khác"
+  "Chủ đề khác",
 ];
 
 export default function VocabDetail({ topic, onBack }) {
@@ -42,38 +43,37 @@ export default function VocabDetail({ topic, onBack }) {
       allowedTopics = TOEIC_TOPICS;
     } else {
       // Mặc định gộp cả hai nếu không khớp (hoặc cho các bộ khác)
-      allowedTopics = [...BASIC_TOPICS, ...TOEIC_TOPICS]; 
+      allowedTopics = [...BASIC_TOPICS, ...TOEIC_TOPICS];
     }
 
     const groups = {};
-    
-    vocabData.forEach(item => {
+
+    vocabData.forEach((item) => {
       const topicName = item.topic || "Chủ đề khác";
 
       // 2. Chỉ lấy các từ thuộc chủ đề cho phép
       if (allowedTopics.includes(topicName)) {
-        
         if (!groups[topicName]) {
           groups[topicName] = {
             id: Object.keys(groups).length + 1,
             title: topicName,
-            icon: getIcon(topicName),
-            learned: 0, 
+
+            learned: 0,
             total: 0,
             review: 0,
-            words: []
+            words: [],
           };
         }
-        
+
         groups[topicName].total++;
-        
+
         // 3. Đẩy dữ liệu vào mảng words
         groups[topicName].words.push({
           ...item, // <--- QUAN TRỌNG: Copy toàn bộ thuộc tính gốc (phonetic, image, meanings...) để Modal dùng
           id: groups[topicName].words.length + 1,
           // Các trường phụ trợ để hiển thị list bên ngoài cho nhanh
           type: item.meanings[0]?.partOfSpeech || "noun",
-          meaning: item.meanings[0]?.meaning_vi || ""
+          meaning: item.meanings[0]?.meaning_vi || "",
         });
       }
     });
@@ -81,29 +81,27 @@ export default function VocabDetail({ topic, onBack }) {
     return Object.values(groups);
   }, [topic]);
 
-  // Hàm lấy icon emoji
-  function getIcon(topicName) {
-    const map = {
-      "Hợp Đồng": "📝", "Thị Trường": "📈", "Sự Bảo Hành": "🛡️", "Kế Hoạch Kinh Doanh": "📊",
-      "Hội Nghị": "🤝", "Máy Vi Tính": "💻", "Công Nghệ Cho Công Sở": "🖨️", "Các Quy Trình Trong Công Sở": "📋",
-      "Cơ Thể & Sức Khỏe": "🏥", "Động Vật & Tự Nhiên": "🌿", "Quần Áo & Thời Trang": "👗", "Ẩm Thực & Ăn Uống": "🍔",
-      "Nhà Cửa & Kiến Trúc": "🏠", "Trường Học & Giáo Dục": "🎓", "Biển & Đại Dương": "🌊", "Giao Thông & Đường Phố": "🚦",
-      "Gia Đình & Mối Quan Hệ": "👨‍👩‍👧", "Thể Thao & Thi Đấu": "⚽", "Chủ đề khác": "📚"
-    };
-    return map[topicName] || "📖";
-  }
-
   // Nếu đã chọn bài học thì hiển thị danh sách từ
   if (selectedLesson) {
-    return <WordsList lesson={selectedLesson} onBack={() => setSelectedLesson(null)} />;
+    return (
+      <WordsList
+        lesson={selectedLesson}
+        onBack={() => setSelectedLesson(null)}
+      />
+    );
   }
 
   // Màn hình danh sách các chủ đề (Grid)
   return (
     <div className="vocab-detail-container">
       <div className="top-nav">
-        <button onClick={onBack} className="back-link">← Quay lại thư viện</button>
-        <span className="current-topic-title" style={{marginLeft: '15px', fontWeight: 'bold', color: '#555'}}>
+        <button onClick={onBack} className="back-link">
+          ← Quay lại thư viện
+        </button>
+        <span
+          className="current-topic-title"
+          style={{ marginLeft: "15px", fontWeight: "bold", color: "#555" }}
+        >
           {topic.title}
         </span>
       </div>
@@ -111,22 +109,35 @@ export default function VocabDetail({ topic, onBack }) {
       <div className="lessons-grid">
         {lessons.length > 0 ? (
           lessons.map((lesson) => (
-            <button key={lesson.id} className="lesson-item" onClick={() => setSelectedLesson(lesson)}>
+            <button
+              key={lesson.id}
+              className="lesson-item"
+              onClick={() => setSelectedLesson(lesson)}
+            >
               <div className="icon-circle">
-                <span className="emoji-icon">{lesson.icon}</span>
+                <TopicIcon name={lesson.title} />
               </div>
               <h3 className="lesson-title">{lesson.title}</h3>
-              <div className="lesson-stats"><span>{lesson.total} từ vựng</span></div></button>
+              <div className="lesson-stats">
+                <span>{lesson.total} từ vựng</span>
+              </div>
+            </button>
           ))
         ) : (
-          <div style={{gridColumn: "1/-1", textAlign: "center", padding: "20px"}}>
+          <div
+            style={{ gridColumn: "1/-1", textAlign: "center", padding: "20px" }}
+          >
             <p>Không tìm thấy chủ đề nào cho mục này.</p>
           </div>
         )}
       </div>
 
       <div className="footer-action">
-        <button className="btn-learn-new" disabled={!lessons.length} onClick={() => setSelectedLesson(lessons[0])}>
+        <button
+          className="btn-learn-new"
+          disabled={!lessons.length}
+          onClick={() => setSelectedLesson(lessons[0])}
+        >
           Bắt đầu từ chủ đề đầu tiên
         </button>
       </div>

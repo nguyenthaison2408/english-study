@@ -42,14 +42,14 @@ function Warmup() {
     <div className="warmup-card">
       <div className="warmup-card__top">
         <span>
-          <span className="warmup-dot" /> TOEIC READING
+          <span className="warmup-dot" /> TOEIC Reading
         </span>
         <span>
           {index + 1} / {samples.length}
         </span>
       </div>
       <div className="warmup-card__body">
-        <span className="warmup-part">PART 5 · HOÀN THÀNH CÂU</span>
+        <span className="warmup-part">Part 5 · Hoàn thành câu</span>
         <h2>{q.text}</h2>
         <div className="warmup-options">
           {q.options.map((option, i) => (
@@ -81,7 +81,7 @@ function Warmup() {
             <>
               <strong>
                 {answer === q.correct
-                  ? "Chính xác. Làm tốt lắm!"
+                  ? "Đúng đáp án"
                   : "Thử lại trong câu tiếp theo nhé."}
               </strong>
               <p>{q.note}</p>
@@ -108,7 +108,7 @@ const paths = [
   {
     Icon: Headphones,
     title: "Nghe rõ hơn, hiểu nhiều hơn.",
-    label: "LISTENING · PART 1–4",
+    label: "Listening · Part 1–4",
     text: "Luyện nghe từ mô tả tranh đến hội thoại và bài nói ngắn.",
     part: 1,
     color: "sage",
@@ -116,7 +116,7 @@ const paths = [
   {
     Icon: BookOpen,
     title: "Đọc hiểu, không chỉ đọc qua.",
-    label: "READING · PART 5–7",
+    label: "Reading · Part 5–7",
     text: "Củng cố ngữ pháp, mở rộng từ vựng và luyện đọc theo ngữ cảnh.",
     part: 5,
     color: "sand",
@@ -124,7 +124,7 @@ const paths = [
   {
     Icon: Sparkles,
     title: "Có thắc mắc? Cứ hỏi AI.",
-    label: "TRỢ LÝ HỌC TẬP",
+    label: "Trợ lý học tập",
     text: "Trao đổi bằng tiếng Anh, giải thích điểm ngữ pháp còn vướng.",
     to: "/chatpage",
     color: "lilac",
@@ -137,14 +137,14 @@ export default function Home() {
       <section className="ths-hero ths-hero--toeic">
         <div className="ths-hero__copy">
           <p className="ths-eyebrow">
-            <span /> WEBSITE LUYỆN THI TOEIC ONLINE
+            <span /> Website luyện thi TOEIC online
           </p>
           <h1>
-            Luyện TOEIC.
+            Luyện TOEIC
             <br />
             <em>
               Vững từng
-              <br className="hero-break" /> kỹ năng.
+              <br className="hero-break" /> kỹ năng
             </em>
           </h1>
           <p className="ths-hero__description">
@@ -181,7 +181,7 @@ export default function Home() {
       {isAuthenticated && (
         <div className="ths-resume">
           <div>
-            <span className="ths-eyebrow">CHÀO MỪNG TRỞ LẠI</span>
+            <span className="ths-eyebrow">Tiếp tục luyện TOEIC</span>
             <h2>{user?.name || "Bạn"} ơi, cùng học tiếp nhé.</h2>
           </div>
           <Link className="ths-button ths-button--light" to="/homepage">
@@ -191,11 +191,11 @@ export default function Home() {
       )}
       <section className="toeic-try" aria-labelledby="toeic-try-title">
         <div className="toeic-try__copy">
-          <p className="ths-eyebrow">THỬ MỘT CÂU TOEIC</p>
+          <p className="ths-eyebrow">Thử một câu TOEIC</p>
           <h2 id="toeic-try-title">
-            Bắt nhịp Part 5.
+            Bắt nhịp Part 5
             <br />
-            Ngay từ câu đầu tiên.
+            Ngay từ câu đầu tiên
           </h2>
           <p>
             Chọn đáp án để xem giải thích ngắn. Đây là câu hỏi minh họa; bạn có
@@ -210,8 +210,8 @@ export default function Home() {
       <section className="ths-paths">
         <div className="ths-section-heading">
           <div>
-            <p className="ths-eyebrow">LUYỆN TOEIC THEO TỪNG PART</p>
-            <h2>Chọn kỹ năng TOEIC bạn muốn luyện.</h2>
+            <p className="ths-eyebrow">Luyện TOEIC theo từng Part</p>
+            <h2>Chọn kỹ năng TOEIC bạn muốn luyện</h2>
           </div>
           <Link to="/exams">
             Khám phá kho đề <ArrowUpRight size={17} />
@@ -240,7 +240,7 @@ export default function Home() {
       </section>
       <section className="ths-method">
         <div>
-          <p className="ths-eyebrow">ÍT ÁP LỰC HƠN. NHIỀU TIẾN BỘ HƠN.</p>
+          <p className="ths-eyebrow">Luyện tập theo nhịp của bạn</p>
           <h2>
             Một thói quen nhỏ.
             <br />
@@ -284,7 +284,7 @@ export default function Home() {
       </section>
       <section className="ths-contact">
         <div>
-          <p className="ths-eyebrow">CÙNG LÀM TỐT HƠN</p>
+          <p className="ths-eyebrow">Góp ý cho THS English</p>
           <h2>
             Một ý kiến nhỏ,
             <br />

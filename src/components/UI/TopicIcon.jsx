@@ -1,0 +1,45 @@
+import {
+  BookOpen,
+  FileText,
+  TrendingUp,
+  ShieldCheck,
+  BriefcaseBusiness,
+  Users,
+  Monitor,
+  Printer,
+  ClipboardList,
+  HeartPulse,
+  Leaf,
+  Shirt,
+  Utensils,
+  House,
+  GraduationCap,
+  Waves,
+  Car,
+  UsersRound,
+  Trophy,
+} from "lucide-react";
+const icons = {
+  "Hợp Đồng": FileText,
+  "Thị Trường": TrendingUp,
+  "Sự Bảo Hành": ShieldCheck,
+  "Kế Hoạch Kinh Doanh": BriefcaseBusiness,
+  "Hội Nghị": Users,
+  "Máy Vi Tính": Monitor,
+  "Công Nghệ Cho Công Sở": Printer,
+  "Các Quy Trình Trong Công Sở": ClipboardList,
+  "Cơ Thể & Sức Khỏe": HeartPulse,
+  "Động Vật & Tự Nhiên": Leaf,
+  "Quần Áo & Thời Trang": Shirt,
+  "Ẩm Thực & Ăn Uống": Utensils,
+  "Nhà Cửa & Kiến Trúc": House,
+  "Trường Học & Giáo Dục": GraduationCap,
+  "Biển & Đại Dương": Waves,
+  "Giao Thông & Đường Phố": Car,
+  "Gia Đình & Mối Quan Hệ": UsersRound,
+  "Thể Thao & Thi Đấu": Trophy,
+};
+export default function TopicIcon({ name, size = 24 }) {
+  const Icon = icons[name] || BookOpen;
+  return <Icon size={size} strokeWidth={1.5} aria-hidden="true" />;
+}

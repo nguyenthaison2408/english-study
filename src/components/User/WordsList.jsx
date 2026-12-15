@@ -1,3 +1,4 @@
+import TopicIcon from "../UI/TopicIcon";
 import { useState } from "react";
 import { ArrowLeft, BookOpen } from "lucide-react";
 import VocabModal from "./VocabModal";
@@ -15,9 +16,11 @@ export default function WordsList({ lesson, onBack }) {
         >
           <ArrowLeft size={21} />
         </button>
-        <span className="header-icon">{lesson.icon}</span>
+        <span className="header-icon">
+          <TopicIcon name={lesson.title} size={28} />
+        </span>
         <div className="header-info">
-          <p>TỪ VỰNG THEO CHỦ ĐỀ</p>
+          <p>Từ vựng theo chủ đề</p>
           <h1>{lesson.title}</h1>
           <span>{lesson.total} từ · Bấm loa để nghe, bấm từ để xem ví dụ</span>
         </div>

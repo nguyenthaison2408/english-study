@@ -53,7 +53,7 @@ export default function UserProfile() {
       <main>
         <div className="profile-page-heading">
           <div>
-            <p className="ths-eyebrow">KHÔNG GIAN CÁ NHÂN</p>
+            <p className="ths-eyebrow">Hồ sơ học tập</p>
             <h1>Hành trình mang tên bạn.</h1>
           </div>
           <button className="profile-edit" onClick={() => setOpen(true)}>
@@ -65,7 +65,7 @@ export default function UserProfile() {
             <section className="profile-member-cover">
               <div className="profile-member-copy">
                 <span className="profile-member-badge">
-                  <GraduationCap size={15} /> HỌC VIÊN THS ENGLISH
+                  <GraduationCap size={15} /> Học viên THS English
                 </span>
                 <div className="profile-member-identity">
                   <Avatar user={user} size={76} />
@@ -154,9 +154,7 @@ export default function UserProfile() {
                 <QrCode size={37} />
               </div>
               <div>
-                <span className="profile-mini-label">
-                  THÊM LỰA CHỌN LUYỆN TẬP
-                </span>
+                <span className="profile-mini-label">Đề luyện có phí</span>
                 <h2>Mở khóa đề luyện bằng QR.</h2>
                 <p>
                   Chọn đề, xem mã và theo dõi quyền truy cập ngay trên website.
@@ -168,7 +166,7 @@ export default function UserProfile() {
             </section>
             <section className="profile-next">
               <header>
-                <p className="ths-eyebrow">MỘT BƯỚC TIẾP THEO</p>
+                <p className="ths-eyebrow">Tiếp tục học</p>
                 <h2>Học tiếp theo cách của bạn.</h2>
               </header>
               <div className="ths-profile__links">
