@@ -4,8 +4,8 @@ import axiosInstance from '../utils/axios.config';
 class ChatService {
 
   // gửi tin nhắn
-  async sendChat(to, text) {
-    const response = await axiosInstance.post('/chats', {to,text});
+  async sendChat(to, text, attachments = []) {
+    const response = await axiosInstance.post('/chats', {to,text,attachments});
     return response.data;
   }
 

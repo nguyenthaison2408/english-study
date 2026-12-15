@@ -1,3 +1,4 @@
+import ThemeToggle from "../UI/ThemeToggle";
 import { useState } from "react";
 import { NavLink, Link } from "react-router-dom";
 import { Offcanvas } from "react-bootstrap";
@@ -48,6 +49,7 @@ export default function SideBar() {
           Chọn bài luyện <ArrowUpRight size={14} />
         </Link>
       </div>
+      <ThemeToggle />
       <Link className="learner-sidebar__user" to="/userprofile">
         <Avatar user={user} />
         <span>
@@ -62,6 +64,7 @@ export default function SideBar() {
       <aside className="learner-sidebar">{content}</aside>
       <div className="learner-mobile-bar">
         <Brand />
+        <ThemeToggle compact />
         <button onClick={() => setOpen(true)} aria-label="Mở menu học tập">
           <Menu size={22} />
         </button>

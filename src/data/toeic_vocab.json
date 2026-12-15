@@ -40,7 +40,7 @@
       "audio-us": "https://api.dictionaryapi.dev/media/pronunciations/en/apply-1-us.mp3",
       "audio-uk": ""
     },
-     "image": "https://res.cloudinary.com/dyalhwoyy/image/upload/v1767622422/t%E1%BA%A3i_xu%E1%BB%91ng_npknip.png",
+    "image": "https://res.cloudinary.com/dyalhwoyy/image/upload/v1767622422/t%E1%BA%A3i_xu%E1%BB%91ng_npknip.png",
     "meanings": [
       {
         "partOfSpeech": "verb",
@@ -107,7 +107,6 @@
       "audio-uk": ""
     },
     "image": "https://res.cloudinary.com/dyalhwoyy/image/upload/v1767622421/t%E1%BA%A3i_xu%E1%BB%91ng_2_eyzizc.jpg",
-  
     "meanings": [
       {
         "partOfSpeech": "noun",
@@ -174,7 +173,6 @@
       "audio-uk": "https://api.dictionaryapi.dev/media/pronunciations/en/deadline-uk.mp3"
     },
     "image": "https://res.cloudinary.com/dyalhwoyy/image/upload/v1767622422/t%E1%BA%A3i_xu%E1%BB%91ng_4_slbcrd.jpg",
-
     "meanings": [
       {
         "partOfSpeech": "noun",
@@ -208,7 +206,6 @@
       "audio-uk": ""
     },
     "image": "https://res.cloudinary.com/dyalhwoyy/image/upload/v1767622421/t%E1%BA%A3i_xu%E1%BB%91ng_5_jgzlmt.jpg",
-
     "meanings": [
       {
         "partOfSpeech": "noun",
@@ -242,7 +239,6 @@
       "audio-uk": ""
     },
     "image": "https://res.cloudinary.com/dyalhwoyy/image/upload/v1767622421/t%E1%BA%A3i_xu%E1%BB%91ng_6_ttx1b9.jpg",
-
     "meanings": [
       {
         "partOfSpeech": "noun",
@@ -276,7 +272,6 @@
       "audio-uk": ""
     },
     "image": "https://res.cloudinary.com/dyalhwoyy/image/upload/v1767622422/t%E1%BA%A3i_xu%E1%BB%91ng_7_wugk2v.jpg",
-
     "meanings": [
       {
         "partOfSpeech": "noun",
@@ -296,7 +291,6 @@
           "meeting",
           "evaluation",
           "screening"
-          
         ]
       }
     ],
@@ -309,7 +303,6 @@
       "uk": "/prəˈməʊ.ʃən/"
     },
     "image": "https://res.cloudinary.com/dyalhwoyy/image/upload/v1767622422/t%E1%BA%A3i_xu%E1%BB%91ng_8_gguoey.jpg",
-
     "meanings": [
       {
         "partOfSpeech": "noun",
@@ -341,7 +334,6 @@
       "uk": "/rɪˈsiːt/"
     },
     "image": "https://res.cloudinary.com/dyalhwoyy/image/upload/v1767622422/t%E1%BA%A3i_xu%E1%BB%91ng_9_hruxfr.jpg",
-
     "meanings": [
       {
         "partOfSpeech": "noun",
@@ -373,7 +365,6 @@
       "uk": "/ˈrev.ən.juː/"
     },
     "image": "https://res.cloudinary.com/dyalhwoyy/image/upload/v1767622420/t%E1%BA%A3i_xu%E1%BB%91ng_10_ybft21.jpg",
-
     "meanings": [
       {
         "partOfSpeech": "noun",
@@ -2496,7 +2487,7 @@
         ]
       }
     ],
-    "topic": "Biển & Đại Dương"
+    "topic": "Giao Thông & Đường Phố"
   },
   {
     "word": "submit",
@@ -9837,7 +9828,7 @@
         ]
       }
     ],
-    "topic": "Biển & Đại Dương"
+    "topic": "Gia Đình & Mối Quan Hệ"
   },
   {
     "word": "divorce",

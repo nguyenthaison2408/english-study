@@ -1,6 +1,14 @@
-import { useEffect, useState, useRef } from "react";
-import { MessageCircle, ArrowUp, ArrowLeft } from "lucide-react";
+import EmojiPicker, { quickEmojis } from "./EmojiPicker";
+import { useEffect, useRef, useState } from "react";
+import {
+  ArrowLeft,
+  ArrowUp,
+  MessageCircle,
+  ShieldCheck,
+  ThumbsUp,
+} from "lucide-react";
 import Avatar from "../../UI/Avatar";
+import Attachments, { AttachmentPicker } from "../../UI/Attachments";
 import chatService from "../../../services/chatService";
 import "./ChatApp.scss";
 export default function ChatWindow({
@@ -11,11 +19,14 @@ export default function ChatWindow({
   onBack,
 }) {
   const [input, setInput] = useState("");
+  const [files, setFiles] = useState([]);
+  const [uploading, setUploading] = useState(false);
   const [pending, setPending] = useState(false);
   const [error, setError] = useState("");
-  const body = useRef(null);
-  const sending = useRef(false);
-  const activeFriend = useRef(friend?.userId);
+  const inputRef = useRef(null);
+  const body = useRef(null),
+    sending = useRef(false),
+    activeFriend = useRef(friend?.userId);
   activeFriend.current = friend?.userId;
   const messages = chat?.messages || [];
   useEffect(() => {
@@ -23,29 +34,54 @@ export default function ChatWindow({
   }, [messages.length, friend?.userId]);
   useEffect(() => {
     setInput("");
+    setFiles([]);
     setError("");
+    setUploading(false);
   }, [friend?.userId]);
-  const send = async (e) => {
+  const send = async (e, quickText) => {
     e.preventDefault();
-    if (!input.trim() || sending.current || !friend) return;
+    if (
+      (!input.trim() && !files.length && !quickText) ||
+      sending.current ||
+      uploading ||
+      !friend
+    )
+      return;
     const recipient = friend.userId,
-      text = input.trim();
+      text = quickText || input.trim(),
+      ids = files.map((f) => f.id);
     sending.current = true;
     setPending(true);
     setError("");
     try {
-      await chatService.sendChat(recipient, text);
-      if (activeFriend.current === recipient) setInput("");
+      await chatService.sendChat(recipient, text, ids);
+      if (activeFriend.current === recipient) {
+        setInput("");
+        setFiles([]);
+      }
       await onMessageSent?.();
-    } catch {
+    } catch (err) {
       if (activeFriend.current === recipient)
         setError(
-          "Chưa gửi được tin nhắn. Nội dung vẫn được giữ để bạn thử lại.",
+          err.response?.data?.message ||
+            "Chưa gửi được tin nhắn. Nội dung và tệp vẫn được giữ để bạn thử lại.",
         );
     } finally {
       sending.current = false;
       setPending(false);
     }
+  };
+  const insertEmoji = (emoji) => {
+    const element = inputRef.current,
+      start = element?.selectionStart ?? input.length,
+      end = element?.selectionEnd ?? input.length;
+    const next = input.slice(0, start) + emoji + input.slice(end);
+    if (next.length > 4000) return;
+    setInput(next);
+    requestAnimationFrame(() => {
+      element?.focus();
+      element?.setSelectionRange(start + emoji.length, start + emoji.length);
+    });
   };
   if (!friend)
     return (
@@ -57,8 +93,12 @@ export default function ChatWindow({
         <p>
           Chọn một người bạn để trao đổi bài học
           <br />
-          hoặc cùng luyện tiếng Anh mỗi ngày.
+          hoặc gửi tài liệu luyện tập cho nhau.
         </p>
+        <small>
+          <ShieldCheck size={14} /> Tệp chỉ hiển thị với hai người trong hội
+          thoại.
+        </small>
       </div>
     );
   return (
@@ -81,6 +121,9 @@ export default function ChatWindow({
             {friend.isOnline ? "Đang trực tuyến" : "Bạn học THS English"}
           </small>
         </div>
+        <span className="chat-private-label">
+          <ShieldCheck size={15} /> Hội thoại riêng
+        </span>
       </header>
       <div
         className="chat-body"
@@ -98,13 +141,18 @@ export default function ChatWindow({
             <div
               key={m._id || i}
               className={
-                "message " + (m.from === currentUserId ? "sent" : "received")
+                "message " +
+                (m.from === currentUserId ? "sent" : "received") +
+                (quickEmojis.has(m.text) && !m.attachments?.length
+                  ? " emoji-message"
+                  : "")
               }
             >
               <span className="visually-hidden">
                 {m.from === currentUserId ? "Bạn:" : friend.name + ":"}
               </span>
-              {m.text}
+              {m.text && <span>{m.text}</span>}
+              <Attachments files={m.attachments} />
             </div>
           ))}
       </div>
@@ -113,26 +161,56 @@ export default function ChatWindow({
           {error}
         </p>
       )}
-      <form className="chat-footer" onSubmit={send}>
-        <label htmlFor="friend-message" className="visually-hidden">
-          Tin nhắn
-        </label>
-        <input
-          id="friend-message"
-          value={input}
-          onChange={(e) => setInput(e.target.value)}
-          placeholder="Viết tin nhắn…"
-          maxLength={4000}
+      <div className="chat-composer-area">
+        <AttachmentPicker
+          key={friend.userId}
+          scope="chat"
+          recipient={friend.userId}
+          files={files}
+          onChange={(next) => {
+            if (activeFriend.current === friend.userId) setFiles(next);
+          }}
           disabled={pending}
+          onBusyChange={(busy) => {
+            if (activeFriend.current === friend.userId) setUploading(busy);
+          }}
         />
-        <button
-          type="submit"
-          aria-label="Gửi tin nhắn"
-          disabled={!input.trim() || pending}
-        >
-          <ArrowUp size={21} />
-        </button>
-      </form>
+        <form className="chat-footer" onSubmit={send}>
+          <label htmlFor="friend-message" className="visually-hidden">
+            Tin nhắn
+          </label>
+          <EmojiPicker onPick={insertEmoji} disabled={pending} />
+          <input
+            ref={inputRef}
+            id="friend-message"
+            value={input}
+            onChange={(e) => setInput(e.target.value)}
+            placeholder="Viết tin nhắn hoặc đính kèm tài liệu…"
+            maxLength={4000}
+            disabled={pending}
+          />
+          {input.trim() || files.length ? (
+            <button
+              type="submit"
+              aria-label="Gửi tin nhắn"
+              disabled={pending || uploading}
+            >
+              <ArrowUp size={21} />
+            </button>
+          ) : (
+            <button
+              type="button"
+              className="chat-quick-like"
+              aria-label="Gửi biểu tượng thích"
+              title="Gửi nhanh 👍"
+              disabled={pending || uploading}
+              onClick={(e) => send(e, "👍")}
+            >
+              <ThumbsUp size={22} />
+            </button>
+          )}
+        </form>
+      </div>
     </section>
   );
 }

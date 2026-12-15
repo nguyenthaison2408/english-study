@@ -2,16 +2,33 @@
 <html lang="vi">
   <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, interactive-widget=resizes-content" />
-    <meta name="theme-color" content="#f7f8f3" />
-    <meta name="description" content="THS English — luyện thi TOEIC và học từ vựng tiếng Anh." />
+    <script>
+      try {
+        var thsTheme =
+          localStorage.getItem("ths-theme") === "light" ? "light" : "dark";
+        document.documentElement.dataset.theme = thsTheme;
+        document.documentElement.style.colorScheme = thsTheme;
+      } catch (e) {
+        document.documentElement.dataset.theme = "dark";
+        document.documentElement.style.colorScheme = "dark";
+      }
+    </script>
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1.0, viewport-fit=cover, interactive-widget=resizes-content"
+    />
+    <meta name="theme-color" content="#141923" />
+    <meta
+      name="description"
+      content="THS English — luyện thi TOEIC và học từ vựng tiếng Anh."
+    />
     <link rel="icon" href="/favicon.ico" sizes="48x48" />
     <link rel="apple-touch-icon" href="/logo192.png" />
     <link rel="manifest" href="/manifest.json" />
     <title>THS English</title>
   </head>
   <body>
-    <noscript>Bạn cần bật JavaScript để sử dụng ứng dụng.</noscript>
+    <noscript>Bạn cần bật JavaScript để sử dụng website.</noscript>
     <div id="root"></div>
     <script type="module" src="/src/index.jsx"></script>
   </body>

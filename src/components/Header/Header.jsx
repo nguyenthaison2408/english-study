@@ -1,3 +1,4 @@
+import ThemeToggle from "../UI/ThemeToggle";
 import { useState } from "react";
 import { Link, NavLink, useNavigate } from "react-router-dom";
 import { Dropdown, Offcanvas } from "react-bootstrap";
@@ -45,6 +46,7 @@ export default function Header() {
           {nav}
         </nav>
         <div className="ths-header__actions">
+          <ThemeToggle compact />
           {loading ? (
             <span role="status">Đang tải…</span>
           ) : isAuthenticated ? (

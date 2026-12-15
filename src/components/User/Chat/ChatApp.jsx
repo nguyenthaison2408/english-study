@@ -1,6 +1,6 @@
 import SideBar from "../SideBar";
 import React, { useEffect, useState, useCallback, useRef } from "react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, useLocation } from "react-router-dom";
 import ChatList from "./ChatList";
 import ChatWindow from "./ChatWindow";
 import { FaArrowLeft } from "react-icons/fa";
@@ -14,6 +14,8 @@ const ChatApp = () => {
   const { user, isAuthenticated, getFriend } = useAuth();
   const { onlineUsers } = useSocket(); // Lấy thông tin socket
   const navigate = useNavigate();
+  const location = useLocation();
+  const openedFromProfile = useRef(false);
 
   const [friends, setFriends] = useState([]);
   const [friendsLoading, setFriendsLoading] = useState(false);
@@ -22,6 +24,16 @@ const ChatApp = () => {
   const [selectedChat, setSelectedChat] = useState(null);
 
   const pollingIntervalRef = useRef(null);
+  useEffect(() => {
+    if (openedFromProfile.current || !location.state?.friendId) return;
+    const target = friends.find(
+      (friend) => friend.userId === location.state.friendId,
+    );
+    if (target) {
+      openedFromProfile.current = true;
+      setSelectedFriend(target);
+    }
+  }, [friends, location.state?.friendId]);
 
   const loadFriends = useCallback(async () => {
     try {

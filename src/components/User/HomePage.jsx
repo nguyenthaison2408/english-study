@@ -1,3 +1,4 @@
+import LearningArt from "../UI/LearningArt";
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import {
@@ -54,6 +55,7 @@ export default function HomePage() {
           </Link>
         </div>
         <header className="dashboard-heading">
+          <LearningArt />
           <p className="ths-eyebrow">MỘT CHÚT MỖI NGÀY</p>
           <h1>
             Chào {user?.name || "bạn"},<br />
