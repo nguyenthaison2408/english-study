@@ -1,6 +1,7 @@
+import { MessageCircle, ArrowUpRight } from "lucide-react";
 import SideBar from "../SideBar";
 import React, { useEffect, useState, useCallback, useRef } from "react";
-import { useNavigate, useLocation } from "react-router-dom";
+import { useNavigate, useLocation, Link } from "react-router-dom";
 import ChatList from "./ChatList";
 import ChatWindow from "./ChatWindow";
 import { FaArrowLeft } from "../../UI/Icons";
@@ -164,21 +165,29 @@ const ChatApp = () => {
 
   return (
     <div
-      className={"chat-page-wrapper " + (selectedFriend ? "has-selection" : "")}
+      className={
+        "chat-page-wrapper private-messages " +
+        (selectedFriend ? "has-selection" : "")
+      }
     >
       <SideBar />
-      <div className="nav-header">
-        <button className="btn-back" onClick={handleGoBack}>
-          <FaArrowLeft className="icon" /> Quay lại hồ sơ
-        </button>
-        {/* ✅ Hiển thị trạng thái kết nối */}
-        {/* {connected && (
-          <span style={{ color: '#10b981', fontSize: '14px', marginLeft: '10px' }}>
-            ● Connected
+      <header className="private-chat-heading">
+        <div>
+          <span className="private-chat-mark">
+            <MessageCircle size={22} />
           </span>
-        )} */}
-      </div>
-
+          <div>
+            <h1>Trò chuyện cùng bạn học</h1>
+            <p>
+              THS English <span aria-hidden="true">/</span> Kết nối & luyện
+              TOEIC
+            </p>
+          </div>
+        </div>
+        <Link to="/chatpage">
+          Trợ lý AI <ArrowUpRight size={16} />
+        </Link>
+      </header>
       <div className="chat-app" style={{ flex: 1, overflow: "hidden" }}>
         <ChatList
           users={friends}
@@ -189,7 +198,10 @@ const ChatApp = () => {
 
         <ChatWindow
           key={selectedFriend?.userId || "empty"}
-          friend={selectedFriend}
+          friend={
+            friends.find((f) => f.userId === selectedFriend?.userId) ||
+            selectedFriend
+          }
           chat={selectedChat}
           currentUserId={user.userId}
           onBack={() => setSelectedFriend(null)}

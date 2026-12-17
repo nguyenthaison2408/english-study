@@ -19,9 +19,9 @@ export default function ChatList({
   return (
     <section className="chat-list" aria-label="Bạn bè">
       <div className="chat-list__heading">
-        <p className="ths-eyebrow">Bạn học TOEIC</p>
+        <p className="ths-eyebrow">Cùng nhau tiến bộ</p>
         <h2>
-          Trò chuyện<span>{users.length}</span>
+          Bạn học<span>{users.length}</span>
         </h2>
       </div>
       <label className="chat-search">
@@ -51,17 +51,18 @@ export default function ChatList({
         ) : (
           filtered.map((user) => (
             <button
-              key={user._id}
-              aria-pressed={selectedUser?._id === user._id}
+              key={user.userId}
+              aria-pressed={selectedUser?.userId === user.userId}
               className={
-                "chat-item " + (selectedUser?._id === user._id ? "active" : "")
+                "chat-item " +
+                (selectedUser?.userId === user.userId ? "active" : "")
               }
               onClick={() => onSelect(user)}
             >
               <span
                 className={"avatar-wrapper " + (user.isOnline ? "online" : "")}
               >
-                <Avatar user={user} size={42} />
+                <Avatar user={user} size={36} />
               </span>
               <span className="chat-info">
                 <strong>

@@ -243,15 +243,12 @@ const PostItem = ({
 
     return (
       <form onSubmit={handleCommentSubmit} className="comment-form">
-        <img
-          src={currentUser.avatar || "https://via.placeholder.com/40"}
-          alt={currentUser.name}
-          className="comment-form-avatar"
-        />
+        <Avatar user={currentUser} size={36} />
         <div className="comment-form-input-wrapper">
           <input
             type="text"
             className="comment-form-input"
+            aria-label="Viết bình luận"
             placeholder="Viết bình luận..."
             value={commentText}
             onChange={(e) => setCommentText(e.target.value)}
@@ -309,14 +306,7 @@ const PostItem = ({
 
     return (
       <div key={commentKey} className="comment-item">
-        <img
-          src={commentAuthor?.avatar || "https://via.placeholder.com/40"}
-          alt={commentAuthor?.name || "User"}
-          className="comment-avatar"
-          onError={(e) => {
-            e.target.src = "https://via.placeholder.com/40";
-          }}
-        />
+        <Avatar user={commentAuthor} size={32} />
         <div className="comment-content">
           <div className="comment-header">
             <span className="comment-author-name">

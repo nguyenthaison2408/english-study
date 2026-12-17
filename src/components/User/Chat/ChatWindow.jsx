@@ -4,6 +4,7 @@ import EmojiPicker, { quickEmojis } from "./EmojiPicker";
 import { useEffect, useRef, useState } from "react";
 import {
   ArrowLeft,
+  Paperclip,
   ArrowUp,
   MessageCircle,
   ShieldCheck,
@@ -117,12 +118,14 @@ export default function ChatWindow({
         >
           <ArrowLeft size={20} />
         </button>
-        <Avatar user={friend} size={39} />
+        <Avatar user={friend} size={36} />
         <div>
           <h3>
             <UserName user={friend} />
           </h3>
-          <small>
+          <small
+            className={"chat-status " + (friend.isOnline ? "is-online" : "")}
+          >
             {friend.isOnline ? "Đang trực tuyến" : "Bạn học THS English"}
           </small>
         </div>
@@ -138,7 +141,24 @@ export default function ChatWindow({
         aria-relevant="additions"
       >
         {!messages.length && (
-          <p className="chat-first-message">Bắt đầu bằng một lời chào nhé.</p>
+          <div className="chat-first-message">
+            <Avatar user={friend} size={56} />
+            <h2>
+              Gửi lời chào đến <UserName user={friend} />
+            </h2>
+            <p>
+              Một câu hỏi, một tài liệu hay — cùng nhau luyện TOEIC mỗi ngày.
+            </p>
+            <button
+              type="button"
+              onClick={() => {
+                setInput("Chào bạn! Cùng luyện TOEIC nhé?");
+                inputRef.current?.focus();
+              }}
+            >
+              Chào bạn! Cùng luyện TOEIC nhé? <ArrowUp size={15} />
+            </button>
+          </div>
         )}
         {[...messages]
           .sort((a, b) => new Date(a.date) - new Date(b.date))
@@ -159,8 +179,19 @@ export default function ChatWindow({
               <span className="visually-hidden">
                 {m.from === currentUserId ? "Bạn:" : friend.name + ":"}
               </span>
-              {m.text && <span>{m.text}</span>}
+              {m.text && <span className="chat-message-text">{m.text}</span>}
               <Attachments files={m.attachments} />
+              {m.date && !Number.isNaN(new Date(m.date).getTime()) && (
+                <time
+                  className="chat-message-time"
+                  dateTime={new Date(m.date).toISOString()}
+                >
+                  {new Date(m.date).toLocaleTimeString("vi-VN", {
+                    hour: "2-digit",
+                    minute: "2-digit",
+                  })}
+                </time>
+              )}
             </MessagePop>
           ))}
       </div>
@@ -170,40 +201,52 @@ export default function ChatWindow({
         </p>
       )}
       <div className="chat-composer-area">
-        <AttachmentPicker
-          key={friend.userId}
-          scope="chat"
-          recipient={friend.userId}
-          files={files}
-          onChange={(next) => {
-            if (activeFriend.current === friend.userId) setFiles(next);
-          }}
-          disabled={pending}
-          onBusyChange={(busy) => {
-            if (activeFriend.current === friend.userId) setUploading(busy);
-          }}
-        />
         <form className="chat-footer" onSubmit={send}>
           <label htmlFor="friend-message" className="visually-hidden">
             Tin nhắn
           </label>
-          <EmojiPicker onPick={insertEmoji} disabled={pending} />
-          <input
+          <textarea
             ref={inputRef}
             id="friend-message"
+            rows={2}
             value={input}
             onChange={(e) => setInput(e.target.value)}
-            placeholder="Viết tin nhắn hoặc đính kèm tài liệu…"
+            onKeyDown={(e) => {
+              if (
+                e.key === "Enter" &&
+                !e.shiftKey &&
+                !e.nativeEvent.isComposing
+              )
+                send(e);
+            }}
+            placeholder="Viết một tin nhắn cho bạn học…"
             maxLength={4000}
             disabled={pending}
           />
+          <AttachmentPicker
+            key={friend.userId}
+            scope="chat"
+            recipient={friend.userId}
+            files={files}
+            onChange={(next) => {
+              if (activeFriend.current === friend.userId) setFiles(next);
+            }}
+            disabled={pending}
+            onBusyChange={(busy) => {
+              if (activeFriend.current === friend.userId) setUploading(busy);
+            }}
+          />
+          <EmojiPicker onPick={insertEmoji} disabled={pending} />
+          <span className="chat-key-hint">
+            Enter để gửi · Shift + Enter xuống dòng
+          </span>
           {input.trim() || files.length ? (
             <button
               type="submit"
               aria-label="Gửi tin nhắn"
               disabled={pending || uploading}
             >
-              <ArrowUp size={21} />
+              <ArrowUp size={20} />
             </button>
           ) : (
             <button
@@ -214,10 +257,13 @@ export default function ChatWindow({
               disabled={pending || uploading}
               onClick={(e) => send(e, "👍")}
             >
-              <ThumbsUp size={22} />
+              <ThumbsUp size={21} />
             </button>
           )}
         </form>
+        <p className="chat-composer-note">
+          <Paperclip size={12} /> Ảnh, tài liệu & audio · tối đa 3 tệp, 5 MB/tệp
+        </p>
       </div>
     </section>
   );

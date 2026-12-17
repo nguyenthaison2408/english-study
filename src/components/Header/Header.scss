@@ -149,3 +149,30 @@
     display: none;
   }
 }
+
+/* Keep forum actions within narrow screens when the wallet and account are visible. */
+@media (max-width: 600px) {
+  html[data-theme] body #root .ths-header {
+    .ths-header__inner {
+      padding-left: 12px;
+      padding-right: 12px;
+      gap: 8px;
+    }
+    .ths-header__actions {
+      gap: 4px;
+    }
+    .ths-header__menu {
+      width: 36px;
+      height: 36px;
+      padding: 0;
+      flex-shrink: 0;
+    }
+    .ths-account {
+      padding: 4px;
+      gap: 4px;
+      > svg {
+        display: none;
+      }
+    }
+  }
+}
