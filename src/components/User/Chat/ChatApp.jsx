@@ -188,6 +188,7 @@ const ChatApp = () => {
         />
 
         <ChatWindow
+          key={selectedFriend?.userId || "empty"}
           friend={selectedFriend}
           chat={selectedChat}
           currentUserId={user.userId}

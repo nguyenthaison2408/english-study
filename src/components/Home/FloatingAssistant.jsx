@@ -2,12 +2,14 @@ import { useEffect, useRef, useState } from "react";
 import { Bot, MessageCircle, X, Send, RefreshCw } from "lucide-react";
 import { Link } from "react-router-dom";
 import api from "../../utils/axios.config";
+import MessagePop from "../UI/MessagePop";
 export default function FloatingAssistant() {
   const [open, setOpen] = useState(false),
     [messages, setMessages] = useState([]),
     [input, setInput] = useState(""),
     [busy, setBusy] = useState(false),
     [error, setError] = useState("");
+  const seenMessages = useRef(new Set());
   const inputRef = useRef(null),
     trigger = useRef(null),
     end = useRef(null),
@@ -144,13 +146,16 @@ export default function FloatingAssistant() {
               </div>
             )}
             {messages.map((message, index) => (
-              <article
+              <MessagePop
                 key={index}
+                seen={seenMessages.current}
+                messageKey={index}
+                origin={message.role === "user" ? "right" : "left"}
                 className={"assistant-message " + message.role}
               >
                 <strong>{message.role === "user" ? "Bạn" : "THS AI"}</strong>
                 <p>{message.text}</p>
-              </article>
+              </MessagePop>
             ))}
             {busy && (
               <p role="status" className="assistant-pending">
@@ -168,6 +173,7 @@ export default function FloatingAssistant() {
                   type="button"
                   onClick={() => {
                     setMessages([]);
+                    seenMessages.current.clear();
                     setError("");
                   }}
                 >

@@ -1,3 +1,4 @@
+import MessagePop from "../../UI/MessagePop";
 import UserName from "../../UI/UserName";
 import EmojiPicker, { quickEmojis } from "./EmojiPicker";
 import { useEffect, useRef, useState } from "react";
@@ -19,6 +20,7 @@ export default function ChatWindow({
   onMessageSent,
   onBack,
 }) {
+  const openedAt = useRef(Date.now());
   const [input, setInput] = useState("");
   const [files, setFiles] = useState([]);
   const [uploading, setUploading] = useState(false);
@@ -141,8 +143,11 @@ export default function ChatWindow({
         {[...messages]
           .sort((a, b) => new Date(a.date) - new Date(b.date))
           .map((m, i) => (
-            <div
+            <MessagePop
+              as="div"
               key={m._id || i}
+              animate={new Date(m.date).getTime() >= openedAt.current}
+              origin={m.from === currentUserId ? "right" : "left"}
               className={
                 "message " +
                 (m.from === currentUserId ? "sent" : "received") +
@@ -156,7 +161,7 @@ export default function ChatWindow({
               </span>
               {m.text && <span>{m.text}</span>}
               <Attachments files={m.attachments} />
-            </div>
+            </MessagePop>
           ))}
       </div>
       {error && (

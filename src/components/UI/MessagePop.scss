@@ -1,0 +1,20 @@
+/* Feedback for newly added messages, never a delay before sending. */
+.message-pop {
+  animation: ths-message-pop 200ms
+    var(--ease-out, cubic-bezier(0.23, 1, 0.32, 1));
+}
+@keyframes ths-message-pop {
+  from {
+    opacity: 0;
+    transform: translateY(8px) scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .message-pop {
+    animation: none;
+  }
+}
