@@ -226,3 +226,17 @@ $sidebar-width: 280px;
     }
   }
 }
+/* Full-test surfaces must follow the same theme as the rest of the website. */
+html[data-theme] body #root .take-exam-wrapper.exam-workspace {
+  .content-area .card { background: var(--site-panel) !important; color: var(--site-ink); border-color: var(--site-line); }
+  .content-area :is(.card-header, .card-body, .passage-col, .questions-col, .sticky-audio-player) {
+    background: var(--site-panel) !important;
+    color: var(--site-ink) !important;
+    border-color: var(--site-line) !important;
+  }
+  .content-area .passage-text-content { background: var(--site-raised) !important; color: var(--site-ink) !important; border-color: var(--site-line); }
+  .content-area :is(.text-dark, .text-primary, .sticky-audio-player .text-primary) { color: var(--site-ink) !important; }
+  .content-area .text-secondary { color: var(--site-secondary) !important; }
+  .split-view-card .option-item { background: var(--site-bg); color: var(--site-ink); border: 1px solid var(--site-line); }
+  .split-view-card .option-item.selected { background: var(--site-raised); color: var(--site-ink); border-color: var(--site-accent); }
+}

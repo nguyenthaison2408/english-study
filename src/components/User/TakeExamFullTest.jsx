@@ -505,7 +505,7 @@ const RenderPart1 = ({ questions, answers, onAnswer }) => {
                         >
                           ({label})
                         </span>
-                        <span>{opt.text}</span>
+                        {opt.text !== label && <span>{opt.text}</span>}
                       </Button>
                     );
                   })}
